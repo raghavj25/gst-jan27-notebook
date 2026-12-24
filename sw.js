@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gst-jan27-v1';
+const CACHE_NAME = 'ca-inter-notebook-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

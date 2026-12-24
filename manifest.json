@@ -1,11 +1,11 @@
 {
-  "name": "CA Inter GST (Jan 2027) Read-Along Notebook",
-  "short_name": "GST Jan 27",
-  "description": "Audio read-along revision notebook for CA Intermediate Paper 3B: Goods and Services Tax (Jan 2027 attempt).",
+  "name": "CA Inter Jan 2027 \u2014 Audio Read-Along Notebook",
+  "short_name": "CA Inter Notes",
+  "description": "Multi-subject audio read-along revision notebook for CA Intermediate (Jan 2027 attempt). Starts with Paper 3B GST; ready for Law, Accounts & Income Tax.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#fafaf9",
   "theme_color": "#4f46e5",
   "orientation": "portrait-primary",
   "icons": [
