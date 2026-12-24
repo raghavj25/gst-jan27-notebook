@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA Inter GST (Jan 2027) — Audio Read-Along Notebook v1</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GST Jan 27" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html { scroll-behavior: smooth; }
+    .ts-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      line-height: 1;
+      padding: 0.22rem 0.42rem;
+      border-radius: 0.375rem;
+      background: rgba(99, 102, 241, 0.11);
+      color: rgb(67, 56, 202);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dark .ts-pill {
+      background: rgba(129, 140, 248, 0.18);
+      color: rgb(199, 210, 254);
+    }
+    .badge-trap {
+      background: rgba(244, 63, 94, 0.12);
+      color: rgb(190, 18, 60);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+    .dark .badge-trap {
+      background: rgba(244, 63, 94, 0.18);
+      color: rgb(253, 164, 175);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    .badge-jan27 {
+      background: rgba(16, 185, 129, 0.12);
+      color: rgb(4, 120, 87);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .dark .badge-jan27 {
+      background: rgba(16, 185, 129, 0.18);
+      color: rgb(110, 231, 183);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .badge-link {
+      background: rgba(14, 165, 233, 0.12);
+      color: rgb(3, 105, 161);
+      border: 1px solid rgba(14, 165, 233, 0.26);
+    }
+    .dark .badge-link {
+      background: rgba(14, 165, 233, 0.18);
+      color: rgb(125, 211, 252);
+      border-color: rgba(14, 165, 233, 0.35);
+    }
+    .badge-fix {
+      background: rgba(245, 158, 11, 0.14);
+      color: rgb(180, 83, 9);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .dark .badge-fix {
+      background: rgba(245, 158, 11, 0.2);
+      color: rgb(252, 211, 77);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .accordion-body {
+      transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen transition-colors duration-200">
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 bg-stone-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-stone-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-sm shadow-sm">G</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">CA Inter GST · Read-Along Notebook <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">v1</span></h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Jan 2027 Attempt · Law up to 30 June 2026 · 15 Audio Files</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="modeToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          Mode: Read-Along
+        </button>
+        <button id="themeToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Toggle dark mode">
+          Dark
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Hero / Progress Strip -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Paper 3B · Exam-Eve Companion</p>
+          <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Audio Index &amp; Cleaned Transcripts</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Only uploaded chapters are shown here — send new recordings anytime to slot them straight in.</p>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+          <div class="text-center">
+            <div class="text-xl font-extrabold text-slate-900 dark:text-white" id="statFiles">15</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Recordings</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400" id="statDone">0/15</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Revised</div>
+          </div>
+          <div class="text-center">
+            <div class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400" id="statChapters">7</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Chapters</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="mt-4 w-full h-2 rounded-full bg-stone-200 dark:bg-slate-800 overflow-hidden">
+        <div id="progressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Index Pills Grid -->
+      <div id="indexGrid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- Controls: Search + Filters + Expand/Collapse -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="relative flex-1 max-w-md">
+        <input id="searchInput" type="search" placeholder="Search sections, rules, traps, mnemonics..." class="w-full pl-3.5 pr-3 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button data-filter="all" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">All</button>
+        <button data-filter="own" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Own Voice</button>
+        <button data-filter="gemini" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Gemini Top-Up</button>
+        <button data-filter="trap" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Traps</button>
+        <button data-filter="jan27" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Jan 27</button>
+        <span class="mx-1 text-stone-300 dark:text-slate-700 hidden sm:inline">|</span>
+        <button id="expandAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Expand All</button>
+        <button id="collapseAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Collapse</button>
+      </div>
+    </section>
+
+    <!-- Chapters Container -->
+    <div id="chaptersContainer" class="space-y-4 pb-10"></div>
+
+    <!-- Empty search state -->
+    <div id="emptyState" class="hidden text-center py-12 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700">
+      <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No matching recordings or sections found.</p>
+      <button id="clearFiltersBtn" type="button" class="mt-3 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Clear search &amp; filters</button>
+    </div>
+  </main>
+
+  <footer class="border-t border-stone-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+    CA Inter Paper 3B · GST Jan 2027 Revision Companion · v1 (15 uploaded files indexed; no placeholders)
+  </footer>
+
+  <script>
+    const NOTEBOOK_DATA = [
+      {
+        id: 'ch2',
+        number: 'Ch 2',
+        title: 'Supply under GST',
+        status: 'Full',
+        statusClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        note: 'Core definitions, Sec 7(1)(a)/(aa)/(b)/(c), Sch I–III, Sec 8, circulars',
+        topics: [
+          {
+            id: 'ch2-goods-services',
+            title: 'Meaning of Goods & Services (Sec 2(52) & 2(102))',
+            file: '2.2. Meaning of Goods and Services.m4a',
+            source: 'own',
+            duration: '~00:50',
+            tags: ['trap'],
+            cheatStrip: '<strong>Both exclude money &amp; securities.</strong> Goods = movable property (+ actionable claims, crops/grass agreed to be severed). Services = anything other than goods (covers immovable property) + <em>use/conversion</em> of money or arranging securities transactions.',
+            segments: [
+              {
+                ts: '00:00',
+                html: 'Any taxable event is a <strong>supply under Sec 7</strong>. Under GST there are two buckets: <strong>Goods</strong> and <strong>Services</strong>. <strong>Both exclude money and securities</strong> — simply exchanging money or shares is neither goods nor services.'
+              },
+              {
+                ts: '00:15',
+                badges: ['trap'],
+                html: '<strong>Goods</strong> = every kind of <strong>movable property</strong> (immovable property is excluded). Also includes <strong>actionable claims</strong>, growing crops, grass, and things attached to land agreed to be <strong>severed before supply</strong> under a contract.'
+              },
+              {
+                ts: '00:21',
+                html: '<strong>Services</strong> = anything other than goods (so immovable property falls here). Also includes <strong>use of money</strong>, <strong>conversion of money</strong> (cash to another mode / forex), and <strong>facilitating or arranging transactions in securities</strong> — not just plain exchange.'
+              }
+            ]
+          },
+          {
+            id: 'ch2-levy-supply',
+            title: 'Levy, Supply (Sec 7), Schedules I–III, Sec 8 & Circulars',
+            file: '2. Levy of Supply.m4a',
+            source: 'own',
+            duration: '~19:25',
+            tags: ['trap'],
+            cheatStrip: '<strong>Sec 9 CGST / Sec 5 IGST</strong> (max 20%/40%). Alcohol &amp; 5 petro products out. <strong>Sec 7(1)(a)</strong> needs consideration + business; <strong>7(1)(b)</strong> import w/ cons = always supply; <strong>Sch I</strong> = 4 no-cons supplies; <strong>Sec 8</strong> Composite (principal) vs Mixed (highest rate). Gaming = 40% (specified actionable claims).',
+            segments: [
+              {
+                ts: '00:00',
+                html: '<strong>Basics (Sec 9 CGST / Sec 5 IGST):</strong> CGST covers <em>intra-state</em> (max 20%), IGST covers <em>inter-state</em> (max 40%). Outside GST: <strong>alcoholic liquor for human consumption</strong> (and undenatured extra neutral alcohol). Deferred until notified: <strong>5 petro products</strong> (crude, diesel, petrol/motor spirit, natural gas, ATF). <span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded ml-1">TRAP</span> No customs duty on import of <strong>OMG (Online Money Gaming)</strong>, only IGST.'
+              },
+              {
+                ts: '00:42',
+                html: '<strong>General Supply — Sec 7(1)(a):</strong> Sale, transfer, barter, exchange, licence, rental, lease, or disposal — made or agreed to be made (even advance) for a <strong>consideration</strong> in the course or furtherance of <strong>business</strong>.'
+              },
+              {
+                ts: '01:10',
+                html: '<strong>Schedule I (No Consideration, Still Supply — Sec 7(1)(c)):</strong><br>1. <strong>Permanent transfer/disposal of business assets</strong> where ITC was availed (logic: claw back earlier ITC).<br>2. <strong>Related or distinct persons</strong> in course/furtherance of business. Employer → employee gifts up to <strong>₹50,000/year</strong> are excluded. Distinct persons = different GSTINs under same PAN (same state only if separately registered).<br><em>Circulars:</em> Inter-state branch transfer (ITC flows); movement of conveyance/rigs/tools/spares for self-use is <strong>not supply</strong> unless meant for further supply.'
+              },
+              {
+                ts: '03:22',
+                html: '3. <strong>Principal ↔ Agent:</strong> Only when agent issues/receives invoice in <strong>his own name</strong>. <span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded ml-1">TRAP</span> <strong>DCA (Del Credere Agent) Circular:</strong> If DCA bills in <em>own name</em>, loan interest charged to buyer is included in value of supply. If DCA bills in <em>principal’s name</em>, interest is a separate exempt finance charge.'
+              },
+              {
+                ts: '04:48',
+                badges: ['trap'],
+                html: '4. <strong>Import of services</strong> from a <strong>related person</strong> (or own establishment outside India) <strong>in course/furtherance of business</strong>.<br><strong>Quick Summary — Import of Services:</strong> With consideration (Sec 7(1)(b)) = <strong>always supply</strong> (even personal, e.g. Netflix). Without consideration = supply <em>only</em> if from related person <strong>+</strong> for business.'
+              },
+              {
+                ts: '05:58',
+                html: '<strong>Schedule II (Goods vs. Services Classification):</strong><br>• Title passing at <em>future date</em> (hire purchase where passing is certain) = <strong>Goods</strong>. Right to use without guaranteed transfer = <strong>Service</strong>.<br>• Lease/tenancy/easement/licence to occupy land or building = <strong>Service</strong>.<br>• Business assets transferred on direction = <strong>Goods</strong>; put to private use = <strong>Service</strong>; ceasing to be taxable person = deemed supply (exceptions: going concern transfer, personal representative).<br>• <strong>Job work</strong> (movable goods) = <strong>Service</strong>.<br>• <strong>Works contract</strong> (material + labour on immovable property) vs. <strong>Construction service</strong> (builder own land / labour-only) = both <strong>Service</strong>. Construction of complex/building is Service <em>unless</em> <strong>entire consideration</strong> is received <strong>after OC or first occupation</strong> (even ₹1 before → whole amount is supply).'
+              },
+              {
+                ts: '11:47',
+                html: '• Renting immovable property, temporary IPR transfer, agreeing to refrain from an act, custom IT software development (vs. off-the-shelf software = Goods), and restaurant/catering (except food linked with cinema exhibition) = <strong>Service</strong>.<br>• <strong>Sec 7(1)(aa):</strong> Activities between AOP/BOI/club &amp; members (e.g. membership fees) = supply; <strong>cash calls / capital contributions</strong> for JV are not taxable.'
+              },
+              {
+                ts: '12:49',
+                html: '<strong>Schedule III (Negative List — Neither Goods nor Services):</strong> Employee services to employer (incl. salary &amp; <strong>perks</strong>; watch out: non-compete fee / director fees u/s 194J are supply); court/tribunal services; MP/MLA/constitutional posts; funeral/burial/crematorium; <strong>sale of land</strong> (always out) &amp; completed building; PLC follows construction taxability; <strong>actionable claims</strong> except specified ones (betting, casino, gambling, horse racing, lottery, online money gaming → <strong>40%</strong>); co-insurance share transferred by lead insurer &amp; ceding commission in reinsurance (provided full tax is paid on gross premium).<br><strong>Sec 7(2)(b):</strong> Govt/LA functions u/Art 243 &amp; alcohol licence fees = not supply.'
+              },
+              {
+                ts: '15:50',
+                html: '<strong>Composite vs. Mixed Supply (Sec 8):</strong> Only applies on a <strong>single invoice/price</strong>. Separate invoices = individual rates. <strong>Composite</strong> = naturally bundled → rate of <strong>principal supply</strong>. <strong>Mixed</strong> = not naturally bundled → <strong>highest rate</strong>.'
+              },
+              {
+                ts: '16:33',
+                badges: ['trap'],
+                html: '<strong>Circulars / Case Notes:</strong><br>• <strong>Vouchers:</strong> Distribution/unredeemed breakage = not supply. Redeeming goods/services = taxable; distributor commission &amp; promo fees = taxable.<br>• <strong>GTA ancillary services:</strong> Naturally bundled → composite supply of GTA.<br>• <strong>Tyre retreading:</strong> Service (selling retreaded tyres = Goods). <strong>Bus body building</strong> = composite supply.<br>• <strong>Printing:</strong> Books/pamphlets/brochures (content is primary) = Service; printed envelopes/boxes/tissues = Goods. Sale of printed books = Goods.<br>• <strong>Cinema food:</strong> Restaurant service if supplied independently of cinema exhibition.<br>• <strong>Tenancy premium (Pagdi):</strong> Charged by <em>outgoing tenant</em> = always taxable. Charged by <em>owner</em> = taxable for commercial; <strong>exempt</strong> for residential dwelling for residential purpose to unregistered person.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ch5',
+        number: 'Ch 3 & 5',
+        title: 'Exemptions, RCM & ECO',
+        status: 'Partial',
+        statusClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        note: 'Healthcare (own voice) + Jan 27 amendments recap (watch VB sir for full Exemptions)',
+        topics: [
+          {
+            id: 'ch5-healthcare',
+            title: 'Healthcare Services Exemption',
+            file: 'Healthcare Ex (watch VB sir lecture for whole Ex).m4a',
+            source: 'own',
+            duration: '~02:55',
+            tags: ['trap'],
+            cheatStrip: '<strong>Recognised systems:</strong> Allopathy, Yoga, Naturopathy, Ayurveda, Homeopathy, <strong>Siddha, Unani</strong>. Excludes hair transplant / cosmetic surgery (unless reconstructive). <strong>Room rent &gt; ₹5,000/day</strong> (non-ICU) = taxable. Outsourced canteen = <strong>5% taxable</strong> to hospital; hospital → patient = exempt.',
+            segments: [
+              {
+                ts: '00:00',
+                html: 'Diagnosis, treatment, or care for illness, injury, deformity, abnormality, or pregnancy is exempt — <em>only</em> under recognised systems of medicine: <strong>Allopathy, Yoga, Naturopathy, Ayurveda, Homeopathy, Siddha, Unani</strong> (remember Siddha &amp; Unani!). Also covers <strong>ambulance service</strong> (patient transport) by <em>anyone</em> (govt/private).'
+              },
+              {
+                ts: '00:35',
+                badges: ['trap'],
+                html: '<strong>Excluded:</strong> Hair transplant or cosmetic/plastic surgery done purely for beauty. Exemption applies only when given by a <strong>clinical establishment</strong>, <strong>authorised medical practitioner (AMP)</strong>, or paramedics. Also exempt: <strong>vet healthcare</strong> (animals/birds) &amp; rehabilitation counselling/therapy.'
+              },
+              {
+                ts: '01:00',
+                html: '<strong>Room Rent &gt; ₹5,000/day:</strong> Taxable if <em>non-ICU</em>. ICU / ICCU / NICU / CCU = always exempt regardless of rent.<br><strong>Canteen:</strong> Hospital’s own canteen → <em>patients</em> = exempt; → doctors/staff/visitors = taxable. <strong>Outsourced third-party caterer:</strong> Caterer → hospital = taxable (<strong>5%</strong>); hospital → patient = exempt. Caterer billing patient directly = taxable. Hospital cannot claim ITC (blocked u/s 17(5)).'
+              }
+            ]
+          },
+          {
+            id: 'ch3-5-recap',
+            title: 'RCM, Exemptions & ECO Recap (with 3 Wall-Chart Fixes)',
+            file: 'Gemini recap intro to RCM, Exemptions, ECO.m4a',
+            source: 'gemini',
+            duration: '~04:05',
+            tags: ['trap', 'jan27'],
+            cheatStrip: '<strong>New Entries 36C/D/E:</strong> Individual &amp; family life/health insurance + reinsurance = exempt; group stays 18%. <strong>Local delivery via ECO (Sec 9(5)(f))</strong> = 18% (exit doors sealed). <strong>GTA &amp; PMV (fuel incl.)</strong> = 18% (note PMV RCM notification still prints 12%!).',
+            segments: [
+              {
+                ts: '00:00',
+                badges: ['jan27'],
+                html: '<strong>3 Substantive Exemptions Amendments (eff. 22 Sep 2025):</strong><br>1. <strong>Entries 36C, 36D, 36E:</strong> Individual &amp; family <strong>life insurance</strong>, <strong>health insurance</strong>, and their <strong>reinsurance</strong> = exempt. Group policies stay taxable at <strong>18%</strong> (+ group reinsurance taxable so ITC flows).<br>2. Explanation to <strong>Entry 18</strong> stops ECO local delivery from claiming non-GTA road transport exemption.<br>3. <strong>GTA definition</strong> excludes ECO doing local delivery (no 5% RCM option or Entry 21). Both exit doors sealed.'
+              },
+              {
+                ts: '00:48',
+                badges: ['fix'],
+                html: '<strong>3 Quick Wall-Chart Typo Fixes:</strong><br>• <strong>Sl. 36</strong> wrongly prints “incubatee” (that belongs to <strong>Sl. 44</strong>).<br>• <strong>Sl. 66A</strong> = Educational Board / Council.<br>• <strong>Sl. 9</strong> = CG/SG/UT/LA services where consideration ≤ <strong>₹5,000</strong> (₹5,000 in FY for continuous supply).'
+              },
+              {
+                ts: '01:08',
+                html: '<strong>4 Road Goods Buckets:</strong> (1) <strong>GTA</strong> (LR / consignment note issued); (2) <strong>Courier agency</strong> (Delhivery hubs); (3) <strong>Local delivery via ECO — Sec 9(5)(f)</strong> (Porter, Dunzo, Rapido/Uber Parcel) → if gig rider not liable u/s 22(1), ECO pays <strong>18%</strong>; (4) <strong>Exempt Entry 18</strong> (standalone tempo, no LR/courier/ECO).'
+              },
+              {
+                ts: '01:39',
+                badges: ['trap'],
+                html: '<strong>Food &amp; Passenger Traps:</strong><br>• <strong>Swiggy/Zomato:</strong> Food = restaurant service u/s 9(5) @ <strong>5%</strong>; separate gig delivery = <strong>18%</strong>. <strong>Domino’s own app / Zepto Cafe:</strong> Own food → normal forward charge @ <strong>5%</strong>.<br>• <strong>Rapido/Uber Auto:</strong> Always taxable u/s 9(5) — <em>no</em> Sec 22(1) rider threshold exception.<br>• <strong>Durgamba Bus example:</strong> Non-AC point-to-point booked at stand / own app = exempt (Entry 15B; cannot waive to take ITC). Same seat on <strong>RedBus</strong> = taxable u/s 9(5) omnibus rule (RedBus pays for partnership firm; company pays under forward charge).'
+              },
+              {
+                ts: '02:38',
+                badges: ['trap', 'jan27'],
+                html: '<strong>12% vs. 18% Update (eff. 22 Sep 2025):</strong> Both <strong>GTA</strong> and <strong>renting of passenger motor vehicles (fuel incl.)</strong> moved from 12% → <strong>18%</strong>. On GTA, cleanly replace 12% with 18%. On <strong>PMV renting</strong>, the RCM notification literally still prints 12% — write <strong>both</strong> in the exam!'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ch8',
+        number: 'Ch 8',
+        title: 'Input Tax Credit (ITC)',
+        status: 'Partial',
+        statusClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        note: 'Sec 16(1)–(4), 16(6), 18(6) covered · Sec 17(5) & 18(1)–(4) not in these files',
+        topics: [
+          {
+            id: 'ch8-itc-pt1',
+            title: 'Sec 16(1)–(4) Eligibility, Conditions, 180-Day Rule & Time Limit',
+            file: 'ITC part 1.m4a',
+            source: 'own',
+            duration: '~14:55',
+            tags: ['trap'],
+            cheatStrip: '<strong>6 conditions u/s 16(2):</strong> (a) Invoice (5 details), (aa) 2B auto-populate (excl. RCM/Import/ISD), (b) Receipt (+ Bill-to-Ship-to / Ex-works), (ba) Not restricted in 2B, (c) Tax paid (self-assess; reverse by 30 Nov if supplier misses 30 Sep), (d) 3B filed. <strong>180-day rule:</strong> proportionate reversal + 18% interest if utilised. <strong>16(4):</strong> 30 Nov or annual return date (31 Dec max).',
+            segments: [
+              {
+                ts: '00:00',
+                html: '<strong>Eligibility — Sec 16(1):</strong> Registered person + goods/services used or <em>intended to be used</em> in course or furtherance of business.'
+              },
+              {
+                ts: '00:18',
+                html: '<strong>16(2)(a) Tax-Paying Document:</strong> Supplier invoice, self-invoice, debit note, bill of entry, or revised invoice. <strong>5 mandatory particulars</strong> for ITC (even if minor invoice fields missing): (1) <strong>GSTIN of both</strong>, (2) <strong>Place of supply</strong> (inter-state), (3) <strong>Tax amount</strong>, (4) <strong>Value</strong>, (5) <strong>Description</strong>. <span class="badge-link text-[10px] font-bold px-1.5 py-0.5 rounded ml-1">LINK</span> Delivery in lots → ITC only on <strong>last lot</strong>.'
+              },
+              {
+                ts: '01:18',
+                html: '<strong>16(2)(aa) Auto-Population in GSTR-2B:</strong> Supplier must file GSTR-1 / 1A / IFF so invoice appears in 2B. If supplier files GSTR-1 but hasn’t paid 3B yet, you can still take credit on self-assessment. <strong>Exceptions (2B not needed):</strong> Self-invoicing under <strong>RCM</strong>, <strong>IGST on import</strong>, and <strong>ISD credit</strong> (HO distributes via GSTR-6).'
+              },
+              {
+                ts: '04:01',
+                badges: ['trap'],
+                html: '<strong>16(2)(b) Receipt of Goods/Services:</strong> Damaged in transit = no receipt = no ITC (supplier issues credit note later). <strong>Exceptions:</strong> <em>Bill-to-Ship-to</em> model, and <strong>Ex-works contract</strong> (NOT FOR) — deemed received the moment handed to recipient’s transporter at factory gate.'
+              },
+              {
+                ts: '05:24',
+                badges: ['trap'],
+                html: '<strong>16(2)(ba) Restricted ITC in 2B (Permanent Loss):</strong> Two current cases: (1) Supplier’s POS &amp; LOS in same state, different from recipient’s state (even CGST portion blocked); (2) Supplier filed GSTR-1 <em>after</em> recipient’s Sec 16(4) deadline.'
+              },
+              {
+                ts: '07:04',
+                html: '<strong>16(2)(c) Supplier Tax Payment:</strong> Allowed on self-assessment basis (Sec 41) if invoice is in 2B. If supplier doesn’t file 3B by <strong>30 September</strong> of next FY → recipient must <strong>reverse in GSTR-3B by 30 November</strong> (note: fixed 30 Nov, not “or annual return”). Delay past 30 Nov + utilised = interest from <strong>1 Dec</strong>. Can <strong>re-avail</strong> once supplier later pays (no Sec 16(4) cap on re-availment).'
+              },
+              {
+                ts: '09:06',
+                html: '<strong>16(2)(d) Recipient’s Return:</strong> Must file GSTR-3B (even filed late, credit flows once filed — before subsequent month’s 3B; interest may apply).'
+              },
+              {
+                ts: '09:57',
+                badges: ['trap'],
+                html: '<strong>2nd Proviso — 180-Day Payment Rule:</strong> Fail to pay value + tax within <strong>180 days from invoice date</strong> → reverse/pay proportionate ITC in next 3B. If ITC was <em>utilised</em> = pay back + <strong>18% interest from date of utilisation</strong>; if <em>unutilised</em> = just reverse (no interest). <strong>Exceptions:</strong> RCM, Sch I (without cons), Sec 15(2)(b). Pay on day 179 = zero interest. Part payment later = proportionate re-availment (no 16(4) cap). <em>Exam note:</em> Ignore Yashwant sir’s disputed contract-term point on Illustration 1.'
+              },
+              {
+                ts: '13:26',
+                html: '<strong>16(3) Depreciation:</strong> No ITC if depreciation claimed on the <strong>tax component</strong> (either/or).<br><strong>16(4) Time Limit:</strong> Earlier of <strong>30 November</strong> of next FY or actual date of filing annual return (due 31 Dec). Debit note = linked to <em>debit note’s own</em> FY. <strong>RCM unregistered supplier self-invoice circular:</strong> 16(4) clock starts from <strong>date of self-invoicing</strong>.'
+              }
+            ]
+          },
+          {
+            id: 'ch8-itc-pt2',
+            title: 'Sec 16(6) — Revocation of Cancellation Extension',
+            file: 'ITC part 2.m4a',
+            source: 'own',
+            duration: '~01:12',
+            tags: ['link'],
+            cheatStrip: '<strong>Sec 16(6):</strong> Registration cancelled before Sec 16(4) cutoff → on revocation, claim pending ITC in GSTR-3B within <strong>later of</strong> normal Sec 16(4) limit <strong>or</strong> <strong>30 days from revocation order</strong>.',
+            segments: [
+              {
+                ts: '00:00',
+                badges: ['link'],
+                html: '<strong>Sec 16(6) (Exception to 16(4)):</strong> Suppose <strong>30 Nov</strong> was your last date for ITC u/s 16(4), and your registration got <strong>cancelled in October</strong> with pending ITC. If you receive <strong>revocation of cancellation in January</strong>, Sec 16(6) gives you an extra <strong>30 days from date of revocation order</strong> to claim it in GSTR-3B. If 30 days still falls before the 16(4) date → <strong>whichever is later</strong> applies.'
+              }
+            ]
+          },
+          {
+            id: 'ch8-itc-18-6',
+            title: 'Sec 18(6) — Supply / Sale of Capital Goods',
+            file: 'ITC 18(6).m4a',
+            source: 'own',
+            duration: '~03:25',
+            tags: ['trap'],
+            cheatStrip: '<strong>Pay HIGHER of:</strong> (1) ITC minus <strong>5% per quarter/part thereof</strong> (simple basis, 5-year life, fixed GST quarters), OR (2) GST on transaction value. <strong>Consumables exception:</strong> moulds, dies, jigs, fixtures, refractory bricks → normal GST only.',
+            segments: [
+              {
+                ts: '00:00',
+                html: 'GST uses <strong>fixed quarters</strong> (Jan–Mar, Apr–Jun, etc.). Buy on <strong>28 Mar</strong> &amp; sell on <strong>5 Apr</strong> = <strong>2 quarters</strong> (part of quarter counts as full). Assumed life = <strong>5 years</strong> → <strong>5% per quarter</strong> on <em>simple</em> basis (5 × 4 × 5 = 100%). Applies whether used or unused, good condition or scrap.'
+              },
+              {
+                ts: '01:14',
+                html: '<strong>Rule:</strong> Pay <strong>HIGHER of</strong> (a) excess ITC after 5%/qtr reduction, or (b) actual GST on selling price. <em>Example:</em> ₹1 Cr asset, ₹10L ITC availed, sold after 5 quarters → allowable = ₹2.5L (25%), excess = <strong>₹7.5L</strong>. Sold at ₹60L @ 10% = <strong>₹6L</strong>. Charge ₹6L to buyer (buyer gets ₹6L ITC), pay extra <strong>₹1.5L</strong> from own pocket.'
+              },
+              {
+                ts: '02:29',
+                badges: ['trap'],
+                html: '<strong>Sch I link:</strong> Disposed as scrap for ₹0? Still pay excess ITC from own pocket! <strong>Exception:</strong> <strong>Moulds, dies, jigs, fixtures, refractory bricks</strong> are consumable in nature — Sec 18(6) does <em>not</em> apply; pay only GST on transaction value.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ch9',
+        number: 'Ch 9',
+        title: 'Registration',
+        status: 'Full',
+        statusClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        note: 'Complete chapter: pt1, pt2, pt3 correction merged, pt4 Rules 9A & 14A',
+        topics: [
+          {
+            id: 'ch9-pt1',
+            title: 'Part 1: Thresholds (Sec 22), Compulsory (Sec 24) & Sec 23',
+            file: 'Registration pt1.m4a',
+            source: 'own',
+            duration: '~09:38',
+            tags: ['trap'],
+            cheatStrip: '<strong>₹10L</strong> (Tamannah: Tripura, Manipur, Mizoram, Nagaland) · <strong>₹20L</strong> (others). <strong>Sec 24:</strong> inter-state <em>goods</em> (services exempt Notif. 10/2017), CTP/NRTP (excl. handicraft w/ PAN + e-way bill), RCM, TDS, agent (own name), ISD, ECO (9(5)/TCS), OIDAR/OMG. <strong>Sec 23:</strong> Agriculturist (individual/HUF own produce) = exempt.',
+            segments: [
+              {
+                ts: '00:00',
+                html: '<strong>Sec 22 Thresholds:</strong> Even 1 branch in <strong>Tripura, Manipur, Mizoram, Nagaland</strong> making taxable supply → <strong>₹10L</strong> aggregate turnover. Otherwise <strong>₹20L</strong>. Exempt-only supply from Tripura + taxable from Maharashtra → limit stays <strong>₹20L</strong> (not liable in Tripura). Exclusively exempt/non-taxable → no registration even at ₹50L; ₹1 taxable triggers limits.'
+              },
+              {
+                ts: '00:59',
+                html: '<strong>Aggregate Turnover (All-India PAN):</strong> Includes taxable, exempt, non-taxable, exports, inter-state, RCM <em>outward</em> supplies. Excludes GST taxes &amp; RCM <em>inward</em> supplies. <strong>Job worker:</strong> only job-work charges (not goods value). <strong>Agent (own name):</strong> <em>both</em> principal &amp; agent count full value (agent also adds commission). Transferee/amalgamation = liable from Certificate of Incorporation.'
+              },
+              {
+                ts: '03:09',
+                badges: ['trap'],
+                html: '<strong>Sec 24 Compulsory Registration (turnover ignored):</strong> Inter-state taxable <strong>goods</strong> (<em>services</em> exempt under Notif. 10/2017-IT); <strong>CTP</strong> (no fixed place + occasional) &amp; <strong>NRTP</strong> (apply <strong>5 days prior</strong> + advance cash deposit) — <em>exception:</em> handicraft goods with PAN + e-way bill; RCM payers; TDS deductors; own-name agents; ISDs; ECOs (9(5)/TCS); OIDAR &amp; online money gaming.'
+              },
+              {
+                ts: '07:37',
+                html: '<strong>Suppliers through ECO (TCS u/s 52):</strong> <em>Services</em> exempt from compulsory reg. <em>Goods</em> exempt if intra-state, single state, have PAN &amp; unique enrolment no. (<strong>ENR-03</strong>).<br><strong>Sec 23 Agriculturist:</strong> Individual/HUF supplying own produce = fully exempt (dairy, poultry, fish farming NOT covered).'
+              }
+            ]
+          },
+          {
+            id: 'ch9-pt2',
+            title: 'Part 2: ₹40L Limit, Procedure (Sec 25), Aadhaar, Amendment, Cancellation & Revocation',
+            file: 'Registration Main pt2.m4a',
+            source: 'own',
+            duration: '~26:05',
+            tags: ['trap', 'fix'],
+            cheatStrip: '<strong>₹40L Goods Limit:</strong> Exclusive goods (+ interest ignored for exclusivity, <em>counted</em> in ATO); not u/s 24; not in <em>Tamannah Awesome TP</em>; not 7 notified goods (aerated water IS allowed!). <strong>Effective date:</strong> applied ≤30d → liable date. <strong>CTP/NRTP:</strong> 90+90d. <strong>Amendment:</strong> 15d (core 15 WD). <strong>Cancel 29:</strong> 6M reg / 2Q QRMP / 3M GSTR-4 / 6M non-commence. <strong>Revoke 30:</strong> 90+180d; 30d gap returns.',
+            segments: [
+              {
+                ts: '00:00',
+                html: '<strong>Sec 23 RCM-Only &amp; ₹40L Goods Limit:</strong> Persons making <em>only</em> RCM outward supplies (e.g. advocates) = exempt (<strong>exception:</strong> metal scrap suppliers). <strong>₹40L exclusive-goods limit:</strong> Interest on loans/deposits/advances does <em>not</em> break exclusivity (but <em>is</em> added to ATO — opposite of Composition). Conditions: (1) No Sec 24, (2) Not supplying intra-state in <strong>Tamannah Awesome TP</strong> (Tripura, Manipur, Mizoram, Nagaland, Arunachal, Uttarakhand, Sikkim, Meghalaya, Telangana, Puducherry — fallback ₹10L Tamannah / ₹20L Awesome TP), (3) Not making <strong>7 goods</strong> (ice cream, pan masala, tobacco, fly ash bricks/blocks, fossil meal bricks, building bricks, earthen/roofing tiles — <strong>aerated water is allowed here</strong>, unlike Composition’s 8!).'
+              },
+              {
+                ts: '02:47',
+                html: '<strong>Procedure &amp; Timelines (Sec 25):</strong> Register within <strong>30 days</strong> of becoming liable (territorial waters → nearest state/UT). Applied ≤30d → effective date = <strong>liable date</strong>; applied &gt;30d or voluntary → <strong>grant date</strong>. <strong>CTP/NRTP:</strong> valid <strong>90 days</strong> (ext. +90d if applied before expiry) + advance deposit. <strong>Suo-motu temp reg (Rule 16):</strong> accept &amp; apply in <strong>90 days</strong> (or 30d post-appeal); effective from temp date. <strong>UIN</strong> (UN/embassies): all-India, claim refund. <strong>SEZ</strong>: separate GSTIN mandatory. <strong>TDS/TCS</strong>: grant in <strong>3 WD</strong>.'
+              },
+              {
+                ts: '07:27',
+                html: '<strong>REG-01 Flow &amp; PO Verification (Rule 9):</strong> Part A (PAN+OTP → TRN) → Part B (details) → <strong>Aadhaar auth within 15 days</strong> (else deemed failed → facilitation centre for photo/doc verification). Normal approval = <strong>7 WD</strong> (SCN 7 WD → reply 7 WD → decision 7 WD; silence = deemed approved). If <strong>no Aadhaar / flagged / PO doubt</strong> = <strong>30 days</strong> with physical verification (complete ≥<strong>5 WD before Day 30</strong>). Post-grant physical verification = <strong>15 WD</strong>.'
+              },
+              {
+                ts: '12:11',
+                html: '<strong>Aadhaar Auth (25(6D) &amp; 10B), Bank (10A) &amp; CTP vs NRTP:</strong> Exempt from Aadhaar (25(6D)): non-citizen (NRTP), Govt/LA/PSU, UIN. Mandatory for <strong>Rule 10B</strong> (filing revocation &amp; refund u/s 54/89/96). No Aadhaar yet → submit enrolment ID + photo ID, physical verify in 30d. <strong>Bank details (Rule 10A):</strong> within <strong>30 days of grant</strong> or <strong>before GSTR-1/IFF</strong> (excl. TDS/TCS &amp; temp). Violation → cancellation.'
+              },
+              {
+                ts: '17:52',
+                html: '<strong>Amendment (Rule 19):</strong> Apply within <strong>15 days of change</strong>. <strong>Core</strong> (legal name, principal/addl place, partners/directors/karta) → PO <strong>15 WD</strong> (SCN → 7 WD / 7 WD; silence = deemed). <strong>Non-core</strong> (email, mobile) → auto. PAN change = cancel &amp; re-register.'
+              },
+              {
+                ts: '19:56',
+                html: '<strong>Cancellation (Sec 29):</strong> Voluntary grounds (transfer, discontinue, constitution change, below limit, opt out). <strong>Suo-motu grounds:</strong> Composition <strong>3M past GSTR-4 due date</strong>; Voluntary non-commencement <strong>6M</strong>; Regular non-filer <strong>6 continuous months</strong> (<strong>2 quarters</strong> for QRMP); Revocation gap returns missed in 30d; Sec 171 anti-profiteering; Rule 10A bank missing; wrongful ITC / GSTR-1 &gt; 3B mismatch / Rule 86B breach / fraud / fake invoicing / not at declared place.'
+              },
+              {
+                ts: '23:29',
+                html: '<strong>Suspension (Rule 21A) &amp; Final Return:</strong> Voluntary → applied date to actual cancel date. Suo-motu → PO doubt date to cancel/dismiss date. If suspension is <em>dismissed</em> → <strong>first return + revised tax invoice</strong> apply. Post-cancellation → file <strong>Final Return within 3 months</strong>.'
+              },
+              {
+                ts: '25:12',
+                badges: ['fix', 'link'],
+                html: '<strong>Revocation of Cancellation (Sec 30):</strong> Apply within <strong>90 days</strong> of order (ext. <strong>+180 days</strong> = 270d max by Comm/JC). Clear pre-cancellation non-filed returns first. Post-revocation order → file gap-period returns within <strong>30 days</strong>. UIN &amp; GSTP cannot apply. Death of sole proprietor (Circ. 96/15/2019): transferee cancels old + registers new, ITC-02 transfers credit.<br><span class="badge-fix text-[10px] font-bold px-1.5 py-0.5 rounded mt-1 inline-block">CORRECTION MERGED (pt 3)</span> <strong>Revised Tax Invoice does NOT apply to revocation of cancellation</strong> — it applies <em>only</em> to suspension revocation (along with First Return). Link revocation of cancellation straight to <strong>Sec 16(6)</strong> (ITC extra 30 days)!'
+              }
+            ]
+          },
+          {
+            id: 'ch9-pt3-corr',
+            title: 'Part 3 Correction Note: Revocation vs. Suspension',
+            file: 'Registration pt 3 corrections.m4a',
+            source: 'own',
+            duration: '~00:26',
+            tags: ['fix', 'link'],
+            cheatStrip: '<strong>Merged above too:</strong> Revised tax invoice applies <strong>only</strong> to suspension revocation (not revocation of cancellation). Cross-link revocation of cancellation → <strong>Sec 16(6)</strong>.',
+            segments: [
+              {
+                ts: '00:00',
+                badges: ['fix', 'link'],
+                html: 'Quick correction on the end of Registration pt 2: <strong>Revised tax invoice does NOT apply</strong> to revocation of cancellation — it applies only to <strong>revocation of suspension</strong> (just like first return). Link revocation of cancellation to <strong>Sec 16(6)</strong> of ITC.'
+              }
+            ]
+          },
+          {
+            id: 'ch9-pt4-9a-14a',
+            title: 'Part 4: Rule 9A & Rule 14A (Fast-Track Registration)',
+            file: 'registration part4 rule_9a_14a by Gemini.m4a',
+            source: 'gemini',
+            duration: '~04:17',
+            tags: ['jan27', 'trap'],
+            cheatStrip: '<strong>Notif 18/2025-CT (eff. 1 Nov 2025):</strong> Both grant registration in <strong>3 WD auto</strong>. <strong>Rule 9A</strong> = low-risk analytics. <strong>Rule 14A</strong> = B2B <strong>output tax</strong> ≤ <strong>₹2.5L/mo</strong> (B2C ignored!) + Aadhaar mandatory + 1/PAN/state. Withdraw via <strong>REG-32 → REG-33</strong> (crossing allowed from 1st of <em>next</em> month). Ignore Rule 14B (post-cutoff).',
+            segments: [
+              {
+                ts: '00:00',
+                badges: ['jan27'],
+                html: '<strong>Rule 9A (eff. 1 Nov 2025):</strong> Fast-track auto-approval alongside Rule 9. For new apps (Rule 8/12/17), portal runs risk analytics — if <strong>low risk</strong>, registration auto-granted electronically in <strong>3 working days</strong>.'
+              },
+              {
+                ts: '01:10',
+                badges: ['jan27', 'trap'],
+                html: '<strong>Rule 14A (Optional Small-Taxpayer Onboarding):</strong> Normal GST registration (normal rates/invoices/ITC — NOT Composition). Three conditions: (1) Total monthly <strong>B2B output tax liability</strong> (CGST+SGST/UTGST+IGST+Cess) ≤ <strong>₹2,50,000/month</strong> — <span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded ml-1">TRAP</span> it is <strong>output tax, NOT turnover</strong>, and <strong>B2C sales don’t count</strong>! (2) <strong>Aadhaar authentication compulsory</strong> (excl. Sec 25(6D)); (3) Max <strong>1 Rule 14A reg per PAN per state/UT</strong>. Granted in <strong>3 WD</strong>.'
+              },
+              {
+                ts: '02:36',
+                badges: ['trap'],
+                html: '<strong>Withdrawing via REG-32 → REG-33:</strong> Before filing REG-32: (1) All due returns filed (for apps on/after <strong>1 Apr 2026</strong>, at least 1 tax period return filed); (2) Pending Rule 19 amendments done; (3) No pending Sec 29 cancellation. PO verifies under normal Rule 9 → approves in <strong>REG-33</strong>. Cross ₹2.5L only from <strong>1st of month succeeding approval</strong> (no back-amending earlier months!). <em>Cutoff reminder:</em> Ignore Rule 14B &amp; late-2026 changes.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ch12',
+        number: 'Ch 12',
+        title: 'E-Way Bill',
+        status: 'Top-Up',
+        statusClass: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+        note: '7 exam-eve traps only (after revision lecture)',
+        topics: [
+          {
+            id: 'ch12-traps',
+            title: '7 Crisp Exam-Eve Traps (E-Way Bill Top-Up)',
+            file: 'EWay bill Gemini after revision lect.m4a',
+            source: 'gemini',
+            duration: '~02:56',
+            tags: ['trap'],
+            cheatStrip: '<strong>No ₹50k floor for:</strong> inter-state job work (<em>outgoing only</em>) &amp; exempt handicraft (Notif 56/2018). <strong>60×₹1,000</strong> = ₹0 EWB (per invoice!). <strong>ENR-01</strong> (transporter) vs <strong>ENR-03</strong> (supplier). <strong>50 km Part B waiver</strong> = ONLY w/ transporter godown, intra-state. <strong>Extension:</strong> 8h before/after, max <strong>360d</strong>.',
+            segments: [
+              {
+                ts: '00:09',
+                badges: ['trap'],
+                html: '<strong>1. Inter-State Job Work (3rd proviso to Rule 138(1)):</strong> Mandatory EWB even ≤ ₹50,000 — <em>only</em> for the <strong>outgoing trip</strong> (Principal → Job Worker). Return trip &amp; intra-state job work revert to normal &gt;₹50,000 rule.'
+              },
+              {
+                ts: '00:38',
+                html: '<strong>2. Handicraft Goods Trap:</strong> Mandatory EWB ≤ ₹50,000 applies <em>only</em> when supplier is <strong>exempt from registration</strong> (Notif. 56/2018). Once registered → normal &gt;₹50,000 rule.'
+              },
+              {
+                ts: '00:55',
+                badges: ['trap'],
+                html: '<strong>3. Multiple Invoices (60 × ₹1,000):</strong> Truck carries ₹60,000 total split across 60 separate invoices → <strong>no EWB needed</strong>. Limit checked <em>per invoice</em>, never per truck.'
+              },
+              {
+                ts: '01:16',
+                html: '<strong>4. Invoice / Delivery Challan vs. Part A:</strong> Full doc made first; Part A of EWB-01 is summary copy. Driver carries both. Sale = Tax Invoice + EWB; non-sale (job work/approval/exhibition) = <strong>Delivery Challan + EWB</strong>.'
+              },
+              {
+                ts: '01:41',
+                html: '<strong>5. Part A Responsibility &amp; ID Split:</strong> Registered person is primarily responsible (transporter fills only if authorised). Unregistered <strong>transporter</strong> = <strong>ENR-01</strong> (Transin); unregistered <strong>supplier</strong> = <strong>ENR-03</strong>.'
+              },
+              {
+                ts: '02:11',
+                badges: ['trap'],
+                html: '<strong>6. 50 km Part B Waiver:</strong> Works <em>only</em> when a <strong>transporter’s godown</strong> sits in between, intra-state, and ≤50 km. Direct consignor→consignee (even 5 km) or crossing state border = Part B mandatory.'
+              },
+              {
+                ts: '02:31',
+                html: '<strong>7. Extension Window:</strong> <strong>8 hours before expiry to 8 hours after expiry</strong> for genuine delays (breakdown, traffic jam), capped at <strong>360 days total</strong> from generation.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ch15',
+        number: 'Ch 15',
+        title: 'Returns (QRMP Scheme)',
+        status: 'Partial',
+        statusClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+        note: 'QRMP full (pt1 & pt2) + Sec 44(1) amendment in Master Jan 27 file',
+        topics: [
+          {
+            id: 'ch15-qrmp-pt1',
+            title: 'QRMP Part 1: Eligibility, Fixed Quarters & Entry/Exit Window',
+            file: 'QRMP pt1.m4a',
+            source: 'own',
+            duration: '~02:52',
+            tags: ['trap'],
+            cheatStrip: '<strong>Turnover ≤ ₹5 Cr</strong> (exit from <em>next</em> quarter, unlike Composition!). <strong>GSTIN-wise</strong> (not PAN-wise). Fixed quarters (JFM, AMJ, JAS, OND). <strong>Opt in/out window:</strong> 1st day of 2 months prior → last day of 1st month of quarter (e.g. 1 Feb – 30 Apr for AMJ).',
+            segments: [
+              {
+                ts: '00:00',
+                html: '<strong>Quarterly Return Monthly Payment (QRMP):</strong> Returns quarterly (GSTR-1 &amp; 3B), tax paid monthly. Cross <strong>₹5 Cr</strong> in a quarter → exit from the <strong>next quarter</strong> (compare with Composition: immediate exit!).'
+              },
+              {
+                ts: '01:09',
+                html: 'Can enter <strong>mid-year</strong> (unlike Composition’s 1 Apr rule for existing dealers). Quarters are <strong>fixed</strong> (JFM, AMJ, JAS, OND). Scheme is <strong>GSTIN-wise</strong>, not PAN-wise (different states can pick differently).'
+              },
+              {
+                ts: '01:54',
+                html: '<strong>Entry / Exit Window:</strong> 2 months prior to start of quarter through end of Month 1 of that quarter. Example: for <strong>AMJ</strong> → <strong>1 Feb to 30 Apr</strong>. No direct option inside REG-01 (move in from regular or composition).'
+              }
+            ]
+          },
+          {
+            id: 'ch15-qrmp-pt2',
+            title: 'QRMP Part 2: IFF, PMT-06, Fixed Sum vs. Self-Assessment & Interest',
+            file: 'QRMP pt2.m4a',
+            source: 'own',
+            duration: '~06:15',
+            tags: ['trap'],
+            cheatStrip: '<strong>IFF (M1 &amp; M2):</strong> max <strong>₹50L/month</strong>, <strong>1st–13th</strong> of next month (no late fee on IFF!). <strong>PMT-06 due:</strong> <strong>25th</strong> of next month. <strong>Fixed Sum</strong> (35% prev Q cash / 100% prev M cash) = <strong>NO interest</strong> if 3B filed on time. <strong>Self-Assessment</strong> shortfall = <strong>18% p.a.</strong> from 26th. Refund only after 3B.',
+            segments: [
+              {
+                ts: '00:00',
+                html: '<strong>IFF (Invoice Furnishing Facility):</strong> Optional for M1 &amp; M2 (selected B2B invoices where buyer needs immediate ITC). Cap = <strong>₹50L per month</strong>. Filing window: <strong>1st to 13th</strong> of succeeding month. Miss 13th → goes directly to quarterly GSTR-1. Invoices filed in IFF need <em>not</em> be repeated in GSTR-1. Debit/credit notes allowed too.'
+              },
+              {
+                ts: '01:18',
+                html: '<strong>Monthly Payment (GST PMT-06):</strong> Due by <strong>25th of next month</strong> for M1 &amp; M2. Two methods (can switch between M1 &amp; M2):<br>1. <strong>Fixed Sum Method:</strong> <strong>35%</strong> of tax paid in <em>cash</em> in preceding quarter (if quarterly filer) OR <strong>100%</strong> of preceding month’s cash (if monthly filer).<br>2. <strong>Self-Assessment Method:</strong> Calculate actual net liability (after ITC) &amp; pay.'
+              },
+              {
+                ts: '03:10',
+                html: 'If cash/credit ledger already covers liability → no need to deposit extra (pay only balance). <strong>Refund</strong> of PMT-06 deposit can be claimed <strong>only after filing quarterly GSTR-3B</strong>.'
+              },
+              {
+                ts: '03:58',
+                badges: ['trap'],
+                html: '<strong>Interest (18% p.a. simple) &amp; Late Fee:</strong><br>• <strong>Fixed Sum:</strong> <em>Zero</em> interest in M1 &amp; M2 even if actual liability was higher — interest applies only on balance unpaid after 3B due date (e.g. ₹55 unpaid on 5 late days).<br>• <strong>Self-Assessment:</strong> Shortfall attracts <strong>18% interest from 26th</strong> of next month till 3B payment date.<br>• <strong>Late fee:</strong> Applies <em>only</em> to late GSTR-3B/1 returns — <strong>never on IFF</strong>.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'amendments',
+        number: 'Master',
+        title: 'Jan 2027 Statutory Updates (Cross-Chapter)',
+        status: 'Top-Up',
+        statusClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+        note: 'Entire 20-page ICAI Jan 2027 statutory update (Ch 3, 5, 7, 8, 9, 14, 15)',
+        topics: [
+          {
+            id: 'master-jan27',
+            title: 'Full Jan 2027 Amendment Pocket Lecture',
+            file: 'gst_jan27_full_amendment_lecture Gemini.m4a',
+            source: 'gemini',
+            duration: '~03:26',
+            tags: ['jan27', 'trap'],
+            cheatStrip: '<strong>Ch 7 VoS (Circ 251):</strong> Commercial CN = no ITC reversal. <strong>Ch 8 ITC:</strong> Rule 86B(f) exempts Rule 31D resellers. <strong>Ch 9 Reg:</strong> Rules 9A &amp; 14A (3 WD, ≤₹2.5L B2B tax). <strong>Ch 15 Returns:</strong> GSTR-9 exempt if ATO ≤ <strong>₹2 Cr</strong> (FY 24-25+). <strong>Ch 3/5/14:</strong> Sec 9(5)(f), 36C-E, GTA/PMV 18%.',
+            segments: [
+              {
+                ts: '00:11',
+                badges: ['jan27'],
+                html: '<strong>Ch 7 — Value of Supply (Circ. 251, 12 Sep 2025):</strong><br>1. <strong>Financial/Commercial Credit Notes</strong> (no GST reduction) → dealer does <em>not</em> reverse ITC (tax symmetry intact).<br>2. <strong>Manufacturer→Dealer post-sale discount:</strong> Added to value <em>only</em> if manufacturer has direct agreement with end-customer for discounted price.<br>3. <strong>Dealer promotional work:</strong> Not a separate service unless agreement explicitly sets it as a separate service with defined fee.'
+              },
+              {
+                ts: '01:12',
+                badges: ['jan27'],
+                html: '<strong>Ch 8 — ITC (Rule 86B(f), eff. 1 Feb 2026):</strong> Non-manufacturer wholesaling/reselling goods notified under <strong>Rule 31D</strong> (where manufacturer already paid GST upfront on full RSP) is exempt from the <strong>1% cash payment</strong> rule → full ITC usable.'
+              },
+              {
+                ts: '01:42',
+                badges: ['jan27', 'link'],
+                html: '<strong>Ch 9 — Registration (eff. 1 Nov 2025):</strong> <strong>Rule 9A</strong> (low-risk 3 WD auto-grant) &amp; <strong>Rule 14A</strong> (B2B output tax ≤ ₹2.5L/mo + Aadhaar + 1/PAN/state; REG-32/33 exit). Full notes under <em>Ch 9 → Part 4</em>.'
+              },
+              {
+                ts: '02:32',
+                badges: ['jan27'],
+                html: '<strong>Ch 15 — Returns (Sec 44(1)):</strong> From <strong>FY 2024–25 onwards</strong>, Annual Return (GSTR-9) is <strong>exempt</strong> if aggregate turnover ≤ <strong>₹2 Cr</strong>.'
+              },
+              {
+                ts: '02:44',
+                badges: ['jan27', 'trap'],
+                html: '<strong>Ch 3, 5 &amp; 14 — 22 Sep 2025 Lock-In:</strong> ECO local delivery u/s <strong>9(5)(f)</strong>; Entry 18 &amp; GTA def seal exits; individual/family life &amp; health insurance + reinsurance exempt u/s <strong>36C/D/E</strong>; GTA &amp; PMV (fuel incl.) rate moved 12% → <strong>18%</strong> (note PMV RCM notification still prints 12%).'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'ca_inter_gst_readalong_v1_done';
+    let completed = {};
+    try {
+      completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch (e) {
+      completed = {};
+    }
+
+    let currentFilter = 'all';
+    let cheatMode = false;
+    let openChapters = new Set(NOTEBOOK_DATA.map(c => c.id));
+    let openTopics = new Set(['ch2-goods-services', 'ch8-itc-pt2', 'ch9-pt4-9a-14a']);
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+      } catch (e) {}
+    }
+
+    function allTopics() {
+      return NOTEBOOK_DATA.flatMap(ch => ch.topics);
+    }
+
+    function updateStats() {
+      const topics = allTopics();
+      const total = topics.length;
+      const done = topics.filter(t => completed[t.id]).length;
+      document.getElementById('statFiles').textContent = String(total);
+      document.getElementById('statDone').textContent = `${done}/${total}`;
+      document.getElementById('statChapters').textContent = String(NOTEBOOK_DATA.length);
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function renderIndex() {
+      const grid = document.getElementById('indexGrid');
+      grid.innerHTML = NOTEBOOK_DATA.map(ch => {
+        const ownCount = ch.topics.filter(t => t.source === 'own').length;
+        const gemCount = ch.topics.filter(t => t.source === 'gemini').length;
+        const doneCount = ch.topics.filter(t => completed[t.id]).length;
+        const srcText = [
+          ownCount ? `${ownCount} Own` : '',
+          gemCount ? `${gemCount} Gemini` : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <a href="#${ch.id}" data-jump="${ch.id}" class="index-card block rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-800/40 hover:border-indigo-400 dark:hover:border-indigo-500 p-3 transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${ch.number}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white mt-1 leading-snug">${ch.title}</div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+              <span>${srcText}</span>
+              <span class="font-semibold">${doneCount}/${ch.topics.length} done</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.index-card').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = a.dataset.jump;
+          openChapters.add(id);
+          renderChapters();
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function topicMatches(topic, query) {
+      if (currentFilter === 'own' && topic.source !== 'own') return false;
+      if (currentFilter === 'gemini' && topic.source !== 'gemini') return false;
+      if (currentFilter === 'trap' && !topic.tags.includes('trap')) return false;
+      if (currentFilter === 'jan27' && !topic.tags.includes('jan27')) return false;
+      if (!query) return true;
+      const hay = [
+        topic.title,
+        topic.file,
+        topic.cheatStrip,
+        ...topic.segments.map(s => s.html)
+      ].join(' ').replace(/<[^>]+>/g, ' ').toLowerCase();
+      return hay.includes(query);
+    }
+
+    function renderBadgeList(badges = []) {
+      return badges.map(b => {
+        if (b === 'trap') return `<span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded">TRAP</span>`;
+        if (b === 'jan27') return `<span class="badge-jan27 text-[10px] font-bold px-1.5 py-0.5 rounded">JAN 27</span>`;
+        if (b === 'link') return `<span class="badge-link text-[10px] font-bold px-1.5 py-0.5 rounded">LINK</span>`;
+        if (b === 'fix') return `<span class="badge-fix text-[10px] font-bold px-1.5 py-0.5 rounded">CORRECTION</span>`;
+        return '';
+      }).join(' ');
+    }
+
+    function renderChapters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const container = document.getElementById('chaptersContainer');
+      const empty = document.getElementById('emptyState');
+
+      const filtered = NOTEBOOK_DATA.map(ch => ({
+        ...ch,
+        matchedTopics: ch.topics.filter(t => topicMatches(t, query))
+      })).filter(ch => ch.matchedTopics.length > 0);
+
+      if (!filtered.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = filtered.map(ch => {
+        const isChOpen = openChapters.has(ch.id) || query.length > 0 || currentFilter !== 'all';
+        const topicsHtml = ch.matchedTopics.map(t => {
+          const isOpen = openTopics.has(t.id) || query.length > 0 || cheatMode;
+          const isDone = Boolean(completed[t.id]);
+          const srcPill = t.source === 'own'
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Own Voice</span>`
+            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800">Gemini Top-Up</span>`;
+
+          const segsHtml = cheatMode ? '' : `
+            <div class="mt-3 space-y-2.5 divide-y divide-stone-100 dark:divide-slate-800/80">
+              ${t.segments.map(s => `
+                <div class="pt-2.5 first:pt-0 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+                  <div class="flex items-center gap-1.5 shrink-0 sm:w-20 pt-0.5">
+                    <span class="ts-pill">${s.ts}</span>
+                  </div>
+                  <div class="text-sm leading-relaxed text-slate-700 dark:text-slate-200 flex-1">
+                    ${s.badges && s.badges.length ? `<span class="inline-flex flex-wrap gap-1 mr-1.5 align-middle">${renderBadgeList(s.badges)}</span>` : ''}
+                    ${s.html}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+
+          return `
+            <div class="rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/50 dark:bg-slate-900/60 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer hover:bg-stone-100/80 dark:hover:bg-slate-800/60 transition topic-header" data-topic="${t.id}">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <input type="checkbox" class="topic-check w-4 h-4 rounded accent-indigo-600 shrink-0 cursor-pointer" data-check="${t.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${t.title} as revised" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white ${isDone ? 'line-through opacity-60' : ''}">${t.title}</span>
+                      ${srcPill}
+                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      <span class="font-mono">${t.file}</span> · ${t.duration}
+                    </div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold text-slate-400 shrink-0 ml-1">${isOpen ? '−' : '+'}</span>
+              </div>
+
+              ${isOpen ? `
+                <div class="px-3.5 sm:px-4 pb-4 pt-1 border-t border-stone-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+                  <div class="mt-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/50 px-3 py-2 text-xs sm:text-[13px] leading-relaxed text-amber-950 dark:text-amber-100">
+                    <span class="font-extrabold uppercase tracking-wider text-[10px] text-amber-700 dark:text-amber-400 mr-1.5">60-Sec Cheat Strip</span>
+                    ${t.cheatStrip}
+                  </div>
+                  ${segsHtml}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section id="${ch.id}" class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <button type="button" class="chapter-header w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-stone-50 dark:hover:bg-slate-800/50 transition" data-chapter="${ch.id}">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-indigo-600 text-white">${ch.number}</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">${ch.title}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${ch.note}</p>
+              </div>
+              <span class="text-sm font-bold text-slate-400 shrink-0">${isChOpen ? '▾' : '▸'}</span>
+            </button>
+
+            ${isChOpen ? `
+              <div class="px-4 sm:px-5 pb-4 pt-1 space-y-2.5 border-t border-stone-100 dark:border-slate-800">
+                ${topicsHtml}
+              </div>
+            ` : ''}
+          </section>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.chapter-header').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.chapter;
+          if (openChapters.has(id)) openChapters.delete(id);
+          else openChapters.add(id);
+          renderChapters();
+        });
+      });
+
+      container.querySelectorAll('.topic-header').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.classList.contains('topic-check')) return;
+          const id = el.dataset.topic;
+          if (openTopics.has(id)) openTopics.delete(id);
+          else openTopics.add(id);
+          renderChapters();
+        });
+      });
+
+      container.querySelectorAll('.topic-check').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          e.stopPropagation();
+          const id = chk.dataset.check;
+          if (chk.checked) completed[id] = true;
+          else delete completed[id];
+          saveCompleted();
+          updateStats();
+          renderIndex();
+          renderChapters();
+        });
+      });
+    }
+
+    // Event bindings
+    document.getElementById('searchInput').addEventListener('input', renderChapters);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === currentFilter;
+          b.className = active
+            ? 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+            : 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition';
+        });
+        renderChapters();
+      });
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      NOTEBOOK_DATA.forEach(c => {
+        openChapters.add(c.id);
+        c.topics.forEach(t => openTopics.add(t.id));
+      });
+      renderChapters();
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      openTopics.clear();
+      openChapters.clear();
+      renderChapters();
+    });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      currentFilter = 'all';
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const active = b.dataset.filter === 'all';
+        b.className = active
+          ? 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+          : 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition';
+      });
+      renderChapters();
+    });
+
+    document.getElementById('modeToggleBtn').addEventListener('click', (e) => {
+      cheatMode = !cheatMode;
+      e.target.textContent = cheatMode ? 'Mode: Cheat Strips Only' : 'Mode: Read-Along';
+      e.target.classList.toggle('bg-amber-100', cheatMode);
+      e.target.classList.toggle('text-amber-900', cheatMode);
+      e.target.classList.toggle('border-amber-400', cheatMode);
+      renderChapters();
+    });
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      themeBtn.textContent = dark ? 'Light' : 'Dark';
+      try { localStorage.setItem('gst_nb_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem('gst_nb_theme') === 'dark') applyTheme(true);
+    } catch (e) {}
+    themeBtn.addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    // Init
+    updateStats();
+    renderIndex();
+    renderChapters();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
