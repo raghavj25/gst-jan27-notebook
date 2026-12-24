@@ -1,7 +1,7 @@
 {
-  "name": "CA Inter Jan 2027 \u2014 Audio Read-Along Notebook",
+  "name": "CA Inter Jan 2027 \u2014 Read-Along Notes",
   "short_name": "CA Inter Notes",
-  "description": "Multi-subject audio read-along revision notebook for CA Intermediate (Jan 2027 attempt). Starts with Paper 3B GST; ready for Law, Accounts & Income Tax.",
+  "description": "Clean read-along revision notebook matching your Voice Recorder note names.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

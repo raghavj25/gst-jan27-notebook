@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>CA Inter Jan 2027 — Audio Read-Along Notebook</title>
+  <title>CA Inter Jan 2027 — Read-Along Notes</title>
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="CA Inter Notebook" />
+  <meta name="apple-mobile-web-app-title" content="CA Inter Notes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -27,157 +27,56 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    :root { --reader-scale: 1; }
     html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    .reader-text { font-size: calc(0.9rem * var(--reader-scale)); line-height: 1.62; }
     .ts-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.7rem;
       line-height: 1;
-      padding: 0.24rem 0.45rem;
-      border-radius: 0.4rem;
-      background: rgba(99, 102, 241, 0.12);
+      padding: 0.25rem 0.44rem;
+      border-radius: 0.375rem;
+      background: rgba(99, 102, 241, 0.11);
       color: rgb(67, 56, 202);
       font-weight: 700;
       white-space: nowrap;
     }
     .dark .ts-pill {
-      background: rgba(129, 140, 248, 0.2);
+      background: rgba(129, 140, 248, 0.18);
       color: rgb(199, 210, 254);
     }
-    .badge-trap {
-      background: rgba(244, 63, 94, 0.13);
-      color: rgb(190, 18, 60);
-      border: 1px solid rgba(244, 63, 94, 0.25);
-    }
-    .dark .badge-trap {
-      background: rgba(244, 63, 94, 0.22);
-      color: rgb(253, 164, 175);
-      border-color: rgba(244, 63, 94, 0.35);
-    }
-    .badge-jan27 {
-      background: rgba(245, 158, 11, 0.16);
-      color: rgb(180, 83, 9);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-    }
-    .dark .badge-jan27 {
-      background: rgba(245, 158, 11, 0.22);
-      color: rgb(253, 230, 138);
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-    .badge-link {
-      background: rgba(14, 165, 233, 0.14);
-      color: rgb(3, 105, 161);
-      border: 1px solid rgba(14, 165, 233, 0.28);
-    }
-    .dark .badge-link {
-      background: rgba(14, 165, 233, 0.22);
-      color: rgb(125, 211, 252);
-      border-color: rgba(14, 165, 233, 0.35);
-    }
-    .badge-corr {
-      background: rgba(168, 85, 247, 0.14);
-      color: rgb(126, 34, 206);
-      border: 1px solid rgba(168, 85, 247, 0.28);
-    }
-    .dark .badge-corr {
-      background: rgba(168, 85, 247, 0.22);
-      color: rgb(216, 180, 254);
-      border-color: rgba(168, 85, 247, 0.35);
-    }
-    .safe-pb { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
-    .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
-    mark.hl {
-      background: rgba(250, 204, 21, 0.45);
-      color: inherit;
-      padding: 0 2px;
-      border-radius: 3px;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .view-enter { animation: fadeSlide 0.18s ease-out; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .badge-trap { background: rgba(244, 63, 94, 0.13); color: rgb(190, 18, 60); }
+    .dark .badge-trap { background: rgba(244, 63, 94, 0.22); color: rgb(253, 164, 175); }
+    .badge-jan27 { background: rgba(245, 158, 11, 0.18); color: rgb(180, 83, 9); }
+    .dark .badge-jan27 { background: rgba(245, 158, 11, 0.22); color: rgb(253, 230, 138); }
+    .badge-link { background: rgba(14, 165, 233, 0.14); color: rgb(3, 105, 161); }
+    .dark .badge-link { background: rgba(14, 165, 233, 0.22); color: rgb(125, 211, 252); }
+    .badge-corr { background: rgba(168, 85, 247, 0.14); color: rgb(126, 34, 206); }
+    .dark .badge-corr { background: rgba(168, 85, 247, 0.22); color: rgb(216, 180, 254); }
   </style>
 </head>
-<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-150">
+<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
 
-  <!-- Sticky Top App Bar -->
-  <header class="sticky top-0 z-30 bg-white/92 dark:bg-slate-900/92 backdrop-blur border-b border-stone-200 dark:border-slate-800">
-    <div class="max-w-3xl mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <button id="topBackBtn" type="button" class="hidden shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition" aria-label="Back">
+  <!-- Simple Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-200 dark:border-slate-800">
+    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="backBtn" type="button" class="hidden shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Back">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="min-w-0">
-          <h1 id="topTitle" class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">CA Inter · Jan 2027</h1>
-          <p id="topSubtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Audio Read-Along Notebook</p>
+          <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">CA Inter · Jan 2027</h1>
+          <p id="headerSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Paper 3B · GST Read-Along</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="fontCycleBtn" type="button" title="Text size" class="h-8 px-2 rounded-lg text-xs font-bold border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 transition">A</button>
-        <button id="settingsBtn" type="button" title="Backup & Settings" class="w-8 h-8 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Settings">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-        <button id="themeToggleBtn" type="button" title="Toggle Dark Mode" class="w-8 h-8 rounded-lg border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Dark mode"></button>
-      </div>
+      <button id="themeBtn" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Toggle dark mode"></button>
     </div>
   </header>
 
-  <!-- Main Dynamic Route Outlet -->
-  <main id="app" class="max-w-3xl mx-auto px-3.5 pt-4 safe-pb"></main>
-
-  <!-- Mobile Bottom App Navigation -->
-  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-stone-200 dark:border-slate-800">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
-      <button data-nav="home" type="button" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        <span>Home</span>
-      </button>
-      <button data-nav="search" type="button" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
-        <span>Search</span>
-      </button>
-      <button data-nav="blitz" type="button" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span>Blitz</span>
-      </button>
-      <button data-nav="starred" type="button" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition relative">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-        <span>Starred</span>
-        <span id="navStarBadge" class="hidden absolute top-1.5 right-[24%] min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Settings / Backup Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Settings &amp; Backup</h2>
-        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-lg bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 font-bold">×</button>
-      </div>
-      <div class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-        Your checkmarks and starred recordings stay saved in this browser. Export a quick backup before clearing browser data or switching phones.
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="exportBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">Export Progress</button>
-        <button id="importBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-stone-300 dark:border-slate-700 hover:bg-stone-200 dark:hover:bg-slate-700 transition">Import Backup</button>
-      </div>
-      <input id="importFileInput" type="file" accept="application/json" class="hidden" />
-      <button id="resetProgressBtn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">Reset All Checkmarks &amp; Stars</button>
-      <div id="settingsStatus" class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400 text-center"></div>
-      <p class="text-[11px] text-slate-400 text-center pt-1">CA Inter Notebook PWA · v2 (Multi-Subject Ready)</p>
-    </div>
-  </div>
+  <main id="app" class="max-w-2xl mx-auto px-4 py-4 pb-16"></main>
 
   <script>
     // =========================================================================
-    // DATA LAYER — Multi-Subject Ready (GST loaded; Law, Accounts, DT drop right in)
+    // DATA LAYER (exact voice-note filenames preserved; zero lecture text changed)
     // =========================================================================
     const GST_CHAPTERS = [
       {
@@ -728,478 +627,223 @@
         code: 'Paper 3B',
         name: 'GST',
         fullName: 'Goods & Services Tax',
-        cutoff: 'Law eff. 30 Jun 2026',
-        accent: 'indigo',
         chapters: GST_CHAPTERS
       }
-      // Future subjects plug in seamlessly here:
-      // { id: 'law', code: 'Paper 2', name: 'Law', fullName: 'Corporate & Other Laws', cutoff: 'Jan 2027', accent: 'emerald', chapters: [] },
-      // { id: 'accounts', code: 'Paper 1', name: 'Accounts', fullName: 'Advanced Accounting', cutoff: 'Jan 2027', accent: 'amber', chapters: [] },
-      // { id: 'dt', code: 'Paper 3A', name: 'Income Tax', fullName: 'Income-tax Law', cutoff: 'Jan 2027', accent: 'sky', chapters: [] }
+      // Future subjects (Law, Accounts, Income Tax) plug in right here
     ];
 
-    const ACCENTS = {
-      indigo: {
-        btn: 'bg-indigo-600 text-white hover:bg-indigo-700',
-        soft: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-        bar: 'bg-indigo-600 dark:bg-indigo-500',
-        text: 'text-indigo-600 dark:text-indigo-400',
-        ring: 'hover:border-indigo-400 dark:hover:border-indigo-500'
-      },
-      emerald: {
-        btn: 'bg-emerald-600 text-white hover:bg-emerald-700',
-        soft: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-        bar: 'bg-emerald-600 dark:bg-emerald-500',
-        text: 'text-emerald-600 dark:text-emerald-400',
-        ring: 'hover:border-emerald-400 dark:hover:border-emerald-500'
-      },
-      amber: {
-        btn: 'bg-amber-600 text-white hover:bg-amber-700',
-        soft: 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-        bar: 'bg-amber-500',
-        text: 'text-amber-600 dark:text-amber-400',
-        ring: 'hover:border-amber-400 dark:hover:border-amber-500'
-      },
-      sky: {
-        btn: 'bg-sky-600 text-white hover:bg-sky-700',
-        soft: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-        bar: 'bg-sky-600 dark:bg-sky-500',
-        text: 'text-sky-600 dark:text-sky-400',
-        ring: 'hover:border-sky-400 dark:hover:border-sky-500'
-      }
-    };
-
     // =========================================================================
-    // PERSISTENT STATE (backwards compatible with v1 localStorage keys)
+    // STATE (preserves v1 checkmarks & starred items)
     // =========================================================================
     const STORE_DONE = 'ca_inter_gst_readalong_v1_done';
     const STORE_STARS = 'ca_inter_notebook_v2_stars';
-    const STORE_LAST = 'ca_inter_notebook_v2_last';
-    const STORE_FONT = 'ca_inter_notebook_v2_font';
     const STORE_THEME = 'gst_nb_theme';
-
-    function loadJSON(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch { return fallback; }
-    }
-    function saveJSON(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
 
     let completed = loadJSON(STORE_DONE, {});
     let starred = loadJSON(STORE_STARS, {});
-    let lastOpened = loadJSON(STORE_LAST, null); // { subjectId, chapterId, topicId }
     let activeSubjectId = SUBJECTS[0].id;
-    let openTopics = new Set();
-    let chapterFilter = 'all';
-    let blitzFilter = 'all';
-    let cheatOnly = false;
     let searchQuery = '';
-    let searchSourceFilter = 'all';
-    const FONT_LEVELS = [
-      { label: 'A-', scale: 0.92 },
-      { label: 'A', scale: 1 },
-      { label: 'A+', scale: 1.12 },
-      { label: 'A++', scale: 1.24 }
-    ];
-    let fontIdx = parseInt(localStorage.getItem(STORE_FONT) || '1', 10);
-    if (isNaN(fontIdx) || fontIdx < 0 || fontIdx >= FONT_LEVELS.length) fontIdx = 1;
+    let openTopics = new Set();
 
-    // Helpers
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    function allActiveSubjects() { return SUBJECTS.filter(s => s.chapters && s.chapters.length > 0); }
-    function getSubject(id) { return SUBJECTS.find(s => s.id === id) || SUBJECTS[0]; }
-    function getAllTopicEntries() {
-      const list = [];
-      for (const s of allActiveSubjects()) {
-        for (const ch of s.chapters) {
-          for (const t of ch.topics) {
-            list.push({ subject: s, chapter: ch, topic: t });
-          }
-        }
-      }
-      return list;
+    function loadJSON(k, fb) {
+      try { return JSON.parse(localStorage.getItem(k) || 'null') || fb; } catch { return fb; }
     }
-    function topicKey(subId, topicId) {
-      // Keep v1 GST keys unprefixed so old v1 checkmarks persist seamlessly
-      return subId === 'gst' ? topicId : `${subId}::${topicId}`;
+    function saveJSON(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
     }
-    function isDone(subId, topicId) { return !!completed[topicKey(subId, topicId)]; }
-    function isStarred(subId, topicId) { return !!starred[topicKey(subId, topicId)]; }
-    function toggleDone(subId, topicId) {
-      const k = topicKey(subId, topicId);
+    function topicKey(subId, tId) {
+      return subId === 'gst' ? tId : `${subId}::${tId}`;
+    }
+    function isDone(s, t) { return !!completed[topicKey(s, t)]; }
+    function isStarred(s, t) { return !!starred[topicKey(s, t)]; }
+    function toggleDone(s, t) {
+      const k = topicKey(s, t);
       if (completed[k]) delete completed[k]; else completed[k] = true;
       saveJSON(STORE_DONE, completed);
     }
-    function toggleStar(subId, topicId) {
-      const k = topicKey(subId, topicId);
+    function toggleStar(s, t) {
+      const k = topicKey(s, t);
       if (starred[k]) delete starred[k]; else starred[k] = true;
       saveJSON(STORE_STARS, starred);
-      updateStarBadge();
     }
-    function updateStarBadge() {
-      const count = getAllTopicEntries().filter(e => isStarred(e.subject.id, e.topic.id)).length;
-      const badge = document.getElementById('navStarBadge');
-      if (count > 0) {
-        badge.textContent = String(count);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+    function activeSubjects() { return SUBJECTS.filter(s => s.chapters && s.chapters.length > 0); }
+    function getSubject(id) { return SUBJECTS.find(s => s.id === id) || SUBJECTS[0]; }
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
-    function daysUntilFocusEnd() {
-      const target = new Date('2027-01-06T00:00:00+05:30').getTime();
-      const now = Date.now();
-      const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
-      return diff;
-    }
-    function badgeHtml(b) {
-      if (b === 'trap') return '<span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">TRAP</span>';
-      if (b === 'jan27') return '<span class="badge-jan27 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">JAN 27</span>';
-      if (b === 'link') return '<span class="badge-link text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">LINK</span>';
-      if (b === 'corr') return '<span class="badge-corr text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">FIX</span>';
-      return '';
-    }
-    function sourcePill(src) {
-      return src === 'own'
-        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Own Voice</span>'
-        : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300">Gemini Top-Up</span>';
+    function displayVoiceName(filename) {
+      return String(filename || '').replace(/\.m4a$/i, '');
     }
     function stripTags(html) {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = html;
-      return tmp.textContent || tmp.innerText || '';
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      return d.textContent || d.innerText || '';
+    }
+    function badgeHtml(b) {
+      if (b === 'trap') return '<span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">TRAP</span>';
+      if (b === 'jan27') return '<span class="badge-jan27 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">JAN 27</span>';
+      if (b === 'link') return '<span class="badge-link text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">LINK</span>';
+      if (b === 'corr') return '<span class="badge-corr text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">FIX</span>';
+      return '';
     }
 
-    // =========================================================================
-    // THEME & FONT CONTROLS
-    // =========================================================================
-    const themeBtn = document.getElementById('themeToggleBtn');
+    // Theme
+    const themeBtn = document.getElementById('themeBtn');
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
       themeBtn.innerHTML = dark
-        ? '<svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
-        : '<svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
+        ? '<svg class="w-4.5 h-4.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
+        : '<svg class="w-4.5 h-4.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
       try { localStorage.setItem(STORE_THEME, dark ? 'dark' : 'light'); } catch {}
     }
     applyTheme(localStorage.getItem(STORE_THEME) === 'dark');
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
-    const fontBtn = document.getElementById('fontCycleBtn');
-    function applyFont() {
-      const lvl = FONT_LEVELS[fontIdx];
-      document.documentElement.style.setProperty('--reader-scale', String(lvl.scale));
-      fontBtn.textContent = lvl.label;
-      try { localStorage.setItem(STORE_FONT, String(fontIdx)); } catch {}
-    }
-    applyFont();
-    fontBtn.addEventListener('click', () => {
-      fontIdx = (fontIdx + 1) % FONT_LEVELS.length;
-      applyFont();
-    });
-
-    // Settings Modal
-    const settingsModal = document.getElementById('settingsModal');
-    const settingsStatus = document.getElementById('settingsStatus');
-    function showStatus(msg) {
-      settingsStatus.textContent = msg;
-      settingsStatus.classList.remove('hidden');
-      setTimeout(() => settingsStatus.classList.add('hidden'), 2800);
-    }
-    document.getElementById('settingsBtn').addEventListener('click', () => settingsModal.classList.remove('hidden'));
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
-    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const data = { v: 2, exportedAt: new Date().toISOString(), completed, starred, lastOpened };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ca-inter-notebook-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showStatus('Backup downloaded!');
-    });
-    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
-    document.getElementById('importFileInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed.completed) completed = parsed.completed;
-          if (parsed.starred) starred = parsed.starred;
-          if (parsed.lastOpened) lastOpened = parsed.lastOpened;
-          saveJSON(STORE_DONE, completed);
-          saveJSON(STORE_STARS, starred);
-          saveJSON(STORE_LAST, lastOpened);
-          updateStarBadge();
-          renderRoute();
-          showStatus('Backup restored!');
-        } catch {
-          showStatus('Invalid backup file.');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-    let resetArmed = false;
-    let resetTimer = null;
-    const resetBtn = document.getElementById('resetProgressBtn');
-    resetBtn.addEventListener('click', () => {
-      if (!resetArmed) {
-        resetArmed = true;
-        resetBtn.textContent = 'Tap again to clear all progress';
-        resetBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
-        clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => {
-          resetArmed = false;
-          resetBtn.textContent = 'Reset All Checkmarks & Stars';
-          resetBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
-        }, 4000);
-        return;
-      }
-      resetArmed = false;
-      clearTimeout(resetTimer);
-      resetBtn.textContent = 'Reset All Checkmarks & Stars';
-      resetBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
-      completed = {};
-      starred = {};
-      lastOpened = null;
-      saveJSON(STORE_DONE, completed);
-      saveJSON(STORE_STARS, starred);
-      saveJSON(STORE_LAST, lastOpened);
-      updateStarBadge();
-      renderRoute();
-      showStatus('Progress cleared.');
-    });
-
-    // =========================================================================
-    // ROUTER — True App-Style Screens via URL Hash (phone Back button works!)
-    // =========================================================================
+    // Routing
     function go(hash) {
-      if (location.hash === hash) renderRoute();
+      if (location.hash === hash) render();
       else location.hash = hash;
     }
-    document.getElementById('topBackBtn').addEventListener('click', () => {
+    document.getElementById('backBtn').addEventListener('click', () => {
       if (history.length > 1) history.back();
       else go('#/');
     });
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.nav;
-        if (target === 'home') go('#/');
-        else go(`#/${target}`);
-      });
-    });
-
-    function setHeader(title, subtitle, showBack) {
-      document.getElementById('topTitle').textContent = title;
-      document.getElementById('topSubtitle').textContent = subtitle;
-      document.getElementById('topBackBtn').classList.toggle('hidden', !showBack);
+    function setHeader(title, sub, showBack) {
+      document.getElementById('headerTitle').textContent = title;
+      document.getElementById('headerSub').textContent = sub;
+      document.getElementById('backBtn').classList.toggle('hidden', !showBack);
     }
-    function setActiveTab(name) {
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.nav === name;
-        btn.classList.toggle('text-indigo-600', active);
-        btn.classList.toggle('dark:text-indigo-400', active);
-        btn.classList.toggle('text-slate-500', !active);
-        btn.classList.toggle('dark:text-slate-400', !active);
-      });
-    }
-
     function parseHash() {
-      const h = (location.hash || '#/').replace(/^#\/?/, '');
-      if (!h) return { page: 'home' };
-      const parts = h.split('/').filter(Boolean);
-      if (parts[0] === 'search') return { page: 'search' };
-      if (parts[0] === 'blitz') return { page: 'blitz' };
-      if (parts[0] === 'starred') return { page: 'starred' };
-      if (parts.length >= 2) return { page: 'chapter', subjectId: parts[0], chapterId: parts[1], topicId: parts[2] || null };
-      if (SUBJECTS.some(s => s.id === parts[0])) {
-        activeSubjectId = parts[0];
-        return { page: 'home' };
-      }
-      // Support legacy v1 #ch2 links
-      const legacyCh = SUBJECTS[0].chapters.find(c => c.id === parts[0]);
-      if (legacyCh) return { page: 'chapter', subjectId: SUBJECTS[0].id, chapterId: legacyCh.id };
+      const raw = (location.hash || '#/').replace(/^#\/?/, '');
+      if (!raw) return { page: 'home' };
+      const p = raw.split('/').filter(Boolean);
+      if (p[0] === 'starred') return { page: 'starred' };
+      if (p.length >= 2) return { page: 'chapter', subjectId: p[0], chapterId: p[1], topicId: p[2] || null };
+      const legacy = SUBJECTS[0].chapters.find(c => c.id === p[0]);
+      if (legacy) return { page: 'chapter', subjectId: SUBJECTS[0].id, chapterId: legacy.id };
       return { page: 'home' };
     }
-
-    function renderRoute() {
+    function render() {
       const route = parseHash();
       const app = document.getElementById('app');
-      updateStarBadge();
       if (route.page === 'home') renderHome(app);
       else if (route.page === 'chapter') renderChapter(app, route.subjectId, route.chapterId, route.topicId);
-      else if (route.page === 'search') renderSearch(app);
-      else if (route.page === 'blitz') renderBlitz(app);
       else if (route.page === 'starred') renderStarred(app);
     }
 
     // =========================================================================
-    // VIEW 1: HOME (Subject Switcher + Stats + Resume + Chapter Cards)
+    // HOME: Search by exact Voice Note Name + Progress + Starred + Chapters
     // =========================================================================
     function renderHome(app) {
-      const activeSubs = allActiveSubjects();
+      const subs = activeSubjects();
       const sub = getSubject(activeSubjectId);
-      const acc = ACCENTS[sub.accent] || ACCENTS.indigo;
       setHeader('CA Inter · Jan 2027', `${sub.code} · ${sub.fullName}`, false);
-      setActiveTab('home');
 
       const allTopics = sub.chapters.flatMap(c => c.topics);
-      const doneCount = allTopics.filter(t => isDone(sub.id, t.id)).length;
-      const pct = allTopics.length ? Math.round((doneCount / allTopics.length) * 100) : 0;
-      const starCount = allTopics.filter(t => isStarred(sub.id, t.id)).length;
-      const dLeft = daysUntilFocusEnd();
-      const countdownText = dLeft > 0 ? `${dLeft}d to 6 Jan` : (dLeft === 0 ? 'Focus End Today' : 'Exam Window');
+      const doneTotal = allTopics.filter(t => isDone(sub.id, t.id)).length;
+      const starTotal = allTopics.filter(t => isStarred(sub.id, t.id)).length;
+      const pct = allTopics.length ? Math.round((doneTotal / allTopics.length) * 100) : 0;
 
-      // Resume Card if lastOpened exists and is valid
-      let resumeHtml = '';
-      if (lastOpened) {
-        const rs = SUBJECTS.find(s => s.id === lastOpened.subjectId);
-        const rc = rs?.chapters.find(c => c.id === lastOpened.chapterId);
-        const rt = rc?.topics.find(t => t.id === lastOpened.topicId);
-        if (rs && rc) {
-          resumeHtml = `
-            <button data-resume="1" type="button" class="w-full text-left rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white p-3.5 shadow-sm transition flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Continue Reading</div>
-                <div class="text-sm font-extrabold truncate mt-0.5">${rc.number} · ${rc.title}</div>
-                ${rt ? `<div class="text-[11px] text-indigo-100 truncate">${rt.title}</div>` : ''}
-              </div>
-              <span class="shrink-0 w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-              </span>
-            </button>`;
-        }
-      }
-
-      // Subject pills (auto-appear when 2+ subjects exist!)
-      const subjectTabsHtml = activeSubs.length > 1 ? `
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          ${activeSubs.map(s => `
+      const subjectBar = subs.length > 1 ? `
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          ${subs.map(s => `
             <button data-sub="${s.id}" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
               s.id === sub.id
                 ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-800'
-            }">${s.name} <span class="opacity-65 font-semibold">· ${s.chapters.length}ch</span></button>
+                : 'bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+            }">${s.name}</button>
           `).join('')}
         </div>` : '';
 
-      const chapterCards = sub.chapters.map(ch => {
-        const cTotal = ch.topics.length;
-        const cDone = ch.topics.filter(t => isDone(sub.id, t.id)).length;
-        const cPct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
-        const ownC = ch.topics.filter(t => t.source === 'own').length;
-        const gemC = ch.topics.filter(t => t.source === 'gemini').length;
-        const trapC = ch.topics.filter(t => (t.tags || []).includes('trap')).length;
-        const janC = ch.topics.filter(t => (t.tags || []).includes('jan27')).length;
-        const srcLine = [
-          ownC ? `${ownC} Own` : '',
-          gemC ? `${gemC} Gemini` : ''
-        ].filter(Boolean).join(' · ');
-
-        return `
-          <button data-open-ch="${ch.id}" type="button" class="w-full text-left group rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 ${acc.ring} p-4 shadow-xs hover:shadow-md active:scale-[0.995] transition">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="flex items-center flex-wrap gap-1.5">
-                  <span class="text-xs font-extrabold ${acc.text}">${ch.number}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
-                  ${janC ? `<span class="badge-jan27 text-[10px] font-bold px-1.5 py-0.5 rounded">JAN 27</span>` : ''}
-                  ${trapC ? `<span class="badge-trap text-[10px] font-bold px-1.5 py-0.5 rounded">${trapC} TRAP</span>` : ''}
-                </div>
-                <h3 class="text-[15px] font-extrabold text-slate-900 dark:text-white mt-1.5 leading-snug">${ch.title}</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${ch.note}</p>
-              </div>
-              <span class="shrink-0 w-8 h-8 rounded-xl bg-stone-100 dark:bg-slate-800 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-950/50 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition mt-1">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-              </span>
-            </div>
-            <div class="mt-3.5">
-              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-                <span>${srcLine} · ${cTotal} audio</span>
-                <span class="${cDone === cTotal && cTotal > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}">${cDone}/${cTotal} done</span>
-              </div>
-              <div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full rounded-full ${cDone === cTotal && cTotal > 0 ? 'bg-emerald-500' : acc.bar} transition-all duration-300" style="width:${cPct}%"></div>
-              </div>
-            </div>
-          </button>`;
-      }).join('');
-
       app.innerHTML = `
-        <div class="view-enter space-y-4">
-          ${subjectTabsHtml}
+        <div class="space-y-4">
+          ${subjectBar}
 
-          <!-- Hero Progress Card -->
-          <section class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-4 shadow-xs">
-            <div class="flex items-center justify-between gap-2">
+          <!-- Progress + Starred -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold ${acc.text}">${sub.code} · ${sub.name}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${countdownText}</span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${sub.cutoff} · ${sub.chapters.length} sections · ${allTopics.length} recordings</p>
+                <div class="text-sm font-extrabold text-slate-900 dark:text-white">${doneTotal} / ${allTopics.length} revised</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Matches your Voice Recorder names directly</div>
               </div>
-              <div class="text-right">
-                <div class="text-2xl font-extrabold text-slate-900 dark:text-white leading-none">${pct}%</div>
-                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${doneCount}/${allTopics.length} revised</div>
-              </div>
+              <button id="goStarredBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 hover:bg-amber-100 transition">
+                ★ Starred (${starTotal})
+              </button>
             </div>
-            <div class="mt-3 h-2 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full ${acc.bar} transition-all duration-300" style="width:${pct}%"></div>
+            <div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all" style="width:${pct}%"></div>
             </div>
-            <div class="grid grid-cols-3 gap-2 mt-3.5">
-              <button data-quick="#/blitz" type="button" class="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">⚡ 60s Blitz</button>
-              <button data-quick="#/starred" type="button" class="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-stone-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-700 transition">★ Starred (${starCount})</button>
-              <button data-quick="#/search" type="button" class="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-stone-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-700 transition">⌕ Search</button>
-            </div>
-          </section>
+          </div>
 
-          ${resumeHtml}
+          <!-- Instant Search by Voice Note Name / Topic / Rule -->
+          <input id="homeSearch" type="search" value="${esc(searchQuery)}" placeholder="Search voice note name (e.g. ITC part 1, QRMP pt2)..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
 
-          <!-- Chapter Buttons List -->
-          <section class="space-y-2.5">
-            <div class="flex items-center justify-between px-1">
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Chapters</h2>
-              <span class="text-[11px] text-slate-400">Tap any chapter to open</span>
-            </div>
-            <div class="space-y-2.5">${chapterCards}</div>
-          </section>
-
-          <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 pt-2">
-            No empty placeholders — send new recordings (GST, Law, Accounts, or Income Tax) to add them straight here.
-          </p>
+          <div id="homeList" class="space-y-2.5"></div>
         </div>`;
 
-      app.querySelectorAll('[data-open-ch]').forEach(btn => {
-        btn.addEventListener('click', () => go(`#/${sub.id}/${btn.dataset.openCh}`));
-      });
-      app.querySelectorAll('[data-sub]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeSubjectId = btn.dataset.sub;
-          renderHome(app);
-        });
-      });
-      app.querySelectorAll('[data-quick]').forEach(btn => {
-        btn.addEventListener('click', () => go(btn.dataset.quick));
-      });
-      const resumeBtn = app.querySelector('[data-resume]');
-      if (resumeBtn) {
-        resumeBtn.addEventListener('click', () => {
-          const dest = lastOpened.topicId
-            ? `#/${lastOpened.subjectId}/${lastOpened.chapterId}/${lastOpened.topicId}`
-            : `#/${lastOpened.subjectId}/${lastOpened.chapterId}`;
-          go(dest);
-        });
+      document.getElementById('goStarredBtn').addEventListener('click', () => go('#/starred'));
+      app.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', () => {
+        activeSubjectId = b.dataset.sub;
+        renderHome(app);
+      }));
+
+      const listEl = document.getElementById('homeList');
+      function drawList() {
+        const q = searchQuery.trim().toLowerCase();
+        if (q) {
+          const hits = [];
+          for (const ch of sub.chapters) {
+            for (const t of ch.topics) {
+              const hay = [t.file, displayVoiceName(t.file), ch.number, ch.title, t.title, stripTags(t.cheatStrip), ...t.segments.map(s => stripTags(s.html))].join(' ').toLowerCase();
+              if (hay.includes(q)) hits.push({ ch, t });
+            }
+          }
+          if (!hits.length) {
+            listEl.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">No voice note matches "${esc(searchQuery)}".</div>`;
+            return;
+          }
+          listEl.innerHTML = hits.map(({ ch, t }) => `
+            <button data-jump="${sub.id}/${ch.id}/${t.id}" type="button" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 p-3.5 transition">
+              <div class="flex items-center gap-2 text-[11px] font-bold">
+                <span class="text-indigo-600 dark:text-indigo-400">${ch.number}</span>
+                <span class="text-slate-400">· ${t.duration}</span>
+              </div>
+              <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-0.5">${esc(displayVoiceName(t.file))}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
+            </button>`).join('');
+          listEl.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => go(`#/${b.dataset.jump}`)));
+          return;
+        }
+
+        listEl.innerHTML = sub.chapters.map(ch => {
+          const done = ch.topics.filter(t => isDone(sub.id, t.id)).length;
+          const total = ch.topics.length;
+          return `
+            <button data-ch="${ch.id}" type="button" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 p-4 flex items-center justify-between gap-3 active:scale-[0.995] transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${ch.number}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
+                </div>
+                <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-1 leading-snug">${ch.title}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${total} voice note${total === 1 ? '' : 's'} · ${done}/${total} done</div>
+              </div>
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>`;
+        }).join('');
+        listEl.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => go(`#/${sub.id}/${b.dataset.ch}`)));
       }
+
+      const searchInput = document.getElementById('homeSearch');
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        drawList();
+      });
+      drawList();
     }
 
     // =========================================================================
-    // VIEW 2: DEDICATED CHAPTER SCREEN
+    // CHAPTER: Clean Read-Along with Exact Voice Note Names (zero audio UI)
     // =========================================================================
     function renderChapter(app, subjectId, chapterId, focusTopicId) {
       const sub = getSubject(subjectId);
@@ -1210,220 +854,105 @@
       const nextCh = chIdx < sub.chapters.length - 1 ? sub.chapters[chIdx + 1] : null;
 
       activeSubjectId = sub.id;
-      setHeader(`${ch.number} · ${ch.title}`, `${sub.name} · ${ch.topics.length} recording${ch.topics.length === 1 ? '' : 's'}`, true);
-      setActiveTab('home');
+      setHeader(`${ch.number} · ${ch.title}`, `${ch.topics.length} voice note${ch.topics.length === 1 ? '' : 's'}`, true);
 
-      // Record last opened
-      lastOpened = { subjectId: sub.id, chapterId: ch.id, topicId: focusTopicId || ch.topics[0]?.id || null };
-      saveJSON(STORE_LAST, lastOpened);
-
-      // Default open first topic (or focused topic) when entering chapter
       if (focusTopicId) openTopics.add(focusTopicId);
       else if (!ch.topics.some(t => openTopics.has(t.id)) && ch.topics[0]) openTopics.add(ch.topics[0].id);
 
-      const cDone = ch.topics.filter(t => isDone(sub.id, t.id)).length;
-      const cPct = ch.topics.length ? Math.round((cDone / ch.topics.length) * 100) : 0;
-
-      const filtered = ch.topics.filter(t => {
-        if (chapterFilter === 'own' && t.source !== 'own') return false;
-        if (chapterFilter === 'gemini' && t.source !== 'gemini') return false;
-        if (chapterFilter === 'trap' && !(t.tags || []).includes('trap')) return false;
-        if (chapterFilter === 'jan27' && !(t.tags || []).includes('jan27')) return false;
-        if (chapterFilter === 'starred' && !isStarred(sub.id, t.id)) return false;
-        return true;
-      });
-
-      const topicCards = filtered.length ? filtered.map(t => {
-        const open = openTopics.has(t.id) || cheatOnly;
+      const cards = ch.topics.map(t => {
+        const open = openTopics.has(t.id);
         const done = isDone(sub.id, t.id);
         const star = isStarred(sub.id, t.id);
-
-        const segsHtml = cheatOnly ? '' : `
-          <div class="mt-3 space-y-2.5 border-t border-stone-100 dark:border-slate-800 pt-3">
-            ${t.segments.map(seg => `
-              <div class="flex items-start gap-2.5">
-                <span class="ts-pill shrink-0 mt-1">${seg.ts}</span>
-                <div class="reader-text text-slate-700 dark:text-slate-200 min-w-0">
-                  ${(seg.badges || []).length ? `<span class="inline-flex gap-1 mr-1 align-middle">${seg.badges.map(badgeHtml).join('')}</span>` : ''}
-                  ${seg.html}
-                </div>
-              </div>
-            `).join('')}
-          </div>`;
+        const isOwn = t.source === 'own';
 
         return `
-          <article id="topic-${t.id}" class="rounded-2xl bg-white dark:bg-slate-900 border ${done ? 'border-emerald-300 dark:border-emerald-800/80' : 'border-stone-200 dark:border-slate-800'} shadow-xs overflow-hidden transition">
+          <article id="topic-${t.id}" class="rounded-2xl bg-white dark:bg-slate-900 border ${done ? 'border-emerald-300 dark:border-emerald-800' : 'border-stone-200 dark:border-slate-800'} overflow-hidden">
             <div class="p-3.5 sm:p-4 flex items-start gap-3">
               <button data-done="${t.id}" type="button" title="Mark revised" class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${
-                done
-                  ? 'bg-emerald-500 border-emerald-500 text-white'
-                  : 'border-stone-300 dark:border-slate-600 hover:border-emerald-500'
-              }" aria-label="Mark complete">
+                done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600'
+              }">
                 ${done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
               </button>
 
               <div class="flex-1 min-w-0 cursor-pointer" data-toggle="${t.id}">
                 <div class="flex items-center flex-wrap gap-1.5 mb-1">
-                  ${sourcePill(t.source)}
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isOwn ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-300'}">${isOwn ? 'Own Voice' : 'Gemini Top-Up'}</span>
                   <span class="text-[11px] font-mono text-slate-400">${t.duration}</span>
-                  ${(t.tags || []).map(badgeHtml).join('')}
                 </div>
-                <h3 class="text-[15px] font-bold text-slate-900 dark:text-white leading-snug ${done ? 'line-through decoration-emerald-400/70 opacity-80' : ''}">${t.title}</h3>
-                <p class="text-[11px] text-slate-400 truncate mt-0.5">${esc(t.file)}</p>
+                <h2 class="text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug ${done ? 'line-through opacity-75' : ''}">${esc(displayVoiceName(t.file))}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</p>
               </div>
 
-              <div class="flex items-center gap-1 shrink-0">
-                <button data-star="${t.id}" type="button" title="Star for revision" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${
-                  star
-                    ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-500'
-                    : 'text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-stone-100 dark:hover:bg-slate-800'
-                }" aria-label="Star">
-                  <svg class="w-4.5 h-4.5" fill="${star ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-                </button>
-                <button data-toggle="${t.id}" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Expand">
-                  <svg class="w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                </button>
-              </div>
+              <button data-star="${t.id}" type="button" title="Star" class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-lg leading-none transition ${
+                star ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
+              }">${star ? '★' : '☆'}</button>
             </div>
 
             ${open ? `
-              <div class="px-3.5 sm:px-4 pb-4">
+              <div class="px-3.5 sm:px-4 pb-4 space-y-3 border-t border-stone-100 dark:border-slate-800 pt-3">
                 <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 p-3">
-                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">⚡ 60-sec Cheat Strip</div>
-                  <div class="reader-text text-amber-950 dark:text-amber-100">${t.cheatStrip}</div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">60-sec Cheat Strip</div>
+                  <div class="text-[13.5px] leading-relaxed text-amber-950 dark:text-amber-100">${t.cheatStrip}</div>
                 </div>
-                ${segsHtml}
+
+                <div class="space-y-2.5 pt-1">
+                  ${t.segments.map(seg => `
+                    <div class="flex items-start gap-2.5">
+                      <span class="ts-pill shrink-0 mt-1">${seg.ts}</span>
+                      <div class="text-[14px] leading-relaxed text-slate-700 dark:text-slate-200 min-w-0">
+                        ${(seg.badges || []).length ? `<span class="inline-flex gap-1 mr-1 align-middle">${seg.badges.map(badgeHtml).join('')}</span>` : ''}
+                        ${seg.html}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
               </div>` : ''}
           </article>`;
-      }).join('') : `
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center">
-          <p class="text-sm font-semibold text-slate-500">No recordings match this filter in ${ch.number}.</p>
-          <button id="clearChFilterBtn" type="button" class="mt-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">Show All</button>
-        </div>`;
-
-      const pill = (id, label) => `
-        <button data-cfilter="${id}" type="button" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
-          chapterFilter === id
-            ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
-            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-800'
-        }">${label}</button>`;
+      }).join('');
 
       app.innerHTML = `
-        <div class="view-enter space-y-3.5">
-          <!-- Chapter Summary Banner -->
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${ch.number}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${ch.note}</p>
-              </div>
-              <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 shrink-0">${cDone}/${ch.topics.length} done</span>
-            </div>
-            <div class="mt-3 h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full ${cDone === ch.topics.length && ch.topics.length > 0 ? 'bg-emerald-500' : 'bg-indigo-600'} transition-all" style="width:${cPct}%"></div>
-            </div>
-          </div>
+        <div class="space-y-3">
+          ${cards}
 
-          <!-- Controls Row -->
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-              ${pill('all', 'All')}
-              ${pill('own', 'Own')}
-              ${pill('gemini', 'Gemini')}
-              ${pill('trap', 'Traps')}
-              ${pill('jan27', 'Jan 27')}
-              ${pill('starred', '★')}
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="cheatModeBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
-                cheatOnly
-                  ? 'bg-amber-100 text-amber-900 border-amber-400 dark:bg-amber-900/50 dark:text-amber-200'
-                  : 'bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-              }">${cheatOnly ? '⚡ Cheat Only' : 'Read-Along'}</button>
-              <button id="expandChBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700">Open All</button>
-              <button id="collapseChBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700">Close</button>
-            </div>
-          </div>
-
-          <!-- Topic Cards -->
-          <div class="space-y-3">${topicCards}</div>
-
-          <!-- Prev / Next Chapter Navigation -->
           <div class="grid grid-cols-2 gap-2.5 pt-3">
             ${prevCh ? `
               <button data-nav-ch="${prevCh.id}" type="button" class="text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 p-3 transition">
                 <div class="text-[10px] font-bold uppercase text-slate-400">← Previous</div>
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate mt-0.5">${prevCh.number} · ${prevCh.title}</div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white truncate mt-0.5">${prevCh.number} · ${prevCh.title}</div>
               </button>` : '<div></div>'}
             ${nextCh ? `
               <button data-nav-ch="${nextCh.id}" type="button" class="text-right rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 p-3 transition">
                 <div class="text-[10px] font-bold uppercase text-slate-400">Next →</div>
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate mt-0.5">${nextCh.number} · ${nextCh.title}</div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white truncate mt-0.5">${nextCh.number} · ${nextCh.title}</div>
               </button>` : `
-              <button data-go-home="1" type="button" class="text-right rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 p-3 transition">
-                <div class="text-[10px] font-bold uppercase text-indigo-500">All Done ✓</div>
-                <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5">Back to Home →</div>
+              <button id="chDoneHome" type="button" class="text-right rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 p-3 transition">
+                <div class="text-[10px] font-bold uppercase text-indigo-500">All Chapters</div>
+                <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">Back to Home</div>
               </button>`}
           </div>
         </div>`;
 
-      // Bind handlers
-      app.querySelectorAll('[data-toggle]').forEach(el => {
-        el.addEventListener('click', () => {
-          const id = el.dataset.toggle;
-          if (openTopics.has(id)) openTopics.delete(id); else openTopics.add(id);
-          lastOpened = { subjectId: sub.id, chapterId: ch.id, topicId: id };
-          saveJSON(STORE_LAST, lastOpened);
-          renderChapter(app, sub.id, ch.id);
-        });
-      });
-      app.querySelectorAll('[data-done]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleDone(sub.id, btn.dataset.done);
-          renderChapter(app, sub.id, ch.id);
-        });
-      });
-      app.querySelectorAll('[data-star]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleStar(sub.id, btn.dataset.star);
-          renderChapter(app, sub.id, ch.id);
-        });
-      });
-      app.querySelectorAll('[data-cfilter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          chapterFilter = btn.dataset.cfilter;
-          renderChapter(app, sub.id, ch.id);
-        });
-      });
-      document.getElementById('cheatModeBtn').addEventListener('click', () => {
-        cheatOnly = !cheatOnly;
+      app.querySelectorAll('[data-toggle]').forEach(el => el.addEventListener('click', () => {
+        const id = el.dataset.toggle;
+        if (openTopics.has(id)) openTopics.delete(id); else openTopics.add(id);
         renderChapter(app, sub.id, ch.id);
-      });
-      document.getElementById('expandChBtn').addEventListener('click', () => {
-        ch.topics.forEach(t => openTopics.add(t.id));
+      }));
+      app.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDone(sub.id, b.dataset.done);
         renderChapter(app, sub.id, ch.id);
-      });
-      document.getElementById('collapseChBtn').addEventListener('click', () => {
-        ch.topics.forEach(t => openTopics.delete(t.id));
-        cheatOnly = false;
+      }));
+      app.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleStar(sub.id, b.dataset.star);
         renderChapter(app, sub.id, ch.id);
-      });
-      const clearBtn = document.getElementById('clearChFilterBtn');
-      if (clearBtn) clearBtn.addEventListener('click', () => { chapterFilter = 'all'; renderChapter(app, sub.id, ch.id); });
-      app.querySelectorAll('[data-nav-ch]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          chapterFilter = 'all';
-          go(`#/${sub.id}/${btn.dataset.navCh}`);
-          window.scrollTo({ top: 0 });
-        });
-      });
-      const homeBtn = app.querySelector('[data-go-home]');
-      if (homeBtn) homeBtn.addEventListener('click', () => go('#/'));
+      }));
+      app.querySelectorAll('[data-nav-ch]').forEach(b => b.addEventListener('click', () => {
+        go(`#/${sub.id}/${b.dataset.navCh}`);
+        window.scrollTo({ top: 0 });
+      }));
+      const chHome = document.getElementById('chDoneHome');
+      if (chHome) chHome.addEventListener('click', () => go('#/'));
 
       if (focusTopicId) {
         setTimeout(() => {
@@ -1434,206 +963,49 @@
     }
 
     // =========================================================================
-    // VIEW 3: GLOBAL SEARCH (across all subjects, chapters, cheat strips, notes)
-    // =========================================================================
-    function renderSearch(app) {
-      setHeader('Search Everything', 'Find any section, rule, trap, or mnemonic', false);
-      setActiveTab('search');
-
-      app.innerHTML = `
-        <div class="view-enter space-y-3.5">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-3 space-y-2.5">
-            <div class="relative">
-              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
-              <input id="globalSearchInput" type="search" value="${esc(searchQuery)}" placeholder="e.g. 180 days, Rule 14A, Tamannah, Sec 16(6), Swiggy..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-              ${[['all','All'],['own','Own Voice'],['gemini','Gemini'],['trap','Traps'],['jan27','Jan 27']].map(([id, lbl]) => `
-                <button data-sfilter="${id}" type="button" class="shrink-0 px-3 py-1 rounded-full text-xs font-bold border transition ${
-                  searchSourceFilter === id
-                    ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
-                    : 'bg-stone-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-700'
-                }">${lbl}</button>
-              `).join('')}
-            </div>
-          </div>
-          <div id="searchResults" class="space-y-2.5"></div>
-        </div>`;
-
-      const input = document.getElementById('globalSearchInput');
-      const resultsEl = document.getElementById('searchResults');
-
-      function updateResults() {
-        const q = searchQuery.trim().toLowerCase();
-        const entries = getAllTopicEntries().filter(({ chapter, topic }) => {
-          if (searchSourceFilter === 'own' && topic.source !== 'own') return false;
-          if (searchSourceFilter === 'gemini' && topic.source !== 'gemini') return false;
-          if (searchSourceFilter === 'trap' && !(topic.tags || []).includes('trap')) return false;
-          if (searchSourceFilter === 'jan27' && !(topic.tags || []).includes('jan27')) return false;
-          if (!q) return true;
-          const hay = [
-            chapter.number, chapter.title, topic.title, topic.file,
-            stripTags(topic.cheatStrip),
-            ...topic.segments.map(s => stripTags(s.html))
-          ].join(' ').toLowerCase();
-          return hay.includes(q);
-        });
-
-        if (!entries.length) {
-          resultsEl.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">No matches found for "${esc(searchQuery)}".</div>`;
-          return;
-        }
-
-        resultsEl.innerHTML = entries.map(({ subject, chapter, topic }) => {
-          let snippet = stripTags(topic.cheatStrip);
-          if (q) {
-            const hitSeg = topic.segments.find(s => stripTags(s.html).toLowerCase().includes(q));
-            if (hitSeg) snippet = stripTags(hitSeg.html);
-          }
-          if (snippet.length > 165) snippet = snippet.slice(0, 165) + '…';
-          if (q) {
-            const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            snippet = esc(snippet).replace(new RegExp(`(${safeQ})`, 'ig'), '<mark class="hl">$1</mark>');
-          } else {
-            snippet = esc(snippet);
-          }
-
-          return `
-            <button data-jump="${subject.id}/${chapter.id}/${topic.id}" type="button" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 p-3.5 transition">
-              <div class="flex items-center flex-wrap gap-1.5 mb-1">
-                <span class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400">${subject.name} · ${chapter.number}</span>
-                ${sourcePill(topic.source)}
-                ${(topic.tags || []).map(badgeHtml).join('')}
-              </div>
-              <div class="text-sm font-bold text-slate-900 dark:text-white">${topic.title}</div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${snippet}</p>
-            </button>`;
-        }).join('');
-
-        resultsEl.querySelectorAll('[data-jump]').forEach(btn => {
-          btn.addEventListener('click', () => go(`#/${btn.dataset.jump}`));
-        });
-      }
-
-      input.addEventListener('input', () => {
-        searchQuery = input.value;
-        updateResults();
-      });
-      app.querySelectorAll('[data-sfilter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          searchSourceFilter = btn.dataset.sfilter;
-          renderSearch(app);
-        });
-      });
-      updateResults();
-      if (!searchQuery) setTimeout(() => input.focus(), 50);
-    }
-
-    // =========================================================================
-    // VIEW 4: 60-SEC BLITZ MODE (Rapid Exam-Morning Cheat Strips Deck)
-    // =========================================================================
-    function renderBlitz(app) {
-      setHeader('60s Cheat Blitz', 'Rapid revision strips — zero scrolling clutter', false);
-      setActiveTab('blitz');
-
-      const entries = getAllTopicEntries().filter(({ subject, topic }) => {
-        if (blitzFilter === 'trap' && !(topic.tags || []).includes('trap')) return false;
-        if (blitzFilter === 'jan27' && !(topic.tags || []).includes('jan27')) return false;
-        if (blitzFilter === 'starred' && !isStarred(subject.id, topic.id)) return false;
-        if (blitzFilter === 'pending' && isDone(subject.id, topic.id)) return false;
-        return true;
-      });
-
-      const pills = [['all','All'],['pending','Not Done'],['trap','Traps'],['jan27','Jan 27'],['starred','★ Starred']].map(([id, lbl]) => `
-        <button data-bfilter="${id}" type="button" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
-          blitzFilter === id
-            ? 'bg-amber-500 text-white border-amber-500'
-            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-800'
-        }">${lbl}</button>
-      `).join('');
-
-      app.innerHTML = `
-        <div class="view-enter space-y-3">
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${pills}</div>
-          ${entries.length ? entries.map(({ subject, chapter, topic }) => {
-            const done = isDone(subject.id, topic.id);
-            const star = isStarred(subject.id, topic.id);
-            return `
-              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-4 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="flex items-center flex-wrap gap-1.5">
-                      <span class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400">${subject.name} · ${chapter.number}</span>
-                      ${(topic.tags || []).map(badgeHtml).join('')}
-                    </div>
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">${topic.title}</h3>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button data-bstar="${subject.id}|${topic.id}" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center ${star ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-300 dark:text-slate-600'}">★</button>
-                    <button data-bdone="${subject.id}|${topic.id}" type="button" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${done ? 'bg-emerald-500 text-white border-emerald-500' : 'border-stone-300 dark:border-slate-700 text-slate-500'}">${done ? 'Done ✓' : 'Mark'}</button>
-                  </div>
-                </div>
-                <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 p-3 reader-text text-amber-950 dark:text-amber-100">${topic.cheatStrip}</div>
-                <button data-bopen="${subject.id}/${chapter.id}/${topic.id}" type="button" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Open full read-along →</button>
-              </div>`;
-          }).join('') : `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">Nothing in this filter right now.</div>`}
-        </div>`;
-
-      app.querySelectorAll('[data-bfilter]').forEach(btn => btn.addEventListener('click', () => { blitzFilter = btn.dataset.bfilter; renderBlitz(app); }));
-      app.querySelectorAll('[data-bopen]').forEach(btn => btn.addEventListener('click', () => go(`#/${btn.dataset.bopen}`)));
-      app.querySelectorAll('[data-bstar]').forEach(btn => btn.addEventListener('click', () => {
-        const [s, t] = btn.dataset.bstar.split('|'); toggleStar(s, t); renderBlitz(app);
-      }));
-      app.querySelectorAll('[data-bdone]').forEach(btn => btn.addEventListener('click', () => {
-        const [s, t] = btn.dataset.bdone.split('|'); toggleDone(s, t); renderBlitz(app);
-      }));
-    }
-
-    // =========================================================================
-    // VIEW 5: STARRED / REVISE AGAIN
+    // STARRED VIEW
     // =========================================================================
     function renderStarred(app) {
-      setHeader('Starred List', 'Tap ★ on any recording to flag it for night-before revision', false);
-      setActiveTab('starred');
+      setHeader('Starred Voice Notes', 'Your night-before revision list', true);
+      const list = [];
+      for (const s of activeSubjects()) {
+        for (const ch of s.chapters) {
+          for (const t of ch.topics) {
+            if (isStarred(s.id, t.id)) list.push({ s, ch, t });
+          }
+        }
+      }
+      if (!list.length) {
+        app.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-10 text-center space-y-2">
+            <div class="text-2xl text-amber-400">★</div>
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No starred voice notes yet</p>
+            <p class="text-xs text-slate-500">Tap ☆ inside any chapter to save it here.</p>
+          </div>`;
+        return;
+      }
+      app.innerHTML = `<div class="space-y-2.5">${list.map(({ s, ch, t }) => `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50 p-4 flex items-start justify-between gap-3">
+          <button data-open="${s.id}/${ch.id}/${t.id}" type="button" class="text-left flex-1 min-w-0">
+            <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${ch.number} · ${t.duration}</div>
+            <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-0.5">${esc(displayVoiceName(t.file))}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
+          </button>
+          <button data-unstar="${s.id}|${t.id}" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 text-lg leading-none">★</button>
+        </div>
+      `).join('')}</div>`;
 
-      const entries = getAllTopicEntries().filter(({ subject, topic }) => isStarred(subject.id, topic.id));
-      app.innerHTML = `
-        <div class="view-enter space-y-3">
-          ${entries.length ? entries.map(({ subject, chapter, topic }) => `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50 p-4 flex items-start justify-between gap-3">
-              <button data-stopen="${subject.id}/${chapter.id}/${topic.id}" type="button" class="text-left flex-1 min-w-0">
-                <div class="flex items-center flex-wrap gap-1.5 mb-1">
-                  <span class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400">${subject.name} · ${chapter.number}</span>
-                  ${sourcePill(topic.source)}
-                  ${(topic.tags || []).map(badgeHtml).join('')}
-                </div>
-                <div class="text-sm font-bold text-slate-900 dark:text-white">${topic.title}</div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${esc(stripTags(topic.cheatStrip))}</p>
-              </button>
-              <button data-unstar="${subject.id}|${topic.id}" type="button" title="Remove star" class="shrink-0 w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-500 flex items-center justify-center font-bold">★</button>
-            </div>
-          `).join('') : `
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-10 text-center space-y-2">
-              <div class="text-3xl text-amber-400">★</div>
-              <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No starred recordings yet</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Open any chapter and tap the star on tricky topics to build your night-before revision list.</p>
-              <button data-gohome="1" type="button" class="mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Browse Chapters</button>
-            </div>`}
-        </div>`;
-
-      app.querySelectorAll('[data-stopen]').forEach(btn => btn.addEventListener('click', () => go(`#/${btn.dataset.stopen}`)));
-      app.querySelectorAll('[data-unstar]').forEach(btn => btn.addEventListener('click', () => {
-        const [s, t] = btn.dataset.unstar.split('|'); toggleStar(s, t); renderStarred(app);
+      app.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => go(`#/${b.dataset.open}`)));
+      app.querySelectorAll('[data-unstar]').forEach(b => b.addEventListener('click', () => {
+        const [s, t] = b.dataset.unstar.split('|');
+        toggleStar(s, t);
+        renderStarred(app);
       }));
-      const gh = app.querySelector('[data-gohome]');
-      if (gh) gh.addEventListener('click', () => go('#/'));
     }
 
-    // Boot
-    window.addEventListener('hashchange', renderRoute);
-    renderRoute();
+    window.addEventListener('hashchange', render);
+    render();
 
-    // Register Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
