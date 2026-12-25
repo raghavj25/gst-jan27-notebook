@@ -1,12 +1,12 @@
 {
-  "name": "CA Inter Jan 2027 \u2014 Read-Along Notes",
+  "name": "CA Inter Jan 2027 — Read-Along Notes",
   "short_name": "CA Inter Notes",
   "description": "4-subject clean read-along revision notebook matching your Voice Recorder note names.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fafaf9",
-  "theme_color": "#4f46e5",
+  "theme_color": "#14209c",
   "orientation": "portrait-primary",
   "icons": [
     {
