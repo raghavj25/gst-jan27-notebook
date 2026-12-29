@@ -1,8 +1,8 @@
-const CACHE_NAME = 'ca-inter-notebook-v10';
+const CACHE_NAME = 'ca-inter-notebook-v14';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './blocks.js',
+  './blocks.js?v=14',
   './content/quizzes.js',
   './content/strategies.js',
   './manifest.json',
@@ -36,8 +36,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Quizzes and strategies change often: take the newest copy, fall back to the saved one offline.
-  if (event.request.url.includes('/content/')) {
+  const url = new URL(event.request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+  const isDynamicAppFile = isSameOrigin && (
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/blocks.js') ||
+    url.pathname.endsWith('/sw.js') ||
+    url.pathname.includes('/content/')
+  );
+
+  // App shell, logic, and content update often: always prefer network, fall back to cache offline.
+  if (isDynamicAppFile) {
     event.respondWith(
       fetch(event.request, { cache: 'no-cache' })
         .then((response) => {
@@ -46,10 +56,11 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request) || caches.match('./index.html'))
     );
     return;
   }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

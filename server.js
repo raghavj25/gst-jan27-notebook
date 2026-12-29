@@ -53,6 +53,12 @@ app.use(
   express.static(__dirname, {
     dotfiles: 'ignore',
     index: 'index.html',
+    setHeaders: (res, filePath) => {
+      const base = path.basename(filePath).toLowerCase();
+      if (base === 'index.html' || base === 'blocks.js' || base === 'sw.js') {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
   })
 );
 
