@@ -257,7 +257,7 @@ function renderStrategy(app, sub, initial) {
 
         ${typeof draft.principle === 'string' ? `
         <div class="rounded-r-xl border-l-4 border-indigo-500 bg-stone-50 dark:bg-slate-800/60 overflow-hidden">
-          <div class="px-3.5 pt-2.5 text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">Revision principle</div>
+          <div class="px-3.5 pt-2.5 text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">${esc(draft.principleTitle || 'Revision principle')}</div>
           <textarea id="stratPrinciple" rows="1" class="${CELL} px-3.5 pt-1 pb-3 text-[13px] text-slate-700 dark:text-slate-200">${esc(draft.principle)}</textarea>
         </div>` : ''}
 
@@ -397,7 +397,7 @@ function strategyCard(s) {
     </div>` : '';
   const principle = s.principle ? `
     <div class="rounded-r-xl border-l-4 border-indigo-500 bg-stone-50 dark:bg-slate-800/60 px-3.5 py-3 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">
-      <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">Revision principle</div>
+      <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">${esc(s.principleTitle || 'Revision principle')}</div>
       <p>${esc(s.principle)}</p>
     </div>` : '';
   return `<article class="${CARD} p-4 space-y-4">
