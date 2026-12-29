@@ -1,7 +1,10 @@
-const CACHE_NAME = 'ca-inter-notebook-v8-1';
+const CACHE_NAME = 'ca-inter-notebook-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './blocks.js',
+  './content/quizzes.js',
+  './content/strategies.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -33,6 +36,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Quizzes and strategies change often: take the newest copy, fall back to the saved one offline.
+  if (event.request.url.includes('/content/')) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then((response) => {
+          if (!response.ok) return caches.match(event.request);
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

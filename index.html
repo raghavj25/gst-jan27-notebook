@@ -74,6 +74,9 @@
 
   <main id="app" class="max-w-2xl mx-auto px-4 py-4 pb-16"></main>
 
+  <script src="./content/quizzes.js"></script>
+  <script src="./content/strategies.js"></script>
+  <script src="./blocks.js"></script>
   <script>
     // =========================================================================
     // DATA LAYER (exact voice-note filenames preserved; zero audio UI)
@@ -1117,18 +1120,23 @@
     document.getElementById('backBtn').addEventListener('click', () => {
       const route = parseHash();
       if (route.page === 'chapter') go(`#/${route.subjectId}`);
+      else if (route.page === 'subject' || route.page === 'starred') go('#/transcripts');
+      else if (route.page === 'block' && route.itemId) go(`#/${route.key}/${route.subjectId}`);
+      else if (route.page === 'block' && route.subjectId) go(`#/${route.key}`);
       else go('#/');
     });
     function setHeader(title, sub, showBack) {
       document.getElementById('headerTitle').textContent = title;
       document.getElementById('headerSub').textContent = sub;
-      document.getElementById('backBtn').classList.toggle('hidden', !showBack);
+      document.getElementById('backBtn').classList.toggle('hidden', !showBack && location.hash !== '#/transcripts');
     }
     function parseHash() {
       const raw = (location.hash || '#/').replace(/^#\/?/, '');
       if (!raw) return { page: 'home' };
       const p = raw.split('/').filter(Boolean);
       if (p[0] === 'starred') return { page: 'starred' };
+      if (p[0] === 'transcripts') return { page: 'transcripts' };
+      if (BLOCKS[p[0]]) return { page: 'block', key: p[0], subjectId: p[1] || null, itemId: p[2] || null };
       const sub = getSubject(p[0]);
       if (sub) {
         if (p.length >= 2) return { page: 'chapter', subjectId: sub.id, chapterId: p[1], topicId: p[2] || null };
@@ -1144,7 +1152,9 @@
     function render() {
       const route = parseHash();
       const app = document.getElementById('app');
-      if (route.page === 'home') renderHome(app);
+      if (route.page === 'home') renderHub(app);
+      else if (route.page === 'transcripts') renderHome(app);
+      else if (route.page === 'block') renderBlock(app, route.key, route.subjectId, route.itemId);
       else if (route.page === 'subject') renderSubject(app, route.subjectId);
       else if (route.page === 'chapter') renderChapter(app, route.subjectId, route.chapterId, route.topicId);
       else if (route.page === 'starred') renderStarred(app);
