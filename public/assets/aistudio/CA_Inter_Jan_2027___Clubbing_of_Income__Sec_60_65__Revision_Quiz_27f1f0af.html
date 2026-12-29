@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Inter Jan 2027 — Clubbing of Income (Sec 60–65) Revision Quiz</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.14);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --radius: 14px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  body.light {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.1);
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.1);
+    --red: #dc2626;
+    --red-soft: rgba(220, 38, 38, 0.1);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px 14px 48px;
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  body.light .btn-primary { color: #ffffff; }
+  .btn-primary:hover:not(:disabled) { opacity: 0.92; color: #0f172a; }
+  body.light .btn-primary:hover:not(:disabled) { color: #ffffff; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 5px;
+    border-radius: 12px;
+  }
+  .tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bar {
+    height: 7px;
+    background: var(--card-2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .pill {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .pill.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .pill.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .pill.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+  .q-text {
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+  .q-text ul {
+    margin: 10px 0 6px 20px;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+  .q-text li { margin-bottom: 5px; }
+
+  .options { display: grid; gap: 9px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    text-align: left;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 0.93rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .opt:disabled { cursor: default; }
+  .opt-key {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .opt.is-correct { border-color: var(--green); background: var(--green-soft); }
+  .opt.is-correct .opt-key { border-color: var(--green); color: var(--green); }
+  .opt.is-wrong { border-color: var(--red); background: var(--red-soft); }
+  .opt.is-wrong .opt-key { border-color: var(--red); color: var(--red); }
+
+  .explain {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .explain.ok { border-left: 4px solid var(--green); }
+  .explain.bad { border-left: 4px solid var(--red); }
+  .explain-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .explain.ok .explain-title { color: var(--green); }
+  .explain.bad .explain-title { color: var(--red); }
+  .trap-note {
+    margin-top: 9px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .score-hero {
+    text-align: center;
+    padding: 14px 10px 8px;
+  }
+  .score-num {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .score-sub { color: var(--muted); font-size: 0.92rem; margin: 6px 0 18px; }
+  .review-list { display: grid; gap: 9px; margin-top: 14px; text-align: left; }
+  .review-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    font-size: 0.87rem;
+  }
+  .review-item strong { color: var(--text); }
+  .tag-ok { color: var(--green); font-weight: 700; white-space: nowrap; }
+  .tag-bad { color: var(--red); font-weight: 700; white-space: nowrap; }
+
+  .sheet-section { margin-bottom: 18px; }
+  .sheet-section:last-child { margin-bottom: 0; }
+  .sheet-section h3 {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-top: 6px;
+  }
+  .sheet-table th, .sheet-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .sheet-table th {
+    background: var(--card-2);
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .sheet-list { padding-left: 18px; font-size: 0.88rem; }
+  .sheet-list li { margin-bottom: 7px; }
+
+  .hidden { display: none !important; }
+  .foot-note {
+    text-align: center;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Clubbing of Income — Last-Day Quiz</h1>
+      <p>CA Inter Jan 2027 · Income-tax Act, 1961 (PY 2025-26) · 7 Trap Questions</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="themeBtn" type="button">Light Mode</button>
+      <button class="btn" id="resetBtn" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" id="tabQuiz" type="button" role="tab">Quiz (7 Questions)</button>
+    <button class="tab" id="tabSheet" type="button" role="tab">Last-Day Cheat Sheet</button>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <section id="quizView">
+    <div class="card" id="questionCard">
+      <div class="progress-row">
+        <span id="progressText">Question 1 of 7</span>
+        <span id="scoreText">Score: 0 / 0</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="pills" id="pillNav"></div>
+
+      <div id="qBody"></div>
+
+      <div class="nav-row">
+        <button class="btn" id="prevBtn" type="button">← Previous</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="nextBtn" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="summaryCard">
+      <div class="score-hero">
+        <div class="badge badge-amber">Revision Complete</div>
+        <div class="score-num" id="finalScore">0 / 7</div>
+        <div class="score-sub" id="finalMsg"></div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="retryWrongBtn" type="button">Retry Missed Questions</button>
+          <button class="btn" id="restartAllBtn" type="button">Retake All 7</button>
+        </div>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </section>
+
+  <!-- CHEAT SHEET VIEW -->
+  <section id="sheetView" class="hidden">
+    <div class="card">
+      <div class="sheet-section">
+        <h3>1. Two Note Corrections (Fix Before Exam)</h3>
+        <table class="sheet-table">
+          <thead>
+            <tr><th>Section</th><th>Common Coaching Error</th><th>Strict ICAI / Bare Act Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sec 62</strong></td>
+              <td>Sec 61 does not apply <em>after</em> death of beneficiary/transferee.</td>
+              <td><strong>Backwards.</strong> Sec 61 does not apply while the transfer is <strong>irrevocable during the lifetime</strong> of the beneficiary/transferee (with ₹0 benefit to transferor). Once power to revoke arises (after death), Sec 61 <strong>applies</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Sec 64(1)(vii) &amp; (viii)</strong></td>
+              <td>Exception: “transferred otherwise than for adequate consideration.”</td>
+              <td><strong>Backwards.</strong> Adequate consideration is the <strong>exception</strong>. Also covers <strong>spouse</strong> (not just wife) and both immediate or <strong>deferred</strong> benefit.</td>
+            </tr>
+            <tr>
+              <td><strong>Sec 64(1)(vi)</strong></td>
+              <td>Only father-in-law mentioned.</td>
+              <td>Covers <strong>both father-in-law &amp; mother-in-law</strong>; relation must subsist at both transfer and accrual.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sheet-section">
+        <h3>2. The 4 Classic ICAI Exam Traps</h3>
+        <ul class="sheet-list">
+          <li><strong>Business out of Gifted Money (Expl. 3 to Sec 64):</strong> Formula uses Gifted Capital &amp; Total Capital <strong>as on 1st April of the PY</strong>. Gift given mid-year (even 2 April) → <strong>₹0 clubbed in Year 1</strong>. In a firm, this ratio applies to <strong>interest on capital</strong> (profit share is exempt u/s 10(2A)).</li>
+          <li><strong>Income on Income (Accretion):</strong> For <strong>spouse / son’s wife</strong>, interest earned by reinvesting clubbed interest (and bonus shares) is <strong>NOT clubbed</strong>. For a <strong>minor child</strong>, ALL passive income (even FD interest on singing prize) <strong>IS clubbed</strong> — except a <strong>Sec 80U disabled minor</strong>.</li>
+          <li><strong>Cross-Transfer (Keshavji Morarji):</strong> Match the <strong>LOWER principal / asset value</strong> first. Then club each wife’s actual return (at her asset’s own rate / net HP income after 30% u/s 24(a)) into <strong>her own husband’s hands</strong>.</li>
+          <li><strong>Sec 10(32) Minor Exemption:</strong> Lower of <strong>actual clubbed income or ₹1,500 per child</strong> — <strong>Old Regime only</strong> (<strong>₹0</strong> under default Sec 115BAC).</li>
+        </ul>
+      </div>
+
+      <div class="sheet-section">
+        <h3>3. Quick Edge-Case Reminders</h3>
+        <ul class="sheet-list">
+          <li><strong>Sec 2(41) Relative (for Sec 64(1)(ii) ≥20%):</strong> Only spouse, brother, sister, lineal ascendants &amp; descendants of <em>that individual</em>. In-laws, brother’s wife, and cousins are <strong>excluded</strong>.</li>
+          <li><strong>Continuity Rule:</strong> Once clubbed with one spouse (Sec 64(1)(ii)) or one parent (Sec 64(1A)), it stays with them in future years unless the AO changes it after an opportunity of being heard.</li>
+          <li><strong>Default Regime (Sec 115BAC):</strong> Only the <strong>transferor/parent’s regime</strong> applies to clubbed income. Let-out HP 30% u/s 24(a) is allowed in both regimes.</li>
+          <li><strong>Pipeline:</strong> Compute net income in recipient’s head → Club into transferor’s <strong>same head</strong> → Set-off → <strong>GTI</strong> → Chapter VI-A → Total Income.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot-note">100% offline · Saved progress in browser storage (when available) · Assume PY 2025-26, default regime u/s 115BAC unless stated.</p>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    tag: "Sec 61 / 62 · Revocable Transfer",
+    prompt: "On 1 April 2025, Amit transfers a shop (net annual rent ₹4,00,000) to his friend Rohan with a clause in the deed: <em>“Cannot be revoked for 5 years.”</em> In whose hands will the ₹4,00,000 rent be taxed for PY 2025-26?",
+    options: [
+      "Rohan’s hands — because the transfer is irrevocable for 5 years",
+      "Amit’s hands — clubbed u/s 61 from Day 1",
+      "Split equally (₹2,00,000 each) between Amit and Rohan",
+      "Rohan’s hands for 5 years, then Amit’s hands from Year 6"
+    ],
+    answer: 1,
+    explanation: "Under Sec 63, any transfer with a take-back clause is a <strong>revocable transfer</strong> even if the right opens after 5 years. Sec 62 grants an exception <strong>only</strong> if the transfer is irrevocable for the <strong>entire lifetime</strong> of the transferee (or beneficiary, for a trust) with ₹0 benefit to the transferor. A fixed 5-year lock-in fails Sec 62, so ₹4,00,000 is clubbed in <strong>Amit’s hands from Day 1</strong>.",
+    trap: "ICAI Trap: Fixed-year lock-in (3/5/6 years) ≠ lifetime lock-in."
+  },
+  {
+    id: 2,
+    tag: "Sec 64(1)(ii) · Spouse Salary & Relative",
+    prompt: "Priya’s father owns 100% of ABC Pvt Ltd. The company pays ₹6,00,000 salary to Priya’s husband Rahul (who has no technical or professional qualification). In whose hands is Rahul’s salary taxed?",
+    options: [
+      "Priya’s father’s hands (since he owns 100%)",
+      "Rahul’s own hands (since Rahul is not related to Priya’s father)",
+      "Priya’s hands (clubbed u/s 64(1)(ii))",
+      "Exempt because it is a family-owned private company"
+    ],
+    answer: 2,
+    explanation: "Under Sec 2(41), Priya’s father is <strong>Priya’s lineal ascendant</strong> — so Priya is deemed to hold ≥20% substantial interest in ABC Pvt Ltd (along with her relative). Rahul is Priya’s spouse without technical/professional qualifications, so his ₹6,00,000 salary is clubbed in <strong>Priya’s hands</strong> u/s 64(1)(ii) (never her father’s hands, because Sec 64(1)(ii) only clubs a <em>spouse’s</em> salary).",
+    trap: "ICAI Trap: In-laws are NOT your relative u/s 2(41), but your spouse’s parents ARE your spouse’s relatives!"
+  },
+  {
+    id: 3,
+    tag: "Sec 64(1)(iv) · Spouse Gift & Accretion",
+    prompt: "Husband gifts a ₹10,00,000 Fixed Deposit to his wife without consideration. She earns ₹80,000 interest, reinvests that ₹80,000 in a separate FD, and earns ₹6,400 further interest. How is each amount taxed?",
+    options: [
+      "₹86,400 clubbed in Husband’s hands; ₹0 in Wife’s hands",
+      "₹80,000 clubbed in Husband’s hands; ₹6,400 taxed in Wife’s hands",
+      "₹0 clubbed in Husband’s hands; ₹86,400 taxed in Wife’s hands",
+      "₹6,400 clubbed in Husband’s hands; ₹80,000 taxed in Wife’s hands"
+    ],
+    answer: 1,
+    explanation: "First-generation income on the gifted FD (<strong>₹80,000</strong>) is clubbed in the <strong>Husband’s hands</strong> u/s 64(1)(iv). Reinvested interest earning <strong>₹6,400</strong> is “income on income” (accretion) — for a spouse (or son’s wife), clubbing stops at the first generation, so ₹6,400 is taxed in the <strong>Wife’s own hands</strong>.",
+    trap: "Compare with Minor Child: For a minor, passive income on their own income IS clubbed (except Sec 80U)."
+  },
+  {
+    id: 4,
+    tag: "Expl. 3 to Sec 64 · Business Out of Gift",
+    prompt: "Wife starts a business on 1 April 2025 with ₹4,00,000 of her own capital. On 1 July 2025, her husband gifts ₹6,00,000, which she invests in the business. Total profit for PY 2025-26 is ₹5,00,000. How much profit is clubbed in the Husband’s hands for PY 2025-26?",
+    options: [
+      "₹3,00,000 (60% of ₹5,00,000)",
+      "₹2,25,000 (time-weighted for 9 months)",
+      "₹0",
+      "₹5,00,000 (entire business profit)"
+    ],
+    answer: 2,
+    explanation: "Under Explanation 3 to Sec 64(1), the formula uses Gifted Capital and Total Capital <strong>as on the 1st day of the previous year (1 April 2025)</strong>. Since gifted capital in the business on 1 April 2025 was <strong>₹0</strong>, the clubbed profit for PY 2025-26 is <strong>₹0</strong>. Clubbing will begin from PY 2026-27 (60% ratio if no withdrawals).",
+    trap: "Always check capital balance on 1st April — mid-year gifts (even 2 April) give ₹0 clubbing in Year 1."
+  },
+  {
+    id: 5,
+    tag: "Cross-Transfer · Same Rate",
+    prompt: "On 1 April 2025, Ramesh gifts ₹12,00,000 (10% debentures) to his brother Suresh’s wife, and Suresh gifts ₹8,00,000 (10% debentures) to Ramesh’s wife. How much interest is clubbed in <strong>Ramesh’s hands</strong>, and how much is taxed in <strong>Suresh’s wife’s hands</strong>?",
+    options: [
+      "₹1,20,000 in Ramesh’s hands; ₹0 in Suresh’s wife’s hands",
+      "₹80,000 in Ramesh’s hands; ₹40,000 in Suresh’s wife’s hands",
+      "₹80,000 in Ramesh’s hands; ₹0 in Suresh’s wife’s hands",
+      "₹1,00,000 in Ramesh’s hands; ₹20,000 in Suresh’s wife’s hands"
+    ],
+    answer: 1,
+    explanation: "Under <em>CIT v. Keshavji Morarji</em>, the intimately connected cross-transfer is matched up to the <strong>lower asset value (₹8,00,000)</strong>. So Ramesh is taxed on 10% of ₹8,00,000 = <strong>₹80,000</strong> (as indirect gift to his own wife). Suresh is similarly taxed on ₹80,000, leaving the unmatched excess ₹4,00,000 interest (10% × ₹4,00,000 = <strong>₹40,000</strong>) taxed in <strong>Suresh’s wife’s own hands</strong>.",
+    trap: "Never club the unmatched excess — only the reciprocal lower principal is caught."
+  },
+  {
+    id: 6,
+    tag: "Sec 64(1A) · Minor Child (115BAC)",
+    prompt: "A minor son (age 14) earns ₹4,00,000 from a singing contest and deposits it into a Fixed Deposit earning ₹28,000 interest during PY 2025-26. His father (higher income) is under the <strong>default tax regime u/s 115BAC</strong>. How much is clubbed in the father’s hands?",
+    options: [
+      "₹0 (since the source money came from singing talent)",
+      "₹26,500 (₹28,000 less ₹1,500 u/s 10(32))",
+      "₹28,000",
+      "₹4,28,000"
+    ],
+    answer: 2,
+    explanation: "The ₹4,00,000 singing income is exempt from clubbing (skill/talent exception) and taxed in the minor’s hands. However, the <strong>₹28,000 FD interest</strong> is passive income and <strong>IS clubbed</strong> in the father’s hands u/s 64(1A) (unlike a spouse). Because the father is under <strong>default regime u/s 115BAC</strong>, Sec 10(32) exemption of ₹1,500 is <strong>NOT allowed</strong>, so the full <strong>₹28,000</strong> is clubbed.",
+    trap: "Double Trap: (1) Minor’s FD interest on talent income IS clubbed. (2) Sec 10(32) = ₹0 under 115BAC."
+  },
+  {
+    id: 7,
+    tag: "Cross-Transfer · Different Assets & Values (ICAI Illustration)",
+    prompt: "On 1 April 2025:<ul><li><strong>Mr. Vasudevan</strong> gifts <strong>₹5,00,000 cash</strong> to <strong>Mrs. Rajesh</strong> (his brother Rajesh’s wife). She immediately invests it in a <strong>12% p.a. Fixed Deposit</strong>.</li><li>On the same day, <strong>Mr. Rajesh</strong> gifts a <strong>let-out house property worth ₹4,00,000</strong> to <strong>Mrs. Vasudevan</strong> (annual rent ₹60,000; municipal tax = ₹0).</li></ul>Find the income (with Head of Income) for <strong>Mr. Vasudevan</strong>, <strong>Mr. Rajesh</strong>, and <strong>Mrs. Rajesh</strong>.",
+    options: [
+      "Vasudevan: ₹60,000 (HP) · Rajesh: ₹48,000 (IFOS) · Mrs. Rajesh: ₹12,000 (IFOS)",
+      "Vasudevan: ₹42,000 (HP) · Rajesh: ₹48,000 (IFOS) · Mrs. Rajesh: ₹12,000 (IFOS)",
+      "Vasudevan: ₹48,000 (IFOS) · Rajesh: ₹42,000 (HP) · Mrs. Rajesh: ₹12,000 (IFOS)",
+      "Vasudevan: ₹42,000 (HP) · Rajesh: ₹60,000 (IFOS) · Mrs. Rajesh: ₹0"
+    ],
+    answer: 1,
+    explanation: "<strong>Step 1 — Match the lower principal:</strong> ₹5,00,000 vs ₹4,00,000 → matched asset value is <strong>₹4,00,000</strong>.<br><strong>Step 2 — Club each wife’s actual return into HER OWN husband’s hands:</strong><br>• <strong>Mr. Vasudevan:</strong> Net HP income from Mrs. Vasudevan’s house = ₹60,000 − 30% u/s 24(a) = <strong>₹42,000 (HP)</strong> (allowed in both Old &amp; 115BAC regimes).<br>• <strong>Mr. Rajesh:</strong> 12% × matched ₹4,00,000 = <strong>₹48,000 (IFOS)</strong>.<br>• <strong>Mrs. Rajesh:</strong> 12% × unmatched excess ₹1,00,000 = <strong>₹12,000 (IFOS)</strong>.",
+    trap: "Remember: Compare principal (₹5L vs ₹4L), compute net income first (₹60k − 30%), and tax each wife’s return in her OWN husband’s hands."
+  }
+];
+
+const STORAGE_KEY = "ca_inter_clubbing_quiz_v1";
+const LETTERS = ["A", "B", "C", "D"];
+
+let state = {
+  order: QUESTIONS.map(q => q.id),
+  idx: 0,
+  answers: {}, // { [qId]: chosenOptionIndex }
+  showSummary: false,
+  light: false
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && Array.isArray(saved.order) && saved.order.length) {
+      state.order = saved.order.filter(id => QUESTIONS.some(q => q.id === id));
+      if (!state.order.length) state.order = QUESTIONS.map(q => q.id);
+      state.idx = Math.min(Math.max(0, saved.idx || 0), state.order.length - 1);
+      state.answers = saved.answers || {};
+      state.showSummary = !!saved.showSummary;
+      state.light = !!saved.light;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function getQ(id) { return QUESTIONS.find(q => q.id === id); }
+
+function applyTheme() {
+  document.body.classList.toggle("light", state.light);
+  document.getElementById("themeBtn").textContent = state.light ? "Dark Mode" : "Light Mode";
+}
+
+function render() {
+  applyTheme();
+  const qCard = document.getElementById("questionCard");
+  const sCard = document.getElementById("summaryCard");
+
+  if (state.showSummary) {
+    qCard.classList.add("hidden");
+    sCard.classList.remove("hidden");
+    renderSummary();
+    return;
+  }
+
+  sCard.classList.add("hidden");
+  qCard.classList.remove("hidden");
+
+  const total = state.order.length;
+  const qId = state.order[state.idx];
+  const q = getQ(qId);
+  const chosen = state.answers[qId];
+  const answered = chosen !== undefined;
+
+  let correctCount = 0;
+  let answeredCount = 0;
+  state.order.forEach(id => {
+    const a = state.answers[id];
+    if (a !== undefined) {
+      answeredCount++;
+      if (a === getQ(id).answer) correctCount++;
+    }
+  });
+
+  document.getElementById("progressText").textContent = `Question ${state.idx + 1} of ${total}`;
+  document.getElementById("scoreText").textContent = `Score: ${correctCount} / ${answeredCount}`;
+  document.getElementById("barFill").style.width = `${Math.round((answeredCount / total) * 100)}%`;
+
+  // Pills
+  const pillNav = document.getElementById("pillNav");
+  pillNav.innerHTML = "";
+  state.order.forEach((id, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill";
+    btn.textContent = String(id);
+    if (i === state.idx) btn.classList.add("active");
+    if (state.answers[id] !== undefined) {
+      btn.classList.add(state.answers[id] === getQ(id).answer ? "correct" : "wrong");
+    }
+    btn.addEventListener("click", () => {
+      state.idx = i;
+      saveState();
+      render();
+    });
+    pillNav.appendChild(btn);
+  });
+
+  // Body
+  const qBody = document.getElementById("qBody");
+  let html = `<div class="badge">Q${q.id} · ${q.tag}</div>`;
+  html += `<div class="q-text">${q.prompt}</div>`;
+  html += `<div class="options">`;
+  q.options.forEach((opt, i) => {
+    let cls = "opt";
+    if (answered) {
+      if (i === q.answer) cls += " is-correct";
+      else if (i === chosen && i !== q.answer) cls += " is-wrong";
+    }
+    html += `<button type="button" class="${cls}" data-opt="${i}" ${answered ? "disabled" : ""}>
+      <span class="opt-key">${LETTERS[i]}</span>
+      <span>${opt}</span>
+    </button>`;
+  });
+  html += `</div>`;
+
+  if (answered) {
+    const isRight = chosen === q.answer;
+    html += `<div class="explain ${isRight ? "ok" : "bad"}">
+      <div class="explain-title">${isRight ? "✓ Correct!" : `✕ Not quite — Correct Answer is ${LETTERS[q.answer]}`}</div>
+      <div>${q.explanation}</div>
+      <div class="trap-note">${q.trap}</div>
+    </div>`;
+  }
+
+  qBody.innerHTML = html;
+
+  if (!answered) {
+    qBody.querySelectorAll("[data-opt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.answers[qId] = Number(btn.getAttribute("data-opt"));
+        saveState();
+        render();
+      });
+    });
+  }
+
+  document.getElementById("prevBtn").disabled = state.idx === 0;
+  const nextBtn = document.getElementById("nextBtn");
+  const isLast = state.idx === total - 1;
+  nextBtn.textContent = isLast ? "Finish & View Score →" : "Next →";
+}
+
+function renderSummary() {
+  const total = state.order.length;
+  let correct = 0;
+  const wrongIds = [];
+  const reviewList = document.getElementById("reviewList");
+  reviewList.innerHTML = "";
+
+  state.order.forEach(id => {
+    const q = getQ(id);
+    const a = state.answers[id];
+    const ok = a === q.answer;
+    if (ok) correct++;
+    else wrongIds.push(id);
+
+    const row = document.createElement("div");
+    row.className = "review-item";
+    row.innerHTML = `<div><strong>Q${q.id}</strong> — ${q.tag}</div>
+      <span class="${ok ? "tag-ok" : "tag-bad"}">${ok ? "✓ Right" : (a === undefined ? "Skipped" : "✕ Missed")}</span>`;
+    row.style.cursor = "pointer";
+    row.addEventListener("click", () => {
+      state.showSummary = false;
+      state.idx = state.order.indexOf(id);
+      saveState();
+      render();
+    });
+    reviewList.appendChild(row);
+  });
+
+  document.getElementById("finalScore").textContent = `${correct} / ${total}`;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById("finalMsg").textContent =
+    pct === 100 ? "Perfect score! Clubbing of Income is locked in for Jan 2027." :
+    pct >= 70 ? "Strong run — tap any missed row below or retry just the missed ones." :
+    "Good warm-up — flip to the Last-Day Cheat Sheet tab and retry the missed traps.";
+
+  const retryBtn = document.getElementById("retryWrongBtn");
+  retryBtn.classList.toggle("hidden", wrongIds.length === 0);
+}
+
+document.getElementById("prevBtn").addEventListener("click", () => {
+  if (state.idx > 0) {
+    state.idx--;
+    saveState();
+    render();
+  }
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  if (state.idx < state.order.length - 1) {
+    state.idx++;
+  } else {
+    state.showSummary = true;
+  }
+  saveState();
+  render();
+});
+
+document.getElementById("retryWrongBtn").addEventListener("click", () => {
+  const wrongIds = state.order.filter(id => state.answers[id] !== getQ(id).answer);
+  if (!wrongIds.length) return;
+  wrongIds.forEach(id => { delete state.answers[id]; });
+  state.order = wrongIds;
+  state.idx = 0;
+  state.showSummary = false;
+  saveState();
+  render();
+});
+
+document.getElementById("restartAllBtn").addEventListener("click", () => {
+  state.order = QUESTIONS.map(q => q.id);
+  state.answers = {};
+  state.idx = 0;
+  state.showSummary = false;
+  saveState();
+  render();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state.order = QUESTIONS.map(q => q.id);
+  state.answers = {};
+  state.idx = 0;
+  state.showSummary = false;
+  saveState();
+  render();
+});
+
+document.getElementById("themeBtn").addEventListener("click", () => {
+  state.light = !state.light;
+  saveState();
+  applyTheme();
+});
+
+document.getElementById("tabQuiz").addEventListener("click", () => {
+  document.getElementById("tabQuiz").classList.add("active");
+  document.getElementById("tabSheet").classList.remove("active");
+  document.getElementById("quizView").classList.remove("hidden");
+  document.getElementById("sheetView").classList.add("hidden");
+});
+
+document.getElementById("tabSheet").addEventListener("click", () => {
+  document.getElementById("tabSheet").classList.add("active");
+  document.getElementById("tabQuiz").classList.remove("active");
+  document.getElementById("sheetView").classList.remove("hidden");
+  document.getElementById("quizView").classList.add("hidden");
+});
+
+loadState();
+render();
+</script>
+</body>
+</html>
