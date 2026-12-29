@@ -86,8 +86,12 @@ function renderBlock(app, key, subjectId, itemId) {
 
 function quizRow(sub, quiz) {
   const last = loadJSON(STORE_SCORES, {})[quiz.id];
+  const count = Array.isArray(quiz.blocks)
+    ? quiz.blocks.reduce((sum, b) => sum + b.questions.length, 0)
+    : quiz.questions.length;
+  const blockText = Array.isArray(quiz.blocks) ? ` · ${quiz.blocks.length} blocks` : '';
   return rowButton(`#/quiz/${sub.id}/${quiz.id}`, esc(quiz.title),
-    `${quiz.questions.length} question${quiz.questions.length === 1 ? '' : 's'}${last ? ` · last score ${esc(last)}` : ''}`);
+    `${count} question${count === 1 ? '' : 's'}${blockText}${last ? ` · last score ${esc(last)}` : ''}`);
 }
 
 function strategyRow(sub, s) {
@@ -410,7 +414,188 @@ function strategyCard(s) {
   </article>`;
 }
 
+function renderBlockQuiz(app, sub, quiz) {
+  setHeader(quiz.title, `${sub.name}${quiz.chapter ? ` · ${quiz.chapter}` : ''}`, true);
+  const draftKey = `ca_inter_quiz_draft_${quiz.id}`;
+  const draft = loadJSON(draftKey, {});
+  const totalQuestions = quiz.blocks.reduce((sum, b) => sum + b.questions.length, 0);
+  const blockScores = {};
+  const checkedBlocks = {};
+
+  const normStr = s => String(s || '').toLowerCase().replace(/[,₹%\s]/g, '');
+  const parseNum = s => {
+    const c = String(s || '').toLowerCase().replace(/[,₹%\s-]/g, '');
+    if (c === '') return NaN;
+    if (c.endsWith('cr')) return parseFloat(c) * 10000000;
+    if (c.endsWith('l')) return parseFloat(c) * 100000;
+    if (c.endsWith('k')) return parseFloat(c) * 1000;
+    return parseFloat(c);
+  };
+  const checkField = (f, raw) => {
+    if (f.type === 'select') return raw === f.expect;
+    if (f.type === 'date') {
+      const d = normStr(raw);
+      return d.includes(f.day) && f.months.some(m => d.includes(m)) && d.includes(f.year);
+    }
+    const val = parseNum(raw);
+    if (Number.isNaN(val)) return false;
+    return typeof f.tol === 'number' ? Math.abs(val - f.expect) <= f.tol : val === f.expect;
+  };
+  const saveDraft = () => saveJSON(draftKey, draft);
+  const updateTotalBadge = () => {
+    const anyChecked = Object.keys(checkedBlocks).length > 0;
+    const total = Object.values(blockScores).reduce((a, b) => a + b, 0);
+    const el = document.getElementById('bqTotalScore');
+    if (el) el.textContent = anyChecked ? `Total: ${total} / ${totalQuestions}` : `Total: — / ${totalQuestions}`;
+    if (Object.keys(checkedBlocks).length === quiz.blocks.length) {
+      saveJSON(STORE_SCORES, { ...loadJSON(STORE_SCORES, {}), [quiz.id]: `${total}/${totalQuestions}` });
+    }
+  };
+  const FIELD_CLS = 'w-full px-3 py-2 text-[13px] rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500';
+
+  app.innerHTML = `<div class="space-y-4">
+    ${quiz.subtitle ? `<div class="rounded-2xl bg-indigo-600 text-white p-4 space-y-1">
+      <div class="text-sm font-extrabold">${esc(quiz.title)}</div>
+      <p class="text-xs text-indigo-100 leading-relaxed">${esc(quiz.subtitle)}</p>
+    </div>` : ''}
+
+    <div class="sticky top-14 z-20 -mx-4 px-4 py-2.5 bg-stone-50/95 dark:bg-slate-950/95 backdrop-blur border-b border-stone-200 dark:border-slate-800 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          ${quiz.blocks.map(b => `<button type="button" data-jump="blk-${esc(b.id)}" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">${esc(b.pill || b.title)}</button>`).join('')}
+        </div>
+        <span id="bqTotalScore" class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">Total: — / ${totalQuestions}</span>
+      </div>
+    </div>
+
+    ${quiz.blocks.map((b, bi) => `
+      <section id="blk-${esc(b.id)}" class="${CARD} scroll-mt-32 overflow-hidden">
+        <div class="px-4 py-3 bg-stone-50 dark:bg-slate-800/70 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(b.title)}</h3>
+            ${b.subtitle ? `<p class="${MUTED} mt-0.5">${esc(b.subtitle)}</p>` : ''}
+          </div>
+          <span id="sc-${esc(b.id)}" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">0 / ${b.questions.length}</span>
+        </div>
+
+        ${b.pointers && b.pointers.length ? `
+        <details class="mx-4 mt-3 rounded-xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 px-3.5 py-2.5">
+          <summary class="cursor-pointer text-xs font-extrabold text-amber-800 dark:text-amber-300 select-none">▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+          <ul class="mt-2 list-disc pl-4 space-y-1 text-xs leading-relaxed text-amber-950 dark:text-amber-100/90">
+            ${b.pointers.map(p => `<li>${esc(p)}</li>`).join('')}
+          </ul>
+        </details>` : ''}
+
+        <div class="p-4 space-y-3">
+          ${b.questions.map(q => `
+            <div id="bq-card-${esc(q.id)}" class="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3.5 space-y-2.5 transition-colors">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center justify-center min-w-[26px] h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">${esc(q.num)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${esc(q.tag)}</span>
+                ${q.trap ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full badge-trap">★ Trap</span>' : ''}
+              </div>
+              <p class="text-[13px] text-slate-900 dark:text-slate-100 whitespace-pre-line leading-relaxed">${esc(q.q)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${q.fields.map(f => f.type === 'select' ? `
+                  <div>
+                    <label for="f-${esc(f.key)}" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">${esc(f.label)}</label>
+                    <select id="f-${esc(f.key)}" data-bq-key="${esc(f.key)}" class="${FIELD_CLS}">
+                      <option value="">— Select —</option>
+                      ${f.options.map(o => `<option value="${esc(o.value)}" ${draft[f.key] === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+                    </select>
+                  </div>` : `
+                  <div>
+                    <label for="f-${esc(f.key)}" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">${esc(f.label)}</label>
+                    <input id="f-${esc(f.key)}" data-bq-key="${esc(f.key)}" type="text" placeholder="${esc(f.placeholder || '')}" value="${esc(draft[f.key] || '')}" class="${FIELD_CLS}" />
+                  </div>`).join('')}
+              </div>
+              <div id="bq-fb-${esc(q.id)}" class="hidden rounded-lg border px-3 py-2 text-xs leading-relaxed"></div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="px-4 pb-4 flex flex-wrap items-center gap-2">
+          <button type="button" data-check-blk="${bi}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">Check Block ${bi + 1}</button>
+          <button type="button" data-reset-blk="${bi}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">Reset Block ${bi + 1}</button>
+        </div>
+      </section>
+    `).join('')}
+
+    <div class="${CARD} p-4 flex flex-wrap items-center justify-center gap-2.5">
+      <button type="button" id="bqCheckAll" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition">Check All ${quiz.blocks.length} Blocks (${totalQuestions} Qs)</button>
+      <button type="button" id="bqResetAll" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">Reset Entire Quiz</button>
+    </div>
+  </div>`;
+
+  const checkBlock = (bi) => {
+    const b = quiz.blocks[bi];
+    let score = 0;
+    b.questions.forEach(q => {
+      const ok = q.fields.every(f => {
+        const el = document.getElementById(`f-${f.key}`);
+        return checkField(f, el ? el.value : '');
+      });
+      if (ok) score++;
+      const card = document.getElementById(`bq-card-${q.id}`);
+      const fb = document.getElementById(`bq-fb-${q.id}`);
+      card.classList.remove('border-stone-200', 'dark:border-slate-800', 'border-emerald-500', 'border-rose-500', 'bg-emerald-50/25', 'dark:bg-emerald-950/20', 'bg-rose-50/25', 'dark:bg-rose-950/20');
+      if (ok) card.classList.add('border-emerald-500', 'bg-emerald-50/25', 'dark:bg-emerald-950/20');
+      else card.classList.add('border-rose-500', 'bg-rose-50/25', 'dark:bg-rose-950/20');
+      fb.className = `rounded-lg border px-3 py-2 text-xs leading-relaxed ${ok ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200' : 'border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'}`;
+      fb.innerHTML = `<strong>${ok ? 'Correct!' : 'Fix this:'}</strong> ${esc(q.explain)}`;
+    });
+    blockScores[b.id] = score;
+    checkedBlocks[b.id] = true;
+    const scEl = document.getElementById(`sc-${b.id}`);
+    if (scEl) scEl.textContent = `${score} / ${b.questions.length}`;
+    updateTotalBadge();
+  };
+
+  const resetBlock = (bi) => {
+    const b = quiz.blocks[bi];
+    b.questions.forEach(q => {
+      q.fields.forEach(f => {
+        delete draft[f.key];
+        const el = document.getElementById(`f-${f.key}`);
+        if (el) el.value = '';
+      });
+      const card = document.getElementById(`bq-card-${q.id}`);
+      const fb = document.getElementById(`bq-fb-${q.id}`);
+      card.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-50/25', 'dark:bg-emerald-950/20', 'bg-rose-50/25', 'dark:bg-rose-950/20');
+      card.classList.add('border-stone-200', 'dark:border-slate-800');
+      fb.className = 'hidden rounded-lg border px-3 py-2 text-xs leading-relaxed';
+      fb.innerHTML = '';
+    });
+    delete blockScores[b.id];
+    delete checkedBlocks[b.id];
+    saveDraft();
+    const scEl = document.getElementById(`sc-${b.id}`);
+    if (scEl) scEl.textContent = `0 / ${b.questions.length}`;
+    updateTotalBadge();
+  };
+
+  app.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.jump);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  app.querySelectorAll('[data-bq-key]').forEach(el => {
+    const onSave = () => {
+      if (el.value) draft[el.dataset.bqKey] = el.value;
+      else delete draft[el.dataset.bqKey];
+      saveDraft();
+    };
+    el.addEventListener('input', onSave);
+    el.addEventListener('change', onSave);
+  });
+  app.querySelectorAll('[data-check-blk]').forEach(btn => btn.addEventListener('click', () => checkBlock(Number(btn.dataset.checkBlk))));
+  app.querySelectorAll('[data-reset-blk]').forEach(btn => btn.addEventListener('click', () => resetBlock(Number(btn.dataset.resetBlk))));
+  document.getElementById('bqCheckAll').addEventListener('click', () => quiz.blocks.forEach((_, i) => checkBlock(i)));
+  document.getElementById('bqResetAll').addEventListener('click', () => quiz.blocks.forEach((_, i) => resetBlock(i)));
+  window.scrollTo(0, 0);
+}
+
 function renderQuiz(app, sub, quiz) {
+  if (Array.isArray(quiz.blocks)) return renderBlockQuiz(app, sub, quiz);
   setHeader(quiz.title, `${sub.name}${quiz.chapter ? ` · ${quiz.chapter}` : ''}`, true);
   let visible = quiz.questions.map((_, i) => i);
   const picked = {};

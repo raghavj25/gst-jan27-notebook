@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CA Inter PGBP — Final 1.5-Day Master Revision &amp; Quiz</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #18202f;
+    --muted: #58637a;
+    --border: #dde3ee;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --ok-bg: #ecfdf5;
+    --ok-border: #10b981;
+    --ok-text: #065f46;
+    --bad-bg: #fef2f2;
+    --bad-border: #ef4444;
+    --bad-text: #991b1b;
+    --note-bg: #f8fafc;
+    --note-border: #cbd5e1;
+    --tag-bg: #eef2ff;
+    --tag-text: #3730a3;
+    --amber-bg: #fffbeb;
+    --amber-border: #f59e0b;
+    --amber-text: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px 12px 64px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  .hero p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+  .topbar {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 9px;
+    border-radius: 999px; background: var(--tag-bg); color: var(--tag-text);
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+  }
+  .pill:hover { border-color: var(--primary); }
+  .total-badge {
+    font-size: 0.88rem; font-weight: 700; color: var(--primary-dark);
+    background: #dbeafe; padding: 5px 11px; border-radius: 999px;
+  }
+  .block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .block-head {
+    padding: 14px 18px;
+    background: #f8fafd;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .block-head h2 { margin: 0; font-size: 1.08rem; }
+  .block-sub { font-size: 0.82rem; color: var(--muted); }
+  .block-score {
+    font-size: 0.82rem; font-weight: 700; color: var(--tag-text);
+    background: var(--tag-bg); padding: 3px 10px; border-radius: 999px;
+  }
+  details.rev {
+    margin: 12px 16px 4px;
+    background: var(--amber-bg);
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 9px 13px;
+  }
+  details.rev summary {
+    cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--amber-text);
+    list-style: none;
+  }
+  details.rev summary::-webkit-details-marker { display: none; }
+  details.rev ul { margin: 8px 0 2px; padding-left: 18px; font-size: 0.85rem; color: #451a03; }
+  details.rev li { margin-bottom: 4px; }
+  .q-list { padding: 10px 16px 14px; }
+  .q-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .q-card:last-child { margin-bottom: 0; }
+  .q-card.correct { border-color: var(--ok-border); background: #fcfffd; }
+  .q-card.wrong { border-color: var(--bad-border); background: #fffcfc; }
+  .q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .q-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+    background: var(--primary); color: #fff; font-size: 0.76rem; font-weight: 700;
+  }
+  .q-tag {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 8px;
+    border-radius: 999px; background: var(--tag-bg); color: var(--tag-text);
+  }
+  .trap-badge {
+    font-size: 0.72rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 999px; background: #fee2e2; color: #991b1b;
+  }
+  .q-text { margin: 0 0 10px; font-size: 0.93rem; }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+  }
+  .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field select {
+    width: 100%; padding: 8px 10px; font-size: 0.9rem;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    background: #fff; color: var(--text); outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--primary); }
+  .feedback { display: none; margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 0.84rem; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #a7f3d0; }
+  .feedback.bad { background: var(--bad-bg); color: var(--bad-text); border: 1px solid #fecaca; }
+  .block-actions {
+    padding: 0 16px 14px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  button {
+    padding: 8px 15px; border-radius: 9px; border: none;
+    font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { background: #e8ecf4; color: var(--text); }
+  .master-actions {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .hint-line { font-size: 0.78rem; color: var(--muted); margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>CA Inter PGBP — Final 1.5-Day Master Revision &amp; Quiz</h1>
+    <p>6 modular blocks · 39 fresh-number questions · Key-pointer cheat cards inside every block. Items marked <strong>★ Trap</strong> come straight from your Mistake Log.</p>
+  </div>
+
+  <div class="topbar">
+    <div class="pills">
+      <a class="pill" href="#b1">1. 44AD/ADA/AE (7)</a>
+      <a class="pill" href="#b2">2. 44AA/44AB (6)</a>
+      <a class="pill" href="#b3">3. 40(a) &amp; 40A (8)</a>
+      <a class="pill" href="#b4">4. 40(b) (8)</a>
+      <a class="pill" href="#b5">5. 41 &amp; 43 (5)</a>
+      <a class="pill" href="#b6">6. Sec 36 (5)</a>
+    </div>
+    <span class="total-badge" id="totalScore">Total: — / 39</span>
+  </div>
+
+  <!-- ================= BLOCK 1 ================= -->
+  <section class="block" id="b1">
+    <div class="block-head">
+      <div>
+        <h2>Block 1 — Presumptive Income (44AD, 44ADA, 44AE)</h2>
+        <div class="block-sub">Eligibility, cash limits, notional WDV, lock-in &amp; 40(b) crossovers</div>
+      </div>
+      <span class="block-score" id="sc-b1">0 / 7</span>
+    </div>
+    <details class="rev">
+      <summary>▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+      <ul>
+        <li><strong>44AD:</strong> Resident Ind / HUF / Firm (<strong>not LLP</strong>). Excludes commission, agency, profession, GTA. Limit <strong>₹2 Cr</strong> (<strong>₹3 Cr</strong> if cash receipts ≤ 5%). Rates: <strong>6%</strong> digital / <strong>8%</strong> cash. <strong>No 40(b).</strong></li>
+        <li><strong>44AD WDV:</strong> Dep is deemed allowed → <strong>reduce WDV every year</strong> (matters on exit or sale u/s 50).</li>
+        <li><strong>44AD(4) Lock-out:</strong> Opt-out AY + <strong>5 <em>subsequent</em> AYs</strong> (6 AYs total out). Books + audit apply only if <strong>Total Income &gt; BEL</strong>.</li>
+        <li><strong>44ADA:</strong> Resident Ind / Firm (<strong>not LLP</strong>), specified profession. Limit <strong>₹50L</strong> (<strong>₹75L</strong> if cash receipts ≤ 5%). Rate: <strong>50%</strong>. <strong>No 40(b). No 5-year lock-in.</strong></li>
+        <li><strong>44AE:</strong> <strong>Any assessee (LLP eligible!)</strong> owning <strong>≤ 10 goods carriages</strong> at any time. Heavy (&gt;12 MT): <strong>₹1,000 × exact ton × month (or part)</strong>. Light: <strong>₹7,500 × month (or part)</strong>. <strong>40(b) IS allowed. No BEL shield</strong> if lower declared.</li>
+      </ul>
+    </details>
+    <div class="q-list">
+      <div class="q-card" id="card-b1q1">
+        <div class="q-head"><span class="q-num">1.1</span><span class="q-tag">44AD Eligibility</span></div>
+        <p class="q-text">Which of these is <strong>NOT</strong> eligible for Sec 44AD?</p>
+        <div class="field-row"><div class="field"><label for="b1q1">Select option</label>
+          <select id="b1q1"><option value="">— Select —</option>
+            <option value="ind">Resident individual retail trader</option>
+            <option value="firm">Resident partnership firm manufacturing furniture</option>
+            <option value="llp">Resident LLP trading in electronics</option>
+            <option value="huf">Resident HUF running a bakery</option>
+          </select></div></div>
+        <div class="feedback" id="fb-b1q1"></div>
+      </div>
+
+      <div class="q-card" id="card-b1q2">
+        <div class="q-head"><span class="q-num">1.2</span><span class="q-tag">44AD ₹3 Cr &amp; 6%/8%</span></div>
+        <p class="q-text">An eligible firm has turnover of <strong>₹2,40,00,000</strong> with <strong>₹10,00,000</strong> received in cash and the rest via UPI/NEFT. Compute minimum presumptive income u/s 44AD.</p>
+        <div class="field-row">
+          <div class="field"><label for="b1q2">Minimum 44AD income (₹)</label><input id="b1q2" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b1q2"></div>
+      </div>
+
+      <div class="q-card" id="card-b1q3">
+        <div class="q-head"><span class="q-num">1.3</span><span class="q-tag">44AD Notional WDV</span></div>
+        <p class="q-text">Machine bought on <strong>1 Apr 2024</strong> for <strong>₹8,00,000</strong> (15% block). Stayed in 44AD for FY 2024-25 &amp; FY 2025-26. On 1 Jun 2026, exit 44AD and sell it (only asset in block) for <strong>₹6,50,000</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b1q3a">Opening WDV on 1 Apr 2026 (₹)</label><input id="b1q3a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b1q3b">STCG u/s 50 (₹)</label><input id="b1q3b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b1q3"></div>
+      </div>
+
+      <div class="q-card" id="card-b1q4">
+        <div class="q-head"><span class="q-num">1.4</span><span class="q-tag">44AD(4) Lock-out</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">A firm opts into 44AD in AY 2025-26, then opts out in <strong>AY 2026-27</strong>. What is the <strong>earliest AY</strong> it can re-enter Sec 44AD (bare Act)?</p>
+        <div class="field-row"><div class="field"><label for="b1q4">Earliest re-entry AY</label>
+          <select id="b1q4"><option value="">— Select —</option>
+            <option value="3031">AY 2030-31</option>
+            <option value="3132">AY 2031-32</option>
+            <option value="3233">AY 2032-33</option>
+          </select></div></div>
+        <div class="feedback" id="fb-b1q4"></div>
+      </div>
+
+      <div class="q-card" id="card-b1q5">
+        <div class="q-head"><span class="q-num">1.5</span><span class="q-tag">44AD(5) BEL Check</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Mr. K (age 30, <strong>no other income</strong>) opts out of 44AD in FY 2025-26 and declares actual profit of <strong>₹2,10,000</strong>. Are books (44AA) &amp; tax audit (44AB) mandatory?</p>
+        <div class="field-row"><div class="field"><label for="b1q5">Mandatory?</label>
+          <select id="b1q5"><option value="">— Select —</option>
+            <option value="yes">Yes, both mandatory</option>
+            <option value="no">No, neither mandatory</option>
+          </select></div></div>
+        <div class="feedback" id="fb-b1q5"></div>
+      </div>
+
+      <div class="q-card" id="card-b1q6">
+        <div class="q-head"><span class="q-num">1.6</span><span class="q-tag">44ADA — ₹75L, 40(b) &amp; Lock-in</span></div>
+        <p class="q-text">A <strong>CA partnership firm</strong> has gross receipts of <strong>₹64,00,000</strong> (cash ₹2,00,000) and opts for 44ADA.</p>
+        <div class="field-row">
+          <div class="field"><label for="b1q6a">Min deemed profit (₹)</label><input id="b1q6a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b1q6b">Separate 40(b) allowed?</label>
+            <select id="b1q6b"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+          <div class="field"><label for="b1q6c">5-yr lock-in if opts out?</label>
+            <select id="b1q6c"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+        </div>
+        <div class="feedback" id="fb-b1q6"></div>
+      </div>
+
+      <div class="q-card" id="card-b1q7">
+        <div class="q-head"><span class="q-num">1.7</span><span class="q-tag">44AE — Tonnage, Part-Month &amp; 40(b)</span></div>
+        <p class="q-text">A transport <strong>LLP</strong> owns <strong>1 heavy goods vehicle (15.4 MT)</strong> for <strong>8 months 5 days</strong>, and <strong>2 light goods vehicles</strong> for <strong>3 months 2 days</strong>. Deed-authorised working-partner salary paid = <strong>₹1,00,000</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b1q7a">Presumptive income before 40(b) (₹)</label><input id="b1q7a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b1q7b">Net PGBP after 40(b) (₹)</label><input id="b1q7b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b1q7"></div>
+      </div>
+    </div>
+    <div class="block-actions">
+      <button type="button" class="btn-primary" onclick="checkBlock(1)">Check Block 1</button>
+      <button type="button" class="btn-ghost" onclick="resetBlock(1)">Reset Block 1</button>
+    </div>
+  </section>
+
+  <!-- ================= BLOCK 2 ================= -->
+  <section class="block" id="b2">
+    <div class="block-head">
+      <div>
+        <h2>Block 2 — Accounts, Records &amp; Tax Audit (44AA, 44AB, 271A/B/AAD)</h2>
+        <div class="block-sub">ALL 3 vs. ANY 1, Rule 6F, retention, 5% cash both-sides, 3CA/3CB &amp; penalties</div>
+      </div>
+      <span class="block-score" id="sc-b2">0 / 6</span>
+    </div>
+    <details class="rev">
+      <summary>▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+      <ul>
+        <li><strong>44AA Specified Profession (Rule 6F):</strong> Gross receipts <strong>&gt; ₹1.5L in <em>ALL</em> 3 preceding PYs</strong>. Books: cash book, journal (mercantile), ledger, bills <strong>&gt; ₹25</strong>, expense bills <strong>&gt; ₹50</strong> (+ doctors: Form 3C + drug stock). <em>If Rule 6F drops off, ALWAYS run Step 2 (44AA(2))!</em></li>
+        <li><strong>44AA(2) General "such books":</strong> Triggered in <strong><em>ANY 1</em> of 3 preceding PYs</strong> → Ind/HUF: <strong>₹2.5L income / ₹25L T/O</strong>; Others (Firm/LLP/Co): <strong>₹1.2L income / ₹10L T/O</strong>.</li>
+        <li><strong>Retention:</strong> <strong>6 years from end of relevant <em>AY</em></strong> (not PY!). Penalties: <strong>271A = ₹25,000</strong>; <strong>271AAD = 100%</strong> of false/omitted entry.</li>
+        <li><strong>44AB(a) Business Audit:</strong> <strong>₹1 Cr</strong> (jumps to <strong>₹10 Cr</strong> only if <strong>both</strong> cash receipts ≤ 5% of total receipts <strong>AND</strong> cash payments ≤ 5% of total payments; loans/capital included in denominator; bearer cheque = cash).</li>
+        <li><strong>Forms / Dates / 271B:</strong> <strong>3CA+3CD</strong> (already audited under Co/LLP Act); <strong>3CB+3CD</strong> (no other-law audit). Due: <strong>30 Sep</strong> (1 mo before 31 Oct ROI). Revision of 3CD till <strong>end of relevant AY</strong>. Penalty <strong>271B = lower of 0.5% T/O or ₹1,50,000</strong>.</li>
+      </ul>
+    </details>
+    <div class="q-list">
+      <div class="q-card" id="card-b2q1">
+        <div class="q-head"><span class="q-num">2.1</span><span class="q-tag">44AA Drop-off Step 2</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">A <strong>lawyer</strong> (individual) had gross receipts: PY-3 = <strong>₹2.0L</strong>, PY-2 = <strong>₹1.2L</strong>, PY-1 = <strong>₹3.1L</strong> (PY-1 net income = <strong>₹2.7L</strong>). Current PY requirement?</p>
+        <div class="field-row"><div class="field"><label for="b2q1">Books requirement</label>
+          <select id="b2q1"><option value="">— Select —</option>
+            <option value="rule6f">Rule 6F prescribed books</option>
+            <option value="such">General "such books" (Sec 44AA(2))</option>
+            <option value="none">No books required</option>
+          </select></div></div>
+        <div class="feedback" id="fb-b2q1"></div>
+      </div>
+
+      <div class="q-card" id="card-b2q2">
+        <div class="q-head"><span class="q-num">2.2</span><span class="q-tag">Rule 6F Tiny Limits</span></div>
+        <p class="q-text">Under Rule 6F (for a specified professional crossing ₹1.5L in all 3 PYs), enter the minimum ₹ thresholds for keeping:</p>
+        <div class="field-row">
+          <div class="field"><label for="b2q2a">Carbon copies of bills issued above (₹)</label><input id="b2q2a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b2q2b">Original expense bills above (₹)</label><input id="b2q2b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b2q2"></div>
+      </div>
+
+      <div class="q-card" id="card-b2q3">
+        <div class="q-head"><span class="q-num">2.3</span><span class="q-tag">44AA Retention Date</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">For <strong>FY 2025-26 (AY 2026-27)</strong>, books of account must be kept until what exact date?</p>
+        <div class="field-row">
+          <div class="field"><label for="b2q3">Keep books till</label><input id="b2q3" type="text" placeholder="DD Mon YYYY" /></div>
+        </div>
+        <div class="feedback" id="fb-b2q3"></div>
+      </div>
+
+      <div class="q-card" id="card-b2q4">
+        <div class="q-head"><span class="q-num">2.4</span><span class="q-tag">44AB(a) 5% Both-Sides Test</span></div>
+        <p class="q-text">Turnover = <strong>₹7 Cr</strong>. Total receipts = <strong>₹10 Cr</strong> (includes ₹3 Cr loan): cash ₹25L + non-A/c payee cheque ₹30L. Total payments = <strong>₹8 Cr</strong>: cash ₹32L (rest NEFT).</p>
+        <div class="field-row">
+          <div class="field"><label for="b2q4r">Cash receipts %</label><input id="b2q4r" type="text" placeholder="Enter %" /></div>
+          <div class="field"><label for="b2q4p">Cash payments %</label><input id="b2q4p" type="text" placeholder="Enter %" /></div>
+          <div class="field"><label for="b2q4a">Audit mandatory?</label>
+            <select id="b2q4a"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+        </div>
+        <div class="feedback" id="fb-b2q4"></div>
+      </div>
+
+      <div class="q-card" id="card-b2q5">
+        <div class="q-head"><span class="q-num">2.5</span><span class="q-tag">3CA/3CB &amp; Due Date</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">A <strong>sole proprietor</strong> (no other-law audit) has turnover of <strong>₹12 Cr</strong> in <strong>FY 2025-26</strong> (non-TP).</p>
+        <div class="field-row">
+          <div class="field"><label for="b2q5a">Forms to file</label>
+            <select id="b2q5a"><option value="">— Select —</option><option value="3ca">3CA + 3CD</option><option value="3cb">3CB + 3CD</option></select></div>
+          <div class="field"><label for="b2q5b">Filing due date</label><input id="b2q5b" type="text" placeholder="DD Mon YYYY" /></div>
+        </div>
+        <div class="feedback" id="fb-b2q5"></div>
+      </div>
+
+      <div class="q-card" id="card-b2q6">
+        <div class="q-head"><span class="q-num">2.6</span><span class="q-tag">Penalties — 271B &amp; 271AAD</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">(a) Turnover <strong>₹2.6 Cr</strong>, fails to file tax audit report (no reasonable cause).<br/>(b) Omits a <strong>₹3,00,000</strong> sales entry to evade tax.</p>
+        <div class="field-row">
+          <div class="field"><label for="b2q6a">(a) Sec 271B penalty (₹)</label><input id="b2q6a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b2q6b">(b) Sec 271AAD penalty (₹)</label><input id="b2q6b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b2q6"></div>
+      </div>
+    </div>
+    <div class="block-actions">
+      <button type="button" class="btn-primary" onclick="checkBlock(2)">Check Block 2</button>
+      <button type="button" class="btn-ghost" onclick="resetBlock(2)">Reset Block 2</button>
+    </div>
+  </section>
+
+  <!-- ================= BLOCK 3 ================= -->
+  <section class="block" id="b3">
+    <div class="block-head">
+      <div>
+        <h2>Block 3 — Sec 40(a) &amp; 40A Series (TDS &amp; Anti-Abuse)</h2>
+        <div class="block-sub">40(a)(i), (ia), (iii), (v), 201(1) proviso, 40A(2), 40A(3)/(3A), 6DD &amp; 40A(7)</div>
+      </div>
+      <span class="block-score" id="sc-b3">0 / 8</span>
+    </div>
+    <details class="rev">
+      <summary>▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+      <ul>
+        <li><strong>40(a)(i) Non-Resident:</strong> <strong>100%</strong> disallowed if TDS not deducted/paid by 139(1). Timing (allowed when deposited).</li>
+        <li><strong>40(a)(ia) Resident:</strong> <strong>30%</strong> disallowed if TDS not deducted/paid by 139(1). Timing. <strong>201(1) Proviso (Form 26A):</strong> deemed paid on <strong>date payee furnishes ROI</strong> (compare vs payer's 139(1) due date!).</li>
+        <li><strong>40(a)(iii) Salary outside India / NR:</strong> <strong>100% PERMANENT</strong> disallowance (no later claim back!).</li>
+        <li><strong>40(a)(v) Tax on non-monetary perq:</strong> <strong>Disallowed</strong> to employer (exempt to employee u/s 10(10CC)).</li>
+        <li><strong>40A(2):</strong> Specified person (≥<strong>20%</strong> substantial interest) → disallow <strong>excess over FMV</strong> only.</li>
+        <li><strong>40A(3) / (3A):</strong> Cash &gt; <strong>₹10,000</strong> to 1 person in 1 day (<strong>₹35,000</strong> goods carriage) → <strong>100% disallowed</strong>. Prior-yr liability paid in cash → deemed PGBP u/s 40A(3A). <strong>Rule 6DD</strong> exempts farmers, bank holidays, govt, etc.</li>
+        <li><strong>40A(7) Gratuity:</strong> Only <strong>approved fund</strong> or actually <strong>due &amp; payable</strong> allowed.</li>
+      </ul>
+    </details>
+    <div class="q-list">
+      <div class="q-card" id="card-b3q1">
+        <div class="q-head"><span class="q-num">3.1</span><span class="q-tag">40(a)(i) NR</span></div>
+        <p class="q-text">Firm pays <strong>₹3,00,000</strong> taxable royalty to a <strong>non-resident</strong> without deducting TDS. How much is disallowed in FY 2025-26?</p>
+        <div class="field-row"><div class="field"><label for="b3q1">Disallowed (₹)</label><input id="b3q1" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b3q1"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q2">
+        <div class="q-head"><span class="q-num">3.2</span><span class="q-tag">40(a)(ia) Resident</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Firm pays <strong>₹5,00,000</strong> brokerage to a <strong>resident</strong>, deducts TDS on 31 Mar 2026, deposits TDS on <strong>20 Nov 2026</strong> (ROI due 31 Oct 2026). How much is disallowed in FY 2025-26?</p>
+        <div class="field-row"><div class="field"><label for="b3q2">Disallowed in FY 2025-26 (₹)</label><input id="b3q2" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b3q2"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q3">
+        <div class="q-head"><span class="q-num">3.3</span><span class="q-tag">40(a)(ia) + 201(1) Proviso</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Company (ROI due <strong>31 Oct 2026</strong>) fails to deduct TDS on ₹2,00,000 resident fee. Payee files ROI, pays tax &amp; gives Form 26A on <strong>15 Jul 2026</strong>. Disallowed in FY 2025-26?</p>
+        <div class="field-row"><div class="field"><label for="b3q3">Disallowed in FY 2025-26 (₹)</label><input id="b3q3" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b3q3"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q4">
+        <div class="q-head"><span class="q-num">3.4</span><span class="q-tag">40(a)(iii) NR Salary</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Company pays <strong>₹8,00,000</strong> taxable salary to an NR outside India without TDS. It deposits the TDS next year. Can it claim ₹8L back next year?</p>
+        <div class="field-row"><div class="field"><label for="b3q4">Claimable next year?</label>
+          <select id="b3q4"><option value="">— Select —</option><option value="yes">Yes (timing disallowance)</option><option value="no">No (permanent disallowance)</option></select></div></div>
+        <div class="feedback" id="fb-b3q4"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q5">
+        <div class="q-head"><span class="q-num">3.5</span><span class="q-tag">40(a)(v) Non-Monetary Perq</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Employer pays <strong>₹75,000</strong> tax on employee's <strong>non-monetary perquisite</strong> (company car).</p>
+        <div class="field-row">
+          <div class="field"><label for="b3q5a">Allowed to employer?</label>
+            <select id="b3q5a"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No (disallowed)</option></select></div>
+          <div class="field"><label for="b3q5b">Taxable to employee?</label>
+            <select id="b3q5b"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No (exempt u/s 10(10CC))</option></select></div>
+        </div>
+        <div class="feedback" id="fb-b3q5"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q6">
+        <div class="q-head"><span class="q-num">3.6</span><span class="q-tag">40A(2) Specified Person</span></div>
+        <p class="q-text">Company pays <strong>₹6,50,000</strong> to a director's brother for services whose FMV is <strong>₹5,00,000</strong>. Disallowed u/s 40A(2)?</p>
+        <div class="field-row"><div class="field"><label for="b3q6">Disallowed (₹)</label><input id="b3q6" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b3q6"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q7">
+        <div class="q-head"><span class="q-num">3.7</span><span class="q-tag">40A(3), (3A) &amp; Rule 6DD</span></div>
+        <p class="q-text">(a) Paid <strong>₹7,000</strong> + <strong>₹4,500</strong> cash on same day to Supplier Z (2 bills).<br/>(b) Paid <strong>₹28,000</strong> cash to a goods transporter for truck hire.</p>
+        <div class="field-row">
+          <div class="field"><label for="b3q7a">(a) Disallowed (₹)</label><input id="b3q7a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b3q7b">(b) Disallowed (₹)</label><input id="b3q7b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b3q7"></div>
+      </div>
+
+      <div class="q-card" id="card-b3q8">
+        <div class="q-head"><span class="q-num">3.8</span><span class="q-tag">40A(7) Gratuity</span></div>
+        <p class="q-text">Company sets aside <strong>₹3,00,000</strong> provision for an <strong>unapproved</strong> gratuity fund (not payable yet). Allowed u/s 40A(7)?</p>
+        <div class="field-row"><div class="field"><label for="b3q8">Allowed (₹)</label><input id="b3q8" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b3q8"></div>
+      </div>
+    </div>
+    <div class="block-actions">
+      <button type="button" class="btn-primary" onclick="checkBlock(3)">Check Block 3</button>
+      <button type="button" class="btn-ghost" onclick="resetBlock(3)">Reset Block 3</button>
+    </div>
+  </section>
+
+  <!-- ================= BLOCK 4 ================= -->
+  <section class="block" id="b4">
+    <div class="block-head">
+      <div>
+        <h2>Block 4 — Sec 40(b) (Firms &amp; LLPs)</h2>
+        <div class="block-sub">Deed rate, retro clauses, capacities, no-netting, Book Profit &amp; Book Loss</div>
+      </div>
+      <span class="block-score" id="sc-b4">0 / 8</span>
+    </div>
+    <details class="rev">
+      <summary>▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+      <ul>
+        <li><strong>Interest:</strong> Lower of <strong>deed rate</strong> or <strong>12% p.a. simple interest</strong> (capital + loan). Post-deed period only (no retro!). <strong>Different capacity</strong> (Exp 1 &amp; 2) → no 40(b) cap. <strong>Never net off</strong> interest on drawings (stays in Book Profit).</li>
+        <li><strong>Remuneration:</strong> Working partner only · deed-authorised · <strong>exact ₹ or formula</strong> (Circular 739) · post-deed only.</li>
+        <li><strong>Book Profit (Exp 3):</strong> <strong>PGBP only</strong> — subtract IFOS (FD interest), HP, CG! Replace book dep with <strong>CY + b/f unab dep u/s 32(2)</strong>. Ignore <strong>b/f business loss</strong>. Add back full partner rem + excess interest.</li>
+        <li><strong>FA 2024 Slab:</strong> First <strong>₹6L</strong> (or loss) → higher of <strong>₹3L or 90%</strong>; Balance → <strong>60%</strong>.</li>
+        <li><strong>Mirror:</strong> Only allowed part taxed to partner u/s <strong>28(v)</strong>. Once 40(b) applies, AO cannot invoke <strong>40A(2)</strong>.</li>
+      </ul>
+    </details>
+    <div class="q-list">
+      <div class="q-card" id="card-b4q1">
+        <div class="q-head"><span class="q-num">4.1</span><span class="q-tag">Deed Rate vs. 12%</span></div>
+        <p class="q-text">Capital = <strong>₹12,00,000</strong>. Deed authorises <strong>8% p.a.</strong>, firm pays <strong>12% (₹1,44,000)</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b4q1a">Allowed (₹)</label><input id="b4q1a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b4q1b">Disallowed (₹)</label><input id="b4q1b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b4q1"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q2">
+        <div class="q-head"><span class="q-num">4.2</span><span class="q-tag">Retrospective Deed</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Deed silent till 31 Dec 2025. Amended on <strong>1 Jan 2026</strong> allowing 12% p.a. on ₹10L <em>retrospectively from 1 Apr 2025</em>. Firm credits <strong>₹1,20,000</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b4q2a">Allowed (₹)</label><input id="b4q2a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b4q2b">Disallowed (₹)</label><input id="b4q2b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b4q2"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q3">
+        <div class="q-head"><span class="q-num">4.3</span><span class="q-tag">Vague Deed Quantification</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Deed says <em>"working partner salary as mutually agreed each year"</em>. Firm pays <strong>₹4,00,000</strong> (Book Profit = ₹10L). Allowed u/s 40(b)?</p>
+        <div class="field-row"><div class="field"><label for="b4q3">Allowed (₹)</label><input id="b4q3" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b4q3"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q4">
+        <div class="q-head"><span class="q-num">4.4</span><span class="q-tag">Sleeping Partner</span></div>
+        <p class="q-text">Deed-authorised payment to a <strong>non-working partner</strong>: interest <strong>₹60,000</strong> (at 10%) + salary <strong>₹1,50,000</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b4q4a">Allowed interest (₹)</label><input id="b4q4a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b4q4b">Allowed salary (₹)</label><input id="b4q4b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b4q4"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q5">
+        <div class="q-head"><span class="q-num">4.5</span><span class="q-tag">Matching of Capacity</span></div>
+        <p class="q-text">Mr. S is a partner in his <strong>representative capacity</strong> (for his HUF). He lends ₹10L from his <strong>personal account</strong> @ 16% p.a. Does Sec 40(b) 12% cap apply?</p>
+        <div class="field-row"><div class="field"><label for="b4q5">40(b) cap applies?</label>
+          <select id="b4q5"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No</option></select></div></div>
+        <div class="feedback" id="fb-b4q5"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q6">
+        <div class="q-head"><span class="q-num">4.6</span><span class="q-tag">Interest on Drawings</span></div>
+        <p class="q-text">Partner capital = ₹10L. Firm pays ₹1,40,000 interest (14%) and charges <strong>₹25,000</strong> interest on drawings.</p>
+        <div class="field-row">
+          <div class="field"><label for="b4q6a">Interest disallowed u/s 40(b) (₹)</label><input id="b4q6a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b4q6b">₹25,000 in Book Profit?</label>
+            <select id="b4q6b"><option value="">— Select —</option><option value="deduct">Deduct</option><option value="stays">Stays (PGBP income)</option></select></div>
+        </div>
+        <div class="feedback" id="fb-b4q6"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q7">
+        <div class="q-head"><span class="q-num">4.7</span><span class="q-tag">Book Profit &amp; Slab Math</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Net Profit = <strong>₹3,50,000</strong> after debiting: book dep <strong>₹60,000</strong>, working-partner rem <strong>₹5,00,000</strong>, partner int @ 15% on ₹8L (<strong>₹1,20,000</strong>). Credited: FD interest <strong>₹40,000</strong>. Tax dep u/s 32: CY <strong>₹80,000</strong> + b/f unab dep <strong>₹50,000</strong>. B/f bus loss = ₹1,50,000.</p>
+        <div class="field-row">
+          <div class="field"><label for="b4q7a">Book Profit (₹)</label><input id="b4q7a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b4q7b">Max permissible rem (₹)</label><input id="b4q7b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b4q7"></div>
+      </div>
+
+      <div class="q-card" id="card-b4q8">
+        <div class="q-head"><span class="q-num">4.8</span><span class="q-tag">Book Loss Floor</span></div>
+        <p class="q-text">Firm has <strong>Book Loss of ₹(2,20,000)</strong>. Actual deed-authorised working-partner rem = <strong>₹3,50,000</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b4q8a">Allowed rem (₹)</label><input id="b4q8a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b4q8b">Final PGBP loss (positive ₹)</label><input id="b4q8b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b4q8"></div>
+      </div>
+    </div>
+    <div class="block-actions">
+      <button type="button" class="btn-primary" onclick="checkBlock(4)">Check Block 4</button>
+      <button type="button" class="btn-ghost" onclick="resetBlock(4)">Reset Block 4</button>
+    </div>
+  </section>
+
+  <!-- ================= BLOCK 5 ================= -->
+  <section class="block" id="b5">
+    <div class="block-head">
+      <div>
+        <h2>Block 5 — Sec 41, 43A, 43CB &amp; 43CA</h2>
+        <div class="block-sub">Deemed PGBP clawbacks, forex actual-payment rule, service contracts &amp; stock L&amp;B</div>
+      </div>
+      <span class="block-score" id="sc-b5">0 / 5</span>
+    </div>
+    <details class="rev">
+      <summary>▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+      <ul>
+        <li><strong>41(1):</strong> Earlier deduction recovered / waived = deemed PGBP <strong>even after closure</strong>. <strong>Successor IS taxed.</strong></li>
+        <li><strong>41(3):</strong> Sci research asset sold directly = lower of (sale price, dedn claimed) as PGBP; excess above cost = CG.</li>
+        <li><strong>41(4):</strong> Bad debt recovered = <strong><code>Recovered − Earlier Disallowed</code></strong>. <strong>Successor NOT taxed.</strong></li>
+        <li><strong>43A:</strong> Foreign currency asset loan → adjust block <strong>ONLY on actual payment</strong> (overrides AS-11 accrual).</li>
+        <li><strong>43CB:</strong> Service contract <strong>≤ 90 days → Project Completion Method</strong>. Indeterminate acts → SLM.</li>
+        <li><strong>43CA:</strong> Stock-in-trade L&amp;B: <strong>110%</strong> tolerance; non-cash part payment locks agreement-date SDV.</li>
+      </ul>
+    </details>
+    <div class="q-list">
+      <div class="q-card" id="card-b5q1">
+        <div class="q-head"><span class="q-num">5.1</span><span class="q-tag">41(1) Remission</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Earlier deduction claimed for <strong>₹6,00,000</strong> creditor. After business is <strong>discontinued</strong>, creditor settles for <strong>₹3,80,000</strong>. Taxable u/s 41(1)?</p>
+        <div class="field-row"><div class="field"><label for="b5q1">Taxable u/s 41(1) (₹)</label><input id="b5q1" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b5q1"></div>
+      </div>
+
+      <div class="q-card" id="card-b5q2">
+        <div class="q-head"><span class="q-num">5.2</span><span class="q-tag">41(3) Sci Research Asset</span></div>
+        <p class="q-text">Machine bought for scientific research for <strong>₹8,00,000</strong> (100% deducted u/s 35) is sold directly for <strong>₹9,50,000</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b5q2a">PGBP u/s 41(3) (₹)</label><input id="b5q2a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b5q2b">Capital Gain (₹)</label><input id="b5q2b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b5q2"></div>
+      </div>
+
+      <div class="q-card" id="card-b5q3">
+        <div class="q-head"><span class="q-num">5.3</span><span class="q-tag">41(4) Bad Debt Recovery</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Wrote off <strong>₹4,00,000</strong> bad debt; AO allowed only <strong>₹2,50,000</strong>. Next year firm recovers <strong>₹3,20,000</strong>. Taxable u/s 41(4)?</p>
+        <div class="field-row"><div class="field"><label for="b5q3">Taxable u/s 41(4) (₹)</label><input id="b5q3" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b5q3"></div>
+      </div>
+
+      <div class="q-card" id="card-b5q4">
+        <div class="q-head"><span class="q-num">5.4</span><span class="q-tag">43A Forex Timing</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">Imported machine on <strong>$20,000</strong> supplier credit (₹82/$). On 31 Mar 2026: ₹85/$ (<em>unpaid</em>). Paid next FY at ₹84/$.</p>
+        <div class="field-row">
+          <div class="field"><label for="b5q4a">Added to block FY 2025-26 (₹)</label><input id="b5q4a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b5q4b">Added to block FY 2026-27 (₹)</label><input id="b5q4b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b5q4"></div>
+      </div>
+
+      <div class="q-card" id="card-b5q5">
+        <div class="q-head"><span class="q-num">5.5</span><span class="q-tag">43CB Service Contract</span><span class="trap-badge">★ Trap</span></div>
+        <p class="q-text">A <strong>75-day</strong> service contract spans year-end. Which method applies u/s 43CB?</p>
+        <div class="field-row"><div class="field"><label for="b5q5">Method</label>
+          <select id="b5q5"><option value="">— Select —</option>
+            <option value="poc">Percentage of Completion Method</option>
+            <option value="pcm">Project Completion Method</option>
+            <option value="slm">Straight Line Method (SLM)</option>
+          </select></div></div>
+        <div class="feedback" id="fb-b5q5"></div>
+      </div>
+    </div>
+    <div class="block-actions">
+      <button type="button" class="btn-primary" onclick="checkBlock(5)">Check Block 5</button>
+      <button type="button" class="btn-ghost" onclick="resetBlock(5)">Reset Block 5</button>
+    </div>
+  </section>
+
+  <!-- ================= BLOCK 6 ================= -->
+  <section class="block" id="b6">
+    <div class="block-head">
+      <div>
+        <h2>Block 6 — Sec 36 High-Yield Deductions</h2>
+        <div class="block-sub">Health ins., bonus, interest on borrowed capital, ZCB, NPS, EE PF/ESI &amp; family planning</div>
+      </div>
+      <span class="block-score" id="sc-b6">0 / 5</span>
+    </div>
+    <details class="rev">
+      <summary>▸ Quick Revision Key Pointers (tap to expand/hide)</summary>
+      <ul>
+        <li><strong>36(1)(ib):</strong> Employee health insurance → <strong>non-cash only</strong>. <strong>36(1)(ii):</strong> Bonus/commission → allowed even above Bonus Act limit (u/s 43B).</li>
+        <li><strong>36(1)(iii):</strong> Loan to pay income tax → <strong>disallowed</strong>. Pre-put-to-use → <strong>capitalised</strong>. Own capital → disallowed for proprietor (allowed u/s 40(b) for firm/LLP).</li>
+        <li><strong>36(1)(iiia) ZCB:</strong> Amortise discount over calendar months (<strong>≥ 15 days = 1 month</strong>).</li>
+        <li><strong>36(1)(iva) ER NPS:</strong> Lower of actual or <strong>14% of Basic + DA(R)</strong> (FA 2024; u/s 43B).</li>
+        <li><strong>36(1)(va) EE PF/ESI:</strong> Must deposit by <strong>respective Act due date</strong> (15th next month) — 43B does <em>not</em> rescue!</li>
+        <li><strong>36(1)(ix) Family Planning:</strong> <strong>Company only</strong>. Capital = <strong>1/5th × 5 yrs</strong> (indefinite c/f like unab dep).</li>
+      </ul>
+    </details>
+    <div class="q-list">
+      <div class="q-card" id="card-b6q1">
+        <div class="q-head"><span class="q-num">6.1</span><span class="q-tag">36(1)(ib) &amp; 36(1)(iii)</span></div>
+        <p class="q-text">(a) Paid ₹40,000 employee health insurance in <strong>cash</strong>.<br/>(b) Interest ₹25,000 on loan taken to pay <strong>income tax</strong>.</p>
+        <div class="field-row">
+          <div class="field"><label for="b6q1a">(a) Allowed?</label>
+            <select id="b6q1a"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+          <div class="field"><label for="b6q1b">(b) Allowed?</label>
+            <select id="b6q1b"><option value="">— Select —</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+        </div>
+        <div class="feedback" id="fb-b6q1"></div>
+      </div>
+
+      <div class="q-card" id="card-b6q2">
+        <div class="q-head"><span class="q-num">6.2</span><span class="q-tag">36(1)(va) vs. 36(1)(iv)</span></div>
+        <p class="q-text">Employer deposits <strong>₹50,000 employee PF contribution</strong> on <strong>22nd of next month</strong> (statute due date = 15th; ROI due date = 31 Oct). Allowed?</p>
+        <div class="field-row"><div class="field"><label for="b6q2">Allowed u/s 36(1)(va)?</label>
+          <select id="b6q2"><option value="">— Select —</option><option value="yes">Yes (saved by 43B)</option><option value="no">No (permanently disallowed)</option></select></div></div>
+        <div class="feedback" id="fb-b6q2"></div>
+      </div>
+
+      <div class="q-card" id="card-b6q3">
+        <div class="q-head"><span class="q-num">6.3</span><span class="q-tag">36(1)(iiia) ZCB Discount</span></div>
+        <p class="q-text">A Zero Coupon Bond has total discount <strong>₹1,20,000</strong> and life of <strong>23 months 20 days</strong>. Enter allowable discount <strong>per month</strong>.</p>
+        <div class="field-row"><div class="field"><label for="b6q3">Monthly amortisation (₹)</label><input id="b6q3" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b6q3"></div>
+      </div>
+
+      <div class="q-card" id="card-b6q4">
+        <div class="q-head"><span class="q-num">6.4</span><span class="q-tag">36(1)(iva) ER NPS (FA 2024)</span></div>
+        <p class="q-text">Employee Basic = <strong>₹10,00,000</strong>, DA (forming part of retirement) = <strong>₹2,00,000</strong>. Employer contributes <strong>₹2,00,000</strong> to NPS.</p>
+        <div class="field-row">
+          <div class="field"><label for="b6q4a">Allowed u/s 36(1)(iva) (₹)</label><input id="b6q4a" type="text" placeholder="Enter amount (₹)" /></div>
+          <div class="field"><label for="b6q4b">Disallowed (₹)</label><input id="b6q4b" type="text" placeholder="Enter amount (₹)" /></div>
+        </div>
+        <div class="feedback" id="fb-b6q4"></div>
+      </div>
+
+      <div class="q-card" id="card-b6q5">
+        <div class="q-head"><span class="q-num">6.5</span><span class="q-tag">36(1)(ix) Family Planning</span></div>
+        <p class="q-text">A <strong>company</strong> incurs <strong>₹5,00,000 capital expenditure</strong> on promoting employee family planning. Deduction allowed in Year 1?</p>
+        <div class="field-row"><div class="field"><label for="b6q5">Year 1 deduction (₹)</label><input id="b6q5" type="text" placeholder="Enter amount (₹)" /></div></div>
+        <div class="feedback" id="fb-b6q5"></div>
+      </div>
+    </div>
+    <div class="block-actions">
+      <button type="button" class="btn-primary" onclick="checkBlock(6)">Check Block 6</button>
+      <button type="button" class="btn-ghost" onclick="resetBlock(6)">Reset Block 6</button>
+    </div>
+  </section>
+
+  <div class="master-actions">
+    <button type="button" class="btn-primary" onclick="checkAllBlocks()">Check All 6 Blocks (39 Qs)</button>
+    <button type="button" class="btn-ghost" onclick="resetAllBlocks()">Reset Entire Quiz</button>
+  </div>
+</div>
+
+<script>
+const norm = s => (s || "").toLowerCase().replace(/[,₹%\s]/g, "");
+const num = s => {
+  const c = (s || "").toLowerCase().replace(/[,₹%\s-]/g, "");
+  if (c === "") return NaN;
+  if (c.endsWith("cr")) return parseFloat(c) * 10000000;
+  if (c.endsWith("l")) return parseFloat(c) * 100000;
+  if (c.endsWith("k")) return parseFloat(c) * 1000;
+  return parseFloat(c);
+};
+const v = id => document.getElementById(id).value;
+const scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+const totals = { 1: 7, 2: 6, 3: 8, 4: 8, 5: 5, 6: 5 };
+
+function res(id, ok, msg) {
+  const c = document.getElementById("card-" + id);
+  const f = document.getElementById("fb-" + id);
+  c.classList.remove("correct", "wrong");
+  c.classList.add(ok ? "correct" : "wrong");
+  f.className = "feedback show " + (ok ? "ok" : "bad");
+  f.innerHTML = (ok ? "<strong>Correct!</strong> " : "<strong>Fix this:</strong> ") + msg;
+  return ok ? 1 : 0;
+}
+
+function updateTotal() {
+  const sum = Object.values(scores).reduce((a, b) => a + b, 0);
+  document.getElementById("totalScore").textContent = `Total: ${sum} / 39`;
+}
+
+function checkBlock(n) {
+  let s = 0;
+  if (n === 1) {
+    s += res("b1q1", v("b1q1") === "llp", "<strong>LLP</strong> is excluded from Sec 44AD.");
+    s += res("b1q2", num(v("b1q2")) === 1460000, "Cash = 4.17% (≤ 5%), so ₹3 Cr applies. (₹2.3 Cr × 6% = ₹13,80,000) + (₹10L × 8% = ₹80,000) = <strong>₹14,60,000</strong>.");
+    s += res("b1q3", num(v("b1q3a")) === 578000 && num(v("b1q3b")) === 72000, "WDV = ₹8L × 0.85 × 0.85 = <strong>₹5,78,000</strong>. STCG u/s 50 = ₹6,50,000 − ₹5,78,000 = <strong>₹72,000</strong>.");
+    s += res("b1q4", v("b1q4") === "3233", "<strong>AY 2032-33</strong> (opt-out AY 2026-27 + 5 <em>subsequent</em> AYs: 27-28, 28-29, 29-30, 30-31, 31-32).");
+    s += res("b1q5", v("b1q5") === "no", "<strong>No, neither.</strong> ₹2,10,000 does not exceed BEL.");
+    s += res("b1q6", num(v("b1q6a")) === 3200000 && v("b1q6b") === "no" && v("b1q6c") === "no", "50% × ₹64L = <strong>₹32,00,000</strong>; separate 40(b) = <strong>No</strong>; 5-yr lock-in = <strong>No</strong>.");
+    s += res("b1q7", num(v("b1q7a")) === 198600 && num(v("b1q7b")) === 98600, "Heavy (9 mo): 15.4 × ₹1,000 × 9 = ₹1,38,600. Light (4 mo): 2 × ₹7,500 × 4 = ₹60,000. Total = <strong>₹1,98,600</strong>. Less 40(b) ₹1L = <strong>₹98,600</strong>.");
+  }
+  if (n === 2) {
+    s += res("b2q1", v("b2q1") === "such", "PY-2 is ₹1.2L (≤ ₹1.5L) so Rule 6F drops off, <strong>Step 2</strong> catches PY-1 net income <strong>₹2.7L (&gt; ₹2.5L)</strong> → <strong>general 'such books' u/s 44AA(2)</strong>.");
+    s += res("b2q2", num(v("b2q2a")) === 25 && num(v("b2q2b")) === 50, "Carbon copies issued &gt; <strong>₹25</strong>; original expense bills &gt; <strong>₹50</strong>.");
+    const d3 = norm(v("b2q3"));
+    s += res("b2q3", d3.includes("31") && (d3.includes("mar") || d3.includes("03") || d3.includes("/3")) && d3.includes("2033"), "<strong>31 Mar 2033</strong> (6 yrs from end of AY 2026-27 = 31 Mar 2027).");
+    s += res("b2q4", Math.abs(num(v("b2q4r")) - 5.5) <= 0.1 && Math.abs(num(v("b2q4p")) - 4) <= 0.1 && v("b2q4a") === "yes", "Receipts = ₹55L / ₹10 Cr = <strong>5.5%</strong> (FAIL); Payments = ₹32L / ₹8 Cr = <strong>4%</strong>. Both must pass → limit stays ₹1 Cr → <strong>Yes</strong>.");
+    const d5 = norm(v("b2q5b"));
+    s += res("b2q5", v("b2q5a") === "3cb" && d5.includes("30") && (d5.includes("sep") || d5.includes("09") || d5.includes("/9")) && d5.includes("2026"), "<strong>3CB + 3CD</strong> (no other-law audit), due <strong>30 Sep 2026</strong>.");
+    s += res("b2q6", num(v("b2q6a")) === 130000 && num(v("b2q6b")) === 300000, "271B = lower of 0.5% × ₹2.6 Cr (<strong>₹1,30,000</strong>) or ₹1,50,000 → <strong>₹1,30,000</strong>. 271AAD = 100% = <strong>₹3,00,000</strong>.");
+  }
+  if (n === 3) {
+    s += res("b3q1", num(v("b3q1")) === 300000, "<strong>₹3,00,000 (100%)</strong> disallowed u/s 40(a)(i).");
+    s += res("b3q2", num(v("b3q2")) === 150000, "<strong>₹1,50,000 (30%)</strong> disallowed in FY 2025-26 (allowed back when deposited).");
+    s += res("b3q3", num(v("b3q3")) === 0, "<strong>₹0 disallowed.</strong> Deemed paid on 15 Jul 2026 (payee ROI date), which is ≤ payer's 31 Oct 2026 due date.");
+    s += res("b3q4", v("b3q4") === "no", "<strong>No — permanent disallowance</strong> u/s 40(a)(iii).");
+    s += res("b3q5", v("b3q5a") === "no" && v("b3q5b") === "no", "Employer: <strong>No (40(a)(v))</strong> · Employee: <strong>No (exempt u/s 10(10CC))</strong>.");
+    s += res("b3q6", num(v("b3q6")) === 150000, "Only excess over FMV: ₹6,50,000 − ₹5,00,000 = <strong>₹1,50,000</strong>.");
+    s += res("b3q7", num(v("b3q7a")) === 11500 && num(v("b3q7b")) === 0, "(a) <strong>₹11,500</strong> (100% disallowed; aggregate &gt; ₹10k). (b) <strong>₹0</strong> (₹35k transporter limit).");
+    s += res("b3q8", num(v("b3q8")) === 0, "<strong>₹0 allowed</strong> — unapproved &amp; not yet due/payable.");
+  }
+  if (n === 4) {
+    s += res("b4q1", num(v("b4q1a")) === 96000 && num(v("b4q1b")) === 48000, "8% deed cap = <strong>₹96,000 allowed</strong>; extra <strong>₹48,000 disallowed</strong>.");
+    s += res("b4q2", num(v("b4q2a")) === 30000 && num(v("b4q2b")) === 90000, "Only Jan–Mar (3 mo): ₹10L × 12% × 3/12 = <strong>₹30,000 allowed</strong>; <strong>₹90,000 disallowed</strong>.");
+    s += res("b4q3", num(v("b4q3")) === 0, "<strong>₹0 allowed</strong> (Circular 739 — need exact ₹ or formula).");
+    s += res("b4q4", num(v("b4q4a")) === 60000 && num(v("b4q4b")) === 0, "Sleeping partner: interest <strong>₹60,000 allowed</strong>; salary <strong>₹0 allowed</strong>.");
+    s += res("b4q5", v("b4q5") === "no", "<strong>No.</strong> Representative partner ≠ personal loan capacity.");
+    s += res("b4q6", num(v("b4q6a")) === 20000 && v("b4q6b") === "stays", "No netting: excess 2% = <strong>₹20,000 disallowed</strong>; ₹25k <strong>stays in Book Profit</strong>.");
+    s += res("b4q7", num(v("b4q7a")) === 764000 && num(v("b4q7b")) === 638400, "BP = 3.5L + 60k − 80k − 50k − 40k + 5L + 24k = <strong>₹7,64,000</strong>. Max rem = ₹5,40,000 + 60% × ₹1,64,000 = <strong>₹6,38,400</strong>.");
+    s += res("b4q8", num(v("b4q8a")) === 300000 && num(v("b4q8b")) === 520000, "Floor = <strong>₹3,00,000 allowed</strong>. Final PGBP loss = ₹2,20,000 + ₹3,00,000 = <strong>₹5,20,000</strong>.");
+  }
+  if (n === 5) {
+    s += res("b5q1", num(v("b5q1")) === 220000, "₹6,00,000 − ₹3,80,000 = <strong>₹2,20,000</strong> taxable even after closure.");
+    s += res("b5q2", num(v("b5q2a")) === 800000 && num(v("b5q2b")) === 150000, "PGBP u/s 41(3) = <strong>₹8,00,000</strong>; Capital Gain = <strong>₹1,50,000</strong>.");
+    s += res("b5q3", num(v("b5q3")) === 170000, "₹3,20,000 recovered − ₹1,50,000 earlier disallowed = <strong>₹1,70,000</strong>.");
+    s += res("b5q4", num(v("b5q4a")) === 0 && num(v("b5q4b")) === 40000, "<strong>₹0</strong> in FY 2025-26 (unpaid); <strong>₹40,000</strong> in FY 2026-27 ($20k × ₹2).");
+    s += res("b5q5", v("b5q5") === "pcm", "<strong>Project Completion Method</strong> (duration ≤ 90 days).");
+  }
+  if (n === 6) {
+    s += res("b6q1", v("b6q1a") === "no" && v("b6q1b") === "no", "Both <strong>No</strong>: health insurance must be non-cash; loan to pay income tax is disallowed.");
+    s += res("b6q2", v("b6q2") === "no", "<strong>No — permanently disallowed</strong> (43B does not rescue employee PF/ESI u/s 36(1)(va)).");
+    s += res("b6q3", num(v("b6q3")) === 5000, "23 mo 20 days = 24 months (≥ 15 days rounds up). ₹1,20,000 ÷ 24 = <strong>₹5,000/month</strong>.");
+    s += res("b6q4", num(v("b6q4a")) === 168000 && num(v("b6q4b")) === 32000, "14% × ₹12,00,000 = <strong>₹1,68,000 allowed</strong>; <strong>₹32,000 disallowed</strong>.");
+    s += res("b6q5", num(v("b6q5")) === 100000, "1/5 × ₹5,00,000 = <strong>₹1,00,000</strong> per year for 5 years.");
+  }
+  scores[n] = s;
+  document.getElementById("sc-b" + n).textContent = `${s} / ${totals[n]}`;
+  updateTotal();
+}
+
+function resetBlock(n) {
+  const sec = document.getElementById("b" + n);
+  sec.querySelectorAll("input, select").forEach(el => { el.value = ""; });
+  sec.querySelectorAll(".q-card").forEach(el => el.classList.remove("correct", "wrong"));
+  sec.querySelectorAll(".feedback").forEach(el => { el.className = "feedback"; el.innerHTML = ""; });
+  scores[n] = 0;
+  document.getElementById("sc-b" + n).textContent = `0 / ${totals[n]}`;
+  updateTotal();
+}
+
+function checkAllBlocks() { for (let i = 1; i <= 6; i++) checkBlock(i); }
+function resetAllBlocks() { for (let i = 1; i <= 6; i++) resetBlock(i); }
+</script>
+</body>
+</html>
