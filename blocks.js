@@ -104,9 +104,12 @@ function quizRow(sub, quiz) {
 }
 
 function strategyRow(sub, s) {
+  const secCount = s.sections && s.sections.length
+    ? `${s.sections.length} section${s.sections.length === 1 ? '' : 's'} · ${s.sections.reduce((n, sec) => n + (sec.items ? sec.items.length : 0), 0)} points`
+    : '';
   const meta = s.roadmap && s.roadmap.length
     ? `${s.roadmap.length} chapters${s.resourceOverview && s.resourceOverview.length ? ` · ${s.resourceOverview.length} resources` : ''}`
-    : s.subtitle || 'Tap to view strategy';
+    : secCount || s.subtitle || 'Tap to view strategy';
   return rowButton(`#/strategies/${sub.id}/${s.id}`, esc(s.title), esc(meta));
 }
 
@@ -150,6 +153,20 @@ function renderStrategy(app, sub, initial) {
       if (!draft.resourceOverview || !draft.resourceOverview[idx]) return;
       draft.resourceOverview[idx].name = card.querySelector('[data-res-name]').value;
       draft.resourceOverview[idx].detail = card.querySelector('[data-res-detail]').value;
+    });
+    app.querySelectorAll('[data-sec-idx]').forEach((secEl) => {
+      const sIdx = Number(secEl.dataset.secIdx);
+      if (!draft.sections || !draft.sections[sIdx]) return;
+      const headEl = secEl.querySelector('[data-sec-head]');
+      if (headEl) draft.sections[sIdx].heading = headEl.value;
+      secEl.querySelectorAll('[data-sec-item-idx]').forEach((itemEl) => {
+        const iIdx = Number(itemEl.dataset.secItemIdx);
+        if (!draft.sections[sIdx].items || !draft.sections[sIdx].items[iIdx]) return;
+        draft.sections[sIdx].items[iIdx].title = itemEl.querySelector('[data-sec-item-title]').value;
+        draft.sections[sIdx].items[iIdx].body = itemEl.querySelector('[data-sec-item-body]').value;
+        const subEl = itemEl.querySelector('[data-sec-item-sub]');
+        if (subEl) draft.sections[sIdx].items[iIdx].subItems = subEl.value.split(/\r?\n/);
+      });
     });
     ['plan', 'resources', 'examDay'].forEach((k) => {
       const el = document.getElementById(`strat_${k}`);
@@ -274,6 +291,24 @@ function renderStrategy(app, sub, initial) {
           <textarea id="stratPrinciple" rows="1" class="${CELL} px-3.5 pt-1 pb-3 text-[13px] text-slate-700 dark:text-slate-200">${esc(draft.principle)}</textarea>
         </div>` : ''}
 
+        ${Array.isArray(draft.sections) ? draft.sections.map((sec, sIdx) => `
+        <div data-sec-idx="${sIdx}" class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between gap-2 rounded-lg bg-stone-100 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 overflow-hidden">
+            <input data-sec-head type="text" class="${CELL} px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300" placeholder="Section heading" value="${esc(sec.heading || '')}" />
+            <button type="button" data-sec-add-item="${sIdx}" class="shrink-0 mr-2 px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">+ Add point</button>
+          </div>
+          <div class="space-y-2">
+            ${(sec.items || []).map((item, iIdx) => `
+              <div data-sec-item-idx="${iIdx}" class="relative rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-stone-50 dark:bg-slate-800/50 overflow-hidden">
+                <button type="button" data-sec-del-item="${sIdx}:${iIdx}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/40 text-sm font-bold leading-none transition z-10" title="Delete point" aria-label="Delete point">×</button>
+                <input data-sec-item-title type="text" class="${CELL} pl-3 pr-8 pt-2.5 pb-0.5 text-[13px] font-bold" placeholder="Point title" value="${esc(item.title || '')}" />
+                <textarea data-sec-item-body rows="1" class="${CELL} px-3 py-0.5 text-[13px] text-slate-700 dark:text-slate-200" placeholder="Details">${esc(item.body || '')}</textarea>
+                <textarea data-sec-item-sub rows="1" class="${CELL} px-3 pt-0.5 pb-2.5 text-xs text-slate-500 dark:text-slate-400" placeholder="Optional sub-bullets (one per line)">${esc((item.subItems || []).join('\n'))}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        </div>`).join('') : ''}
+
         ${['plan', 'resources', 'examDay'].filter(hasClassicList).map(k => {
           const label = k === 'plan' ? 'How I will study' : k === 'resources' ? 'Resources' : 'Exam day';
           return `<div class="rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-stone-50 dark:bg-slate-800/50 overflow-hidden">
@@ -314,6 +349,24 @@ function renderStrategy(app, sub, initial) {
         cleaned.resourceOverview = draft.resourceOverview
           .map(r => ({ name: (r.name || '').trim(), detail: (r.detail || '').trim() }))
           .filter(r => r.name || r.detail);
+      }
+      if (Array.isArray(draft.sections)) {
+        cleaned.sections = draft.sections
+          .map(sec => ({
+            heading: (sec.heading || '').trim(),
+            ...(sec.tone ? { tone: sec.tone } : {}),
+            items: (sec.items || [])
+              .map(it => {
+                const subItems = linesToList((it.subItems || []).join('\n'));
+                return {
+                  title: (it.title || '').trim(),
+                  body: (it.body || '').trim(),
+                  ...(subItems.length ? { subItems } : {})
+                };
+              })
+              .filter(it => it.title || it.body || (it.subItems && it.subItems.length))
+          }))
+          .filter(sec => sec.heading || sec.items.length);
       }
       if (typeof draft.principle === 'string') cleaned.principle = draft.principle.trim();
       ['plan', 'resources', 'examDay'].forEach((k) => {
@@ -365,6 +418,29 @@ function renderStrategy(app, sub, initial) {
       draw();
       window.scrollTo({ top: y, behavior: 'instant' });
     }));
+
+    app.querySelectorAll('[data-sec-add-item]').forEach(b => b.addEventListener('click', () => {
+      const sIdx = Number(b.dataset.secAddItem);
+      syncDraftFromDom();
+      draft.sections[sIdx].items.push({ title: '', body: '', subItems: [] });
+      const y = window.scrollY;
+      draw();
+      window.scrollTo({ top: y, behavior: 'instant' });
+      const secEl = app.querySelector(`[data-sec-idx="${sIdx}"]`);
+      if (secEl) {
+        const inputs = secEl.querySelectorAll('[data-sec-item-title]');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      }
+    }));
+
+    app.querySelectorAll('[data-sec-del-item]').forEach(b => b.addEventListener('click', () => {
+      const [sIdx, iIdx] = b.dataset.secDelItem.split(':').map(Number);
+      syncDraftFromDom();
+      const y = window.scrollY;
+      draft.sections[sIdx].items.splice(iIdx, 1);
+      draw();
+      window.scrollTo({ top: y, behavior: 'instant' });
+    }));
   };
 
   draw();
@@ -413,12 +489,39 @@ function strategyCard(s) {
       <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">${esc(s.principleTitle || 'Revision principle')}</div>
       <p>${esc(s.principle)}</p>
     </div>` : '';
+  const sections = s.sections && s.sections.length ? s.sections.map(sec => {
+    const isTeal = sec.tone === 'teal';
+    const banner = isTeal
+      ? 'bg-teal-50 dark:bg-teal-950/50 border-l-4 border-teal-600 text-teal-900 dark:text-teal-200'
+      : 'bg-indigo-50 dark:bg-indigo-950/50 border-l-4 border-indigo-600 text-indigo-900 dark:text-indigo-200';
+    const numTone = isTeal
+      ? 'bg-teal-600 text-white'
+      : 'bg-indigo-600 text-white';
+    return `<section class="space-y-2.5 pt-1">
+      <div class="rounded-r-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide ${banner}">${esc(sec.heading)}</div>
+      <ol class="space-y-2">
+        ${(sec.items || []).map((item, idx) => `
+          <li class="rounded-xl border border-stone-200 dark:border-slate-700/80 bg-stone-50/70 dark:bg-slate-800/40 p-3 flex items-start gap-2.5">
+            <span class="shrink-0 w-5 h-5 mt-0.5 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center ${numTone}">${idx + 1}</span>
+            <div class="min-w-0 flex-1 space-y-1 text-[13px] leading-relaxed">
+              <p class="text-slate-700 dark:text-slate-200">
+                ${item.title ? `<strong class="text-slate-900 dark:text-white">${esc(item.title)}${item.body ? ':' : ''}</strong> ` : ''}${item.body ? esc(item.body) : ''}
+              </p>
+              ${item.subItems && item.subItems.length ? `<ul class="list-disc pl-4 space-y-1 pt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                ${item.subItems.map(subItem => `<li>${esc(subItem)}</li>`).join('')}
+              </ul>` : ''}
+            </div>
+          </li>
+        `).join('')}
+      </ol>
+    </section>`;
+  }).join('') : '';
   return `<article class="${CARD} p-4 space-y-4">
     <div>
       <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(s.title)}</h3>
       ${s.subtitle ? `<p class="${MUTED} mt-0.5">${esc(s.subtitle)}</p>` : ''}
     </div>
-    ${roadmap}${overview}${principle}
+    ${roadmap}${overview}${principle}${sections}
     ${part('How I will study', s.plan)}${part('Resources', s.resources)}${part('Exam day', s.examDay)}
   </article>`;
 }

@@ -335,5 +335,83 @@ window.STRATEGIES = [
     ],
     principleTitle: 'Primary focus: Exemptions',
     principle: 'Exemptions require particularly thorough revision. Give this chapter the attention needed to consolidate the provisions properly.'
+  },
+  {
+    id: 'it-total-income-traps-layout',
+    subject: 'it',
+    chapter: 'Total Income',
+    title: 'Conceptual Traps & Exam-Hall Layout',
+    subtitle: 'CA Intermediate · AY 2026-27 · Computation of Total Income & Tax Liability',
+    sections: [
+      {
+        heading: 'Conceptual & Adjustment Traps',
+        tone: 'indigo',
+        items: [
+          {
+            title: 'Scan the P&L debit side for double effects first',
+            body: 'Add back every capital expenditure (e.g., purchase of car u/s 37(1)) and non-business expense (e.g., House Property municipal tax) to PGBP before claiming depreciation u/s 32 or House Property deductions.'
+          },
+          {
+            title: 'Run a Section 10 filter before moving credits to IFOS',
+            body: 'Do not mechanically shift removed P&L credits into IFOS—check exemptions first (e.g., interest on Gold Monetisation Scheme, 2015 deposit certificates is exempt u/s 10(15)).'
+          },
+          {
+            title: 'Honorarium is always IFOS',
+            body: 'Deduct honorarium for valuation of answer papers or lectures from PGBP Net Profit and tax it under Income from Other Sources.'
+          },
+          {
+            title: "Don't over-disallow business expenses",
+            body: 'Allow travelling and foreign professional tour expenses u/s 37(1) unless personal use or an RBI breach is explicitly stated.'
+          },
+          {
+            title: 'Watch adjacent disallowance sections',
+            body: 'Cash payment exceeding ₹10,000 in a day is disallowed u/s 40A(3) (not 40A(2), which covers excessive payments to relatives).'
+          },
+          {
+            title: 'Sec. 80D preventive health check-up cap',
+            body: 'Strictly restricted to ₹5,000 in aggregate (even if paid in cash) across self/family and parents, within the overall 80D limits.'
+          },
+          {
+            title: 'Lock the two slab anchors (AY 2026-27, non-senior)',
+            body: 'Avoid inventing mid-way shortcuts (like ₹15L or ₹20L) under time pressure.',
+            subItems: [
+              'Default Regime (115BAC): 0–4L Nil | 4–8L 5% | 8–12L 10% | 12–16L 15% | 16–20L 20% | 20–24L 25% → Up to ₹24,00,000 = ₹3,00,000, balance @ 30%.',
+              'Old Regime (Regular): 0–2.5L Nil | 2.5–5L 5% | 5–10L 20% → Up to ₹10,00,000 = ₹1,12,500, balance @ 30%.'
+            ]
+          },
+          {
+            title: 'Validated tax & rounding sequence',
+            body: 'Round off Total Income u/s 288A first → compute Tax on Total Income → Add: 4% HEC → Total Tax Liability → Less: Advance Tax & TDS → Net Tax Payable → round off u/s 288B at the very last line.'
+          }
+        ]
+      },
+      {
+        heading: 'Presentation & Exam-Hall Layout',
+        tone: 'teal',
+        items: [
+          {
+            title: 'Keep both regimes upfront, all Working Notes together at the end',
+            body: 'Never split Working Notes between the two regimes.',
+            subItems: [
+              'Page 1: Default Regime (115BAC) Total Income + Tax Liability.',
+              'Page 2: Old Regime Total Income + Tax Liability + 1-Line Recommendation.',
+              'Pages 3–4: All Working Notes (WN 1 to WN 4) together.'
+            ]
+          },
+          {
+            title: 'Use the GTI Reconciliation Bridge for the Old Regime',
+            body: 'Never recompute all heads from scratch; start from GTI as per Default Regime, adjust only regime-specific differences (if any), and deduct Chapter VI-A.'
+          },
+          {
+            title: 'Keep PGBP vertical (Add / Less)',
+            body: 'Avoid the two-column side-by-side layout; use a clean vertical Add / Less working note with a short section/reason next to each line.'
+          },
+          {
+            title: 'Create a clear visual break between Income and Tax',
+            body: 'Double-underline rounded Total Income, leave two blank lines, write a centered Computation of Tax Liability heading, and put Tax on Total Income of ₹XX,XX,XXX: inside the Particulars column—never place Total Income inside the ₹ tax column.'
+          }
+        ]
+      }
+    ]
   }
 ];

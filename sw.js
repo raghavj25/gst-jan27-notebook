@@ -1,8 +1,8 @@
-const CACHE_NAME = 'ca-inter-notebook-v17';
+const CACHE_NAME = 'ca-inter-notebook-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './blocks.js?v=17',
+  './blocks.js?v=18',
   './content/quizzes.js',
   './content/strategies.js',
   './manifest.json',
