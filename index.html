@@ -79,7 +79,7 @@
 
   <script src="./content/quizzes.js"></script>
   <script src="./content/strategies.js"></script>
-  <script src="./blocks.js?v=18"></script>
+  <script src="./blocks.js?v=19"></script>
   <script>
     // =========================================================================
     // DATA LAYER (exact voice-note filenames preserved; zero audio UI)
@@ -1333,16 +1333,32 @@
             bodyEl.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">No voice note matches "${esc(homeSearchQuery)}".</div>`;
             return;
           }
-          bodyEl.innerHTML = `<div class="space-y-2.5">${hits.map(({ s, c, t }) => `
-            <button data-jump="${s.id}/${c.id}/${t.id}" type="button" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 p-3.5 transition">
-              <div class="flex items-center gap-2 text-[11px] font-bold">
-                <span class="px-1.5 py-0.5 rounded border ${s.accent}">${s.name}</span>
-                <span class="text-slate-500 dark:text-slate-400">${c.number}</span>
-                <span class="text-slate-400">· ${t.duration}</span>
-              </div>
-              <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-1">${esc(displayVoiceName(t.file))}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
-            </button>`).join('')}</div>`;
+          bodyEl.innerHTML = `<div class="space-y-2.5">${hits.map(({ s, c, t }) => {
+            const done = isDone(s.id, t.id);
+            return `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-stone-200 dark:border-slate-800 hover:border-indigo-400'} p-3.5 flex items-start gap-3 transition">
+              <button data-home-done="${s.id}|${t.id}" type="button" aria-label="${done ? 'Mark unread' : 'Mark revised'}" title="${done ? 'Mark unread' : 'Mark revised'}" class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${
+                done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600 hover:border-emerald-400'
+              }">${done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}</button>
+              <button data-jump="${s.id}/${c.id}/${t.id}" type="button" class="flex-1 min-w-0 text-left">
+                <div class="flex items-center gap-2 text-[11px] font-bold">
+                  <span class="px-1.5 py-0.5 rounded border ${s.accent}">${s.name}</span>
+                  <span class="text-slate-500 dark:text-slate-400">${c.number}</span>
+                  <span class="text-slate-400">· ${t.duration}</span>
+                </div>
+                <div class="text-[15px] font-bold mt-1 ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(displayVoiceName(t.file))}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
+              </button>
+            </div>`;
+          }).join('')}</div>`;
+          bodyEl.querySelectorAll('[data-home-done]').forEach(b => b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const [sId, tId] = b.dataset.homeDone.split('|');
+            toggleDone(sId, tId);
+            const y = window.scrollY;
+            renderHome(app);
+            window.scrollTo({ top: y, behavior: 'instant' });
+          }));
           bodyEl.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => go(`#/${b.dataset.jump}`)));
           return;
         }
@@ -1451,15 +1467,30 @@
             listEl.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">No ${sub.name} voice note matches "${esc(q)}".</div>`;
             return;
           }
-          listEl.innerHTML = hits.map(({ ch, t }) => `
-            <button data-jump="${sub.id}/${ch.id}/${t.id}" type="button" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 p-3.5 transition">
-              <div class="flex items-center gap-2 text-[11px] font-bold">
-                <span class="text-indigo-600 dark:text-indigo-400">${ch.number}</span>
-                <span class="text-slate-400">· ${t.duration}</span>
-              </div>
-              <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-0.5">${esc(displayVoiceName(t.file))}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
-            </button>`).join('');
+          listEl.innerHTML = hits.map(({ ch, t }) => {
+            const done = isDone(sub.id, t.id);
+            return `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-stone-200 dark:border-slate-800 hover:border-indigo-400'} p-3.5 flex items-start gap-3 transition">
+              <button data-sub-done="${t.id}" type="button" aria-label="${done ? 'Mark unread' : 'Mark revised'}" title="${done ? 'Mark unread' : 'Mark revised'}" class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${
+                done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600 hover:border-emerald-400'
+              }">${done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}</button>
+              <button data-jump="${sub.id}/${ch.id}/${t.id}" type="button" class="flex-1 min-w-0 text-left">
+                <div class="flex items-center gap-2 text-[11px] font-bold">
+                  <span class="text-indigo-600 dark:text-indigo-400">${ch.number}</span>
+                  <span class="text-slate-400">· ${t.duration}</span>
+                </div>
+                <div class="text-[15px] font-bold mt-0.5 ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(displayVoiceName(t.file))}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
+              </button>
+            </div>`;
+          }).join('');
+          listEl.querySelectorAll('[data-sub-done]').forEach(b => b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDone(sub.id, b.dataset.subDone);
+            const y = window.scrollY;
+            renderSubject(app, subjectId);
+            window.scrollTo({ top: y, behavior: 'instant' });
+          }));
           listEl.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => go(`#/${b.dataset.jump}`)));
           return;
         }
@@ -1467,19 +1498,39 @@
         listEl.innerHTML = sub.chapters.map(ch => {
           const done = ch.topics.filter(t => isDone(sub.id, t.id)).length;
           const total = ch.topics.length;
+          const allDone = total > 0 && done === total;
           return `
-            <button data-ch="${ch.id}" type="button" class="w-full text-left rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 p-4 flex items-center justify-between gap-3 active:scale-[0.995] transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${ch.number}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border ${allDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-stone-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500'} p-4 flex items-center gap-3 transition">
+              <button data-ch-done="${ch.id}" type="button" aria-label="${allDone ? 'Mark chapter unread' : 'Mark chapter revised'}" title="${allDone ? 'Mark chapter unread' : 'Mark chapter revised'}" class="shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${
+                allDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600 hover:border-emerald-400'
+              }">${allDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}</button>
+              <button data-ch="${ch.id}" type="button" class="flex-1 min-w-0 text-left flex items-center justify-between gap-3 active:scale-[0.995] transition">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${ch.number}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${ch.statusClass}">${ch.status}</span>
+                  </div>
+                  <div class="text-[15px] font-bold mt-1 leading-snug ${allDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${ch.title}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${total} voice note${total === 1 ? '' : 's'} · ${done}/${total} done</div>
                 </div>
-                <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-1 leading-snug">${ch.title}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${total} voice note${total === 1 ? '' : 's'} · ${done}/${total} done</div>
-              </div>
-              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>`;
+                <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>`;
         }).join('');
+        listEl.querySelectorAll('[data-ch-done]').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ch = sub.chapters.find(c => c.id === b.dataset.chDone);
+          if (!ch) return;
+          const allDone = ch.topics.length > 0 && ch.topics.every(t => isDone(sub.id, t.id));
+          ch.topics.forEach(t => {
+            if (allDone) delete completed[topicKey(sub.id, t.id)];
+            else completed[topicKey(sub.id, t.id)] = true;
+          });
+          saveJSON(STORE_DONE, completed);
+          const y = window.scrollY;
+          renderSubject(app, subjectId);
+          window.scrollTo({ top: y, behavior: 'instant' });
+        }));
         listEl.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => go(`#/${sub.id}/${b.dataset.ch}`)));
       }
 
@@ -1545,6 +1596,17 @@
 
             ${open ? (() => {
               const fullList = VERBATIM_TRANSCRIPTS[t.id] || null;
+              const doneFooter = `
+                <div class="pt-3 mt-1 border-t border-stone-100 dark:border-slate-800">
+                  <button data-done="${t.id}" type="button" class="w-full rounded-xl border p-3 flex items-center gap-2.5 text-left transition ${
+                    done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/25' : 'border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/40 hover:border-emerald-400'
+                  }">
+                    <span class="shrink-0 w-5 h-5 rounded-md border-2 inline-flex items-center justify-center transition ${
+                      done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900'
+                    }">${done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}</span>
+                    <span class="text-xs font-extrabold ${done ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'}">${done ? 'Revised — tap to unmark' : 'Finished reading? Mark this voice note revised'}</span>
+                  </button>
+                </div>`;
               if (viewMode === 'full' && fullList) {
                 return `
                   <div class="px-3.5 sm:px-4 pb-4 space-y-3 border-t border-stone-100 dark:border-slate-800 pt-3">
@@ -1556,6 +1618,7 @@
                         </div>
                       `).join('')}
                     </div>
+                    ${doneFooter}
                   </div>`;
               }
               return `
@@ -1577,6 +1640,7 @@
                       </div>
                     `).join('')}
                   </div>
+                  ${doneFooter}
                 </div>`;
             })() : ''}
           </article>`;
@@ -1616,8 +1680,10 @@
       }));
       app.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', (e) => {
         e.stopPropagation();
+        const y = window.scrollY;
         toggleDone(sub.id, b.dataset.done);
         renderChapter(app, sub.id, ch.id, null);
+        window.scrollTo({ top: y, behavior: 'instant' });
       }));
       app.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1661,20 +1727,33 @@
           </div>`;
         return;
       }
-      app.innerHTML = `<div class="space-y-2.5">${list.map(({ s, ch, t }) => `
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50 p-4 flex items-start justify-between gap-3">
+      app.innerHTML = `<div class="space-y-2.5">${list.map(({ s, ch, t }) => {
+        const done = isDone(s.id, t.id);
+        return `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border ${done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-amber-200 dark:border-amber-900/50'} p-4 flex items-start justify-between gap-3 transition">
+          <button data-star-done="${s.id}|${t.id}" type="button" aria-label="${done ? 'Mark unread' : 'Mark revised'}" title="${done ? 'Mark unread' : 'Mark revised'}" class="mt-0.5 shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${
+            done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600 hover:border-emerald-400'
+          }">${done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}</button>
           <button data-open="${s.id}/${ch.id}/${t.id}" type="button" class="text-left flex-1 min-w-0">
             <div class="flex items-center gap-1.5 text-[11px] font-bold">
               <span class="px-1.5 py-0.5 rounded border ${s.accent}">${s.name}</span>
               <span class="text-slate-500 dark:text-slate-400">${ch.number} · ${t.duration}</span>
             </div>
-            <div class="text-[15px] font-bold text-slate-900 dark:text-white mt-1">${esc(displayVoiceName(t.file))}</div>
+            <div class="text-[15px] font-bold mt-1 ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(displayVoiceName(t.file))}</div>
             <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.title}</div>
           </button>
           <button data-unstar="${s.id}|${t.id}" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 text-lg leading-none">★</button>
-        </div>
-      `).join('')}</div>`;
+        </div>`;
+      }).join('')}</div>`;
 
+      app.querySelectorAll('[data-star-done]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [s, t] = b.dataset.starDone.split('|');
+        const y = window.scrollY;
+        toggleDone(s, t);
+        renderStarred(app);
+        window.scrollTo({ top: y, behavior: 'instant' });
+      }));
       app.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => go(`#/${b.dataset.open}`)));
       app.querySelectorAll('[data-unstar]').forEach(b => b.addEventListener('click', () => {
         const [s, t] = b.dataset.unstar.split('|');

@@ -1,9 +1,35 @@
 // Home blocks, quizzes and strategies. The transcripts screens live in index.html.
 const STORE_SCORES = 'ca_inter_quiz_scores';
 const STORE_STRAT_EDITS = 'ca_inter_strategy_edits_v1';
+const STORE_CHECKS = 'ca_inter_checks_v1';
 const CARD = 'rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800';
 const PRESS = 'w-full text-left hover:border-indigo-400 dark:hover:border-indigo-500 active:scale-[0.99] transition';
 const MUTED = 'text-xs text-slate-500 dark:text-slate-400';
+
+const getChecks = () => loadJSON(STORE_CHECKS, {});
+const isChecked = (key) => Boolean(getChecks()[key]);
+const setCheck = (key, val) => {
+  const map = getChecks();
+  if (val) map[key] = true;
+  else delete map[key];
+  saveJSON(STORE_CHECKS, map);
+  return Boolean(val);
+};
+const toggleCheck = (key) => setCheck(key, !isChecked(key));
+const clearCheckPrefix = (prefix) => {
+  const map = getChecks();
+  for (const k of Object.keys(map)) {
+    if (k === prefix || k.startsWith(prefix)) delete map[k];
+  }
+  saveJSON(STORE_CHECKS, map);
+};
+const checkSvg = () => '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+function checkBtnHtml(attr, val, checked, label, sizeCls = 'w-5 h-5 rounded-md') {
+  const tone = checked
+    ? 'bg-emerald-500 border-emerald-500 text-white'
+    : 'border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 text-transparent';
+  return `<button type="button" ${attr}="${esc(val)}" aria-label="${esc(label)}" aria-pressed="${checked ? 'true' : 'false'}" title="${esc(label)}" class="shrink-0 ${sizeCls} border-2 inline-flex items-center justify-center transition cursor-pointer ${tone}">${checked ? checkSvg() : ''}</button>`;
+}
 
 const cloneData = (v) => JSON.parse(JSON.stringify(v));
 const getStrategyEdits = () => loadJSON(STORE_STRAT_EDITS, {});
@@ -23,6 +49,31 @@ const resetStrategyEdit = (id) => {
   saveJSON(STORE_STRAT_EDITS, edits);
 };
 
+const getStrategyCheckKeys = (s) => {
+  const keys = [];
+  if (Array.isArray(s.roadmap)) s.roadmap.forEach((_, i) => keys.push(`strat:${s.id}:rm:${i}`));
+  if (Array.isArray(s.resourceOverview)) s.resourceOverview.forEach((_, i) => keys.push(`strat:${s.id}:res:${i}`));
+  if (typeof s.principle === 'string' && s.principle.trim()) keys.push(`strat:${s.id}:principle`);
+  if (Array.isArray(s.sections)) {
+    s.sections.forEach((sec, si) => {
+      (sec.items || []).forEach((_, ii) => keys.push(`strat:${s.id}:sec:${si}:${ii}`));
+    });
+  }
+  ['plan', 'resources', 'examDay'].forEach((k) => {
+    if (Array.isArray(s[k])) s[k].forEach((_, i) => keys.push(`strat:${s.id}:${k}:${i}`));
+  });
+  return keys;
+};
+const isStrategyDone = (s) => isChecked(`strat:${s.id}:_done`);
+const isQuizDone = (quiz) => {
+  if (Array.isArray(quiz.hitlist)) {
+    const storeKey = quiz.storageKey || `ca_inter_hitlist_${quiz.id}`;
+    const saved = loadJSON(storeKey, {});
+    return quiz.hitlist.length > 0 && quiz.hitlist.every(item => Boolean(saved[item.id]));
+  }
+  return isChecked(`quiz:${quiz.id}:_done`);
+};
+
 const BLOCKS = {
   quiz: { name: 'Quizzes', one: 'quiz', many: 'quizzes', items: () => window.QUIZZES || [] },
   strategies: { name: 'Strategies', one: 'strategy', many: 'strategies', items: () => (window.STRATEGIES || []).map(getEffectiveStrategy) }
@@ -39,17 +90,34 @@ function rowButton(hash, title, sub, badge) {
     <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
   </button>`;
 }
+function checkableRow(hash, checkType, checkId, checked, title, sub, badge) {
+  const tone = checked
+    ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15'
+    : 'border-stone-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500';
+  return `<div class="rounded-2xl bg-white dark:bg-slate-900 border ${tone} p-3.5 sm:p-4 flex items-center gap-3 transition">
+    ${checkBtnHtml(checkType, checkId, checked, checked ? 'Mark unread' : 'Mark done', 'w-6 h-6 rounded-lg')}
+    <button type="button" data-go="${esc(hash)}" class="flex-1 min-w-0 text-left flex items-center justify-between gap-3 active:scale-[0.995] transition">
+      <span class="min-w-0">${badge || ''}<span class="block text-[15px] sm:text-base font-extrabold leading-snug ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${title}</span><span class="block ${MUTED} mt-0.5">${sub}</span></span>
+      <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>`;
+}
 function bindGo(app) {
   app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 }
 
 function renderHub(app) {
   setHeader('CA Inter · Jan 2027', 'Transcripts · Quizzes · Strategies', false);
-  const notes = SUBJECTS.flatMap(s => s.chapters.flatMap(c => c.topics)).length;
+  const allTopics = SUBJECTS.flatMap(s => s.chapters.flatMap(c => c.topics.map(t => ({ s, t }))));
+  const notesDone = allTopics.filter(e => isDone(e.s.id, e.t.id)).length;
+  const allQuizzes = BLOCKS.quiz.items();
+  const quizzesDone = allQuizzes.filter(isQuizDone).length;
+  const allStrats = BLOCKS.strategies.items();
+  const stratsDone = allStrats.filter(isStrategyDone).length;
   app.innerHTML = `<div class="space-y-3">
-    ${rowButton('#/transcripts', 'Transcripts', `${notes} voice notes to read along`)}
-    ${rowButton('#/quiz', 'Quizzes', `${countLabel(BLOCKS.quiz, BLOCKS.quiz.items().length)} saved`)}
-    ${rowButton('#/strategies', 'Strategies', `${countLabel(BLOCKS.strategies, BLOCKS.strategies.items().length)} saved`)}
+    ${rowButton('#/transcripts', 'Transcripts', `${allTopics.length} voice notes · ${notesDone}/${allTopics.length} done`)}
+    ${rowButton('#/quiz', 'Quizzes', `${countLabel(BLOCKS.quiz, allQuizzes.length)} · ${quizzesDone}/${allQuizzes.length} done`)}
+    ${rowButton('#/strategies', 'Strategies', `${countLabel(BLOCKS.strategies, allStrats.length)} · ${stratsDone}/${allStrats.length} read`)}
   </div>`;
   bindGo(app);
 }
@@ -59,9 +127,15 @@ function renderBlock(app, key, subjectId, itemId) {
   const sub = subjectId && getSubject(subjectId);
   if (!sub) {
     setHeader(block.name, 'Choose a subject', true);
-    app.innerHTML = `<div class="space-y-3">${SUBJECTS.map(s => rowButton(`#/${key}/${s.id}`, s.name,
-      countLabel(block, block.items().filter(i => i.subject === s.id).length),
-      `<span class="inline-block text-[10px] font-bold px-2 py-0.5 mb-1 rounded-full border ${s.accent}">${s.code}</span>`)).join('')}</div>`;
+    app.innerHTML = `<div class="space-y-3">${SUBJECTS.map(s => {
+      const subItems = block.items().filter(i => i.subject === s.id);
+      const done = subItems.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length;
+      const meta = subItems.length
+        ? `${countLabel(block, subItems.length)} · ${done}/${subItems.length} ${key === 'quiz' ? 'done' : 'read'}`
+        : countLabel(block, 0);
+      return rowButton(`#/${key}/${s.id}`, s.name, meta,
+        `<span class="inline-block text-[10px] font-bold px-2 py-0.5 mb-1 rounded-full border ${s.accent}">${s.code}</span>`);
+    }).join('')}</div>`;
     bindGo(app);
     return;
   }
@@ -76,46 +150,93 @@ function renderBlock(app, key, subjectId, itemId) {
       key === 'quiz' ? 'Send Claude a chapter quiz and it will appear here.' : 'Send Claude your study plan and resources for a subject or chapter.');
     return;
   }
+  const doneCount = items.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length;
+  const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
   const chapters = [...new Set(items.map(i => i.chapter || 'Whole subject'))];
-  app.innerHTML = `<div class="space-y-5">${chapters.map(ch => `<section class="space-y-2.5">
-    <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ch)}</h2>
-    ${items.filter(i => (i.chapter || 'Whole subject') === ch).map(i => key === 'quiz' ? quizRow(sub, i) : strategyRow(sub, i)).join('')}
-  </section>`).join('')}</div>`;
+  app.innerHTML = `<div class="space-y-4">
+    <div class="${CARD} p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+        <span class="text-slate-900 dark:text-white">${doneCount} / ${items.length} ${key === 'quiz' ? 'done' : 'read'}</span>
+        <span class="${MUTED}">${pct}%</span>
+      </div>
+      <div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
+        <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
+      </div>
+    </div>
+    <div class="space-y-5">${chapters.map(ch => `<section class="space-y-2.5">
+      <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ch)}</h2>
+      ${items.filter(i => (i.chapter || 'Whole subject') === ch).map(i => key === 'quiz' ? quizRow(sub, i) : strategyRow(sub, i)).join('')}
+    </section>`).join('')}</div>
+  </div>`;
   bindGo(app);
+  app.querySelectorAll('[data-row-check-strat]').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleCheck(`strat:${btn.dataset.rowCheckStrat}:_done`);
+    renderBlock(app, key, subjectId, null);
+  }));
+  app.querySelectorAll('[data-row-check-quiz]').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const qId = btn.dataset.rowCheckQuiz;
+    const quiz = items.find(i => i.id === qId);
+    if (!quiz) return;
+    if (Array.isArray(quiz.hitlist)) {
+      const storeKey = quiz.storageKey || `ca_inter_hitlist_${quiz.id}`;
+      const saved = loadJSON(storeKey, {});
+      const allDone = quiz.hitlist.length > 0 && quiz.hitlist.every(it => Boolean(saved[it.id]));
+      const next = {};
+      if (!allDone) quiz.hitlist.forEach(it => { next[it.id] = true; });
+      saveJSON(storeKey, next);
+      saveJSON(STORE_SCORES, { ...loadJSON(STORE_SCORES, {}), [quiz.id]: `${allDone ? 0 : quiz.hitlist.length}/${quiz.hitlist.length}` });
+    } else {
+      toggleCheck(`quiz:${qId}:_done`);
+    }
+    renderBlock(app, key, subjectId, null);
+  }));
 }
 
 function quizRow(sub, quiz) {
   const last = loadJSON(STORE_SCORES, {})[quiz.id];
+  const checked = isQuizDone(quiz);
   if (Array.isArray(quiz.hitlist)) {
     const storeKey = quiz.storageKey || `ca_inter_hitlist_${quiz.id}`;
     const saved = loadJSON(storeKey, {});
     const total = quiz.hitlist.length;
     const totalMins = quiz.hitlist.reduce((sum, item) => sum + (item.minutes || 0), 0);
     const done = quiz.hitlist.filter(item => Boolean(saved[item.id])).length;
-    return rowButton(`#/quiz/${sub.id}/${quiz.id}`, esc(quiz.title),
-      `${total} questions · ${totalMins} min${done ? ` · ${done}/${total} done` : ''}`);
+    return checkableRow(`#/quiz/${sub.id}/${quiz.id}`, 'data-row-check-quiz', quiz.id, checked, esc(quiz.title),
+      `${total} questions · ${totalMins} min · ${done}/${total} done`);
   }
-  const count = Array.isArray(quiz.blocks)
-    ? quiz.blocks.reduce((sum, b) => sum + b.questions.length, 0)
-    : quiz.questions.length;
+  const checks = getChecks();
+  const qIds = Array.isArray(quiz.blocks)
+    ? quiz.blocks.flatMap(b => b.questions.map(q => `quiz:${quiz.id}:q:${q.id}`))
+    : quiz.questions.map((_, i) => `quiz:${quiz.id}:q:${i}`);
+  const qDone = qIds.filter(k => Boolean(checks[k])).length;
+  const count = qIds.length;
   const blockText = Array.isArray(quiz.blocks) ? ` · ${quiz.blocks.length} blocks` : '';
-  return rowButton(`#/quiz/${sub.id}/${quiz.id}`, esc(quiz.title),
-    `${count} question${count === 1 ? '' : 's'}${blockText}${last ? ` · last score ${esc(last)}` : ''}`);
+  const doneText = qDone ? ` · ${qDone}/${count} checked` : '';
+  return checkableRow(`#/quiz/${sub.id}/${quiz.id}`, 'data-row-check-quiz', quiz.id, checked, esc(quiz.title),
+    `${count} question${count === 1 ? '' : 's'}${blockText}${doneText}${last ? ` · last score ${esc(last)}` : ''}`);
 }
 
 function strategyRow(sub, s) {
+  const checked = isStrategyDone(s);
+  const innerKeys = getStrategyCheckKeys(s);
+  const checks = getChecks();
+  const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
   const secCount = s.sections && s.sections.length
     ? `${s.sections.length} section${s.sections.length === 1 ? '' : 's'} · ${s.sections.reduce((n, sec) => n + (sec.items ? sec.items.length : 0), 0)} points`
     : '';
-  const meta = s.roadmap && s.roadmap.length
+  const baseMeta = s.roadmap && s.roadmap.length
     ? `${s.roadmap.length} chapters${s.resourceOverview && s.resourceOverview.length ? ` · ${s.resourceOverview.length} resources` : ''}`
     : secCount || s.subtitle || 'Tap to view strategy';
-  return rowButton(`#/strategies/${sub.id}/${s.id}`, esc(s.title), esc(meta));
+  const progText = innerKeys.length ? ` · ${innerDone}/${innerKeys.length} read` : '';
+  return checkableRow(`#/strategies/${sub.id}/${s.id}`, 'data-row-check-strat', s.id, checked, esc(s.title), esc(`${baseMeta}${progText}`));
 }
 
 function renderStrategy(app, sub, initial) {
   let editing = false;
   let confirmingReset = false;
+  let confirmingClearChecks = false;
   let notice = '';
   let draft = null;
 
@@ -180,7 +301,34 @@ function renderStrategy(app, sub, initial) {
     setHeader(current.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
 
     if (!editing) {
+      const wholeKey = `strat:${current.id}:_done`;
+      const wholeDone = isChecked(wholeKey);
+      const innerKeys = getStrategyCheckKeys(current);
+      const checks = getChecks();
+      const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
+      const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : (wholeDone ? 100 : 0);
+      const hasAnyChecks = wholeDone || innerDone > 0;
+
       app.innerHTML = `<div class="space-y-3">
+        <div class="${CARD} p-3.5 space-y-2.5 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${checkBtnHtml('data-strat-check', wholeKey, wholeDone, wholeDone ? 'Mark strategy unread' : 'Mark entire strategy read', 'w-6 h-6 rounded-lg')}
+              <div class="min-w-0">
+                <div class="text-xs sm:text-[13px] font-extrabold ${wholeDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">
+                  ${wholeDone ? 'Marked as read' : 'Mark entire strategy read'}
+                </div>
+                ${innerKeys.length ? `<div class="${MUTED}">${innerDone} / ${innerKeys.length} items checked</div>` : `<div class="${MUTED}">One-time read tracker</div>`}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${hasAnyChecks && !confirmingClearChecks ? '<button type="button" id="stratClearChecksBtn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400 transition">Clear ticks</button>' : ''}
+              ${hasAnyChecks && confirmingClearChecks ? '<span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">Clear?</span><button type="button" id="stratClearChecksYes" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button><button type="button" id="stratClearChecksNo" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-stone-200 dark:bg-slate-800 transition">No</button>' : ''}
+            </div>
+          </div>
+          ${innerKeys.length ? `<div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>` : ''}
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             ${edited ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Customized</span>' : `<span class="${MUTED}">Tap Edit to modify cells directly</span>`}
@@ -195,13 +343,40 @@ function renderStrategy(app, sub, initial) {
           </div>
         </div>
         ${notice ? `<div class="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">${esc(notice)}</div>` : ''}
-        ${strategyCard(current)}
+        ${strategyCard(current, checks)}
+        <div class="${CARD} p-3.5 flex items-center justify-between gap-3 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${checkBtnHtml('data-strat-check', wholeKey, wholeDone, wholeDone ? 'Mark strategy unread' : 'Mark entire strategy read', 'w-6 h-6 rounded-lg')}
+            <span class="text-xs sm:text-[13px] font-extrabold ${wholeDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">${wholeDone ? 'Done reading this strategy' : 'Finished reading? Mark this strategy done'}</span>
+          </div>
+        </div>
       </div>`;
+
+      app.querySelectorAll('[data-strat-check]').forEach(btn => btn.addEventListener('click', () => {
+        const y = window.scrollY;
+        toggleCheck(btn.dataset.stratCheck);
+        confirmingClearChecks = false;
+        draw();
+        window.scrollTo({ top: y, behavior: 'instant' });
+      }));
+      const clearBtn = document.getElementById('stratClearChecksBtn');
+      if (clearBtn) clearBtn.addEventListener('click', () => { confirmingClearChecks = true; const y = window.scrollY; draw(); window.scrollTo({ top: y, behavior: 'instant' }); });
+      const clearNo = document.getElementById('stratClearChecksNo');
+      if (clearNo) clearNo.addEventListener('click', () => { confirmingClearChecks = false; const y = window.scrollY; draw(); window.scrollTo({ top: y, behavior: 'instant' }); });
+      const clearYes = document.getElementById('stratClearChecksYes');
+      if (clearYes) clearYes.addEventListener('click', () => {
+        const y = window.scrollY;
+        clearCheckPrefix(`strat:${current.id}:`);
+        confirmingClearChecks = false;
+        draw();
+        window.scrollTo({ top: y, behavior: 'instant' });
+      });
 
       document.getElementById('stratEditBtn').addEventListener('click', () => {
         draft = cloneData(current);
         editing = true;
         confirmingReset = false;
+        confirmingClearChecks = false;
         notice = '';
         draw();
       });
@@ -447,28 +622,40 @@ function renderStrategy(app, sub, initial) {
   window.scrollTo(0, 0);
 }
 
-function strategyCard(s) {
-  const part = (label, list) => list && list.length ? `<div><h4 class="text-xs font-bold text-indigo-700 dark:text-indigo-300 mb-1">${label}</h4>
-    <ul class="list-disc pl-4 space-y-1 text-[13px] leading-relaxed">${list.map(x => `<li class="whitespace-pre-line">${esc(x)}</li>`).join('')}</ul></div>` : '';
+function strategyCard(s, checks = getChecks()) {
+  const part = (key, label, list) => list && list.length ? `<div class="space-y-2"><h4 class="text-xs font-bold text-indigo-700 dark:text-indigo-300">${label}</h4>
+    <ul class="space-y-1.5 text-[13px] leading-relaxed">${list.map((x, idx) => {
+      const ck = `strat:${s.id}:${key}:${idx}`;
+      const done = Boolean(checks[ck]);
+      return `<li class="flex items-start gap-2.5 rounded-xl border p-2.5 transition ${done ? 'border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/30 dark:bg-emerald-950/15' : 'border-stone-200 dark:border-slate-800 bg-stone-50/60 dark:bg-slate-800/30'}">
+        <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? 'Mark unread' : 'Mark read')}</span>
+        <span class="min-w-0 flex-1 whitespace-pre-line ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${esc(x)}</span>
+      </li>`;
+    }).join('')}</ul></div>` : '';
   const roadmap = s.roadmap && s.roadmap.length ? `
     <div class="overflow-x-auto rounded-xl border border-stone-200 dark:border-slate-700">
       <table class="w-full border-collapse text-left text-[13px]">
         <thead class="bg-stone-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300">
           <tr>
-            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider w-[38%] sm:w-[36%] border-b border-stone-200 dark:border-slate-700">Chapter</th>
+            <th class="w-10 px-2.5 py-2.5 border-b border-stone-200 dark:border-slate-700 text-center" aria-label="Done">✓</th>
+            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider w-[35%] sm:w-[34%] border-b border-stone-200 dark:border-slate-700">Chapter</th>
             <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b border-stone-200 dark:border-slate-700">Revision sequence &amp; resources</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-stone-200 dark:divide-slate-800">
-          ${s.roadmap.map(row => `
-            <tr class="hover:bg-stone-50 dark:hover:bg-slate-800/40 transition-colors">
-              <td class="px-3 py-2.5 align-top font-bold text-slate-900 dark:text-white leading-snug">${esc(row.chapter)}</td>
-              <td class="px-3 py-2.5 align-top text-slate-700 dark:text-slate-200 leading-relaxed">
-                <ol class="list-decimal pl-4 space-y-0.5">${row.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+          ${s.roadmap.map((row, idx) => {
+            const ck = `strat:${s.id}:rm:${idx}`;
+            const done = Boolean(checks[ck]);
+            return `
+            <tr class="transition-colors ${done ? 'bg-emerald-50/35 dark:bg-emerald-950/20' : 'hover:bg-stone-50 dark:hover:bg-slate-800/40'}">
+              <td class="px-2.5 py-2.5 align-top text-center">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${row.chapter} unread` : `Mark ${row.chapter} done`)}</td>
+              <td class="px-3 py-2.5 align-top font-bold leading-snug ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(row.chapter)}</td>
+              <td class="px-3 py-2.5 align-top leading-relaxed ${done ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
+                <ol class="list-decimal pl-4 space-y-0.5">${row.steps.map(step => `<li class="${done ? 'line-through' : ''}">${esc(step)}</li>`).join('')}</ol>
                 ${row.note ? `<p class="mt-1 text-[11px] italic text-slate-500 dark:text-slate-400">${esc(row.note)}</p>` : ''}
               </td>
-            </tr>
-          `).join('')}
+            </tr>`;
+          }).join('')}
         </tbody>
       </table>
     </div>` : '';
@@ -476,20 +663,31 @@ function strategyCard(s) {
     <div class="space-y-2.5 pt-1">
       <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Resource Overview</h4>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        ${s.resourceOverview.map(r => `
-          <div class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50 p-3">
-            <div class="text-[13px] font-bold text-slate-900 dark:text-white">${esc(r.name)}</div>
-            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${esc(r.detail)}</p>
-          </div>
-        `).join('')}
+        ${s.resourceOverview.map((r, idx) => {
+          const ck = `strat:${s.id}:res:${idx}`;
+          const done = Boolean(checks[ck]);
+          return `
+          <div class="rounded-xl border p-3 flex items-start gap-2.5 transition ${done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50'}">
+            <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${r.name} unread` : `Mark ${r.name} done`)}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[13px] font-bold ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(r.name)}</div>
+              <p class="text-xs mt-1 leading-relaxed ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}">${esc(r.detail)}</p>
+            </div>
+          </div>`;
+        }).join('')}
       </div>
     </div>` : '';
+  const princCk = `strat:${s.id}:principle`;
+  const princDone = Boolean(checks[princCk]);
   const principle = s.principle ? `
-    <div class="rounded-r-xl border-l-4 border-indigo-500 bg-stone-50 dark:bg-slate-800/60 px-3.5 py-3 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">
-      <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">${esc(s.principleTitle || 'Revision principle')}</div>
-      <p>${esc(s.principle)}</p>
+    <div class="rounded-r-xl border-l-4 ${princDone ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-indigo-500 bg-stone-50 dark:bg-slate-800/60'} px-3.5 py-3 flex items-start gap-2.5 text-[13px] leading-relaxed transition">
+      <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', princCk, princDone, princDone ? 'Mark principle unread' : 'Mark principle read')}</span>
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-extrabold uppercase tracking-wide ${princDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-indigo-700 dark:text-indigo-300'} mb-1">${esc(s.principleTitle || 'Revision principle')}</div>
+        <p class="${princDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${esc(s.principle)}</p>
+      </div>
     </div>` : '';
-  const sections = s.sections && s.sections.length ? s.sections.map(sec => {
+  const sections = s.sections && s.sections.length ? s.sections.map((sec, sIdx) => {
     const isTeal = sec.tone === 'teal';
     const banner = isTeal
       ? 'bg-teal-50 dark:bg-teal-950/50 border-l-4 border-teal-600 text-teal-900 dark:text-teal-200'
@@ -500,19 +698,23 @@ function strategyCard(s) {
     return `<section class="space-y-2.5 pt-1">
       <div class="rounded-r-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide ${banner}">${esc(sec.heading)}</div>
       <ol class="space-y-2">
-        ${(sec.items || []).map((item, idx) => `
-          <li class="rounded-xl border border-stone-200 dark:border-slate-700/80 bg-stone-50/70 dark:bg-slate-800/40 p-3 flex items-start gap-2.5">
-            <span class="shrink-0 w-5 h-5 mt-0.5 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center ${numTone}">${idx + 1}</span>
+        ${(sec.items || []).map((item, idx) => {
+          const ck = `strat:${s.id}:sec:${sIdx}:${idx}`;
+          const done = Boolean(checks[ck]);
+          return `
+          <li class="rounded-xl border p-3 flex items-start gap-2.5 transition ${done ? 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-slate-700/80 bg-stone-50/70 dark:bg-slate-800/40'}">
+            <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? 'Mark point unread' : 'Mark point read')}</span>
+            <span class="shrink-0 w-5 h-5 mt-0.5 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center ${done ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : numTone}">${idx + 1}</span>
             <div class="min-w-0 flex-1 space-y-1 text-[13px] leading-relaxed">
-              <p class="text-slate-700 dark:text-slate-200">
-                ${item.title ? `<strong class="text-slate-900 dark:text-white">${esc(item.title)}${item.body ? ':' : ''}</strong> ` : ''}${item.body ? esc(item.body) : ''}
+              <p class="${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
+                ${item.title ? `<strong class="${done ? 'text-slate-500 dark:text-slate-400' : 'text-slate-900 dark:text-white'}">${esc(item.title)}${item.body ? ':' : ''}</strong> ` : ''}${item.body ? esc(item.body) : ''}
               </p>
-              ${item.subItems && item.subItems.length ? `<ul class="list-disc pl-4 space-y-1 pt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+              ${item.subItems && item.subItems.length ? `<ul class="list-disc pl-4 space-y-1 pt-0.5 text-xs leading-relaxed ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
                 ${item.subItems.map(subItem => `<li>${esc(subItem)}</li>`).join('')}
               </ul>` : ''}
             </div>
-          </li>
-        `).join('')}
+          </li>`;
+        }).join('')}
       </ol>
     </section>`;
   }).join('') : '';
@@ -522,7 +724,7 @@ function strategyCard(s) {
       ${s.subtitle ? `<p class="${MUTED} mt-0.5">${esc(s.subtitle)}</p>` : ''}
     </div>
     ${roadmap}${overview}${principle}${sections}
-    ${part('How I will study', s.plan)}${part('Resources', s.resources)}${part('Exam day', s.examDay)}
+    ${part('plan', 'How I will study', s.plan)}${part('resources', 'Resources', s.resources)}${part('examDay', 'Exam day', s.examDay)}
   </article>`;
 }
 
@@ -565,11 +767,27 @@ function renderBlockQuiz(app, sub, quiz) {
   };
   const FIELD_CLS = 'w-full px-3 py-2 text-[13px] rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500';
 
+  const quizWholeKey = `quiz:${quiz.id}:_done`;
+  const checksNow = getChecks();
+  const wholeDoneNow = Boolean(checksNow[quizWholeKey]);
+  const allQKeys = quiz.blocks.flatMap(b => b.questions.map(q => `quiz:${quiz.id}:q:${q.id}`));
+  const qDoneCountNow = allQKeys.filter(k => Boolean(checksNow[k])).length;
+
   app.innerHTML = `<div class="space-y-4">
     ${quiz.subtitle ? `<div class="rounded-2xl bg-indigo-600 text-white p-4 space-y-1">
       <div class="text-sm font-extrabold">${esc(quiz.title)}</div>
       <p class="text-xs text-indigo-100 leading-relaxed">${esc(quiz.subtitle)}</p>
     </div>` : ''}
+
+    <div id="bqWholeBar" class="${CARD} p-3.5 flex flex-wrap items-center justify-between gap-2.5 ${wholeDoneNow ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
+      <div class="flex items-center gap-2.5 min-w-0">
+        ${checkBtnHtml('data-bq-check', quizWholeKey, wholeDoneNow, wholeDoneNow ? 'Mark quiz not done' : 'Mark entire quiz done', 'w-6 h-6 rounded-lg')}
+        <div class="min-w-0">
+          <div id="bqWholeLabel" class="text-xs sm:text-[13px] font-extrabold ${wholeDoneNow ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">${wholeDoneNow ? 'Quiz marked done' : 'Mark entire quiz done'}</div>
+          <div id="bqCheckedMeta" class="${MUTED}">${qDoneCountNow} / ${totalQuestions} questions checked</div>
+        </div>
+      </div>
+    </div>
 
     <div class="sticky top-14 z-20 -mx-4 px-4 py-2.5 bg-stone-50/95 dark:bg-slate-950/95 backdrop-blur border-b border-stone-200 dark:border-slate-800 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -580,12 +798,18 @@ function renderBlockQuiz(app, sub, quiz) {
       </div>
     </div>
 
-    ${quiz.blocks.map((b, bi) => `
-      <section id="blk-${esc(b.id)}" class="${CARD} scroll-mt-32 overflow-hidden">
-        <div class="px-4 py-3 bg-stone-50 dark:bg-slate-800/70 border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(b.title)}</h3>
-            ${b.subtitle ? `<p class="${MUTED} mt-0.5">${esc(b.subtitle)}</p>` : ''}
+    ${quiz.blocks.map((b, bi) => {
+      const blkKey = `quiz:${quiz.id}:blk:${b.id}`;
+      const blkDone = Boolean(checksNow[blkKey]);
+      return `
+      <section id="blk-${esc(b.id)}" class="${CARD} scroll-mt-32 overflow-hidden ${blkDone ? 'border-emerald-300 dark:border-emerald-800' : ''}">
+        <div class="px-4 py-3 ${blkDone ? 'bg-emerald-50/50 dark:bg-emerald-950/30' : 'bg-stone-50 dark:bg-slate-800/70'} border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 transition-colors">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="pt-0.5 shrink-0">${checkBtnHtml('data-bq-check', blkKey, blkDone, blkDone ? 'Mark block not done' : 'Mark block done')}</span>
+            <div class="min-w-0">
+              <h3 data-bq-blk-title class="text-sm font-extrabold ${blkDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(b.title)}</h3>
+              ${b.subtitle ? `<p class="${MUTED} mt-0.5">${esc(b.subtitle)}</p>` : ''}
+            </div>
           </div>
           <span id="sc-${esc(b.id)}" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">0 / ${b.questions.length}</span>
         </div>
@@ -599,14 +823,20 @@ function renderBlockQuiz(app, sub, quiz) {
         </details>` : ''}
 
         <div class="p-4 space-y-3">
-          ${b.questions.map(q => `
-            <div id="bq-card-${esc(q.id)}" class="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3.5 space-y-2.5 transition-colors">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="inline-flex items-center justify-center min-w-[26px] h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">${esc(q.num)}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${esc(q.tag)}</span>
-                ${q.trap ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full badge-trap">★ Trap</span>' : ''}
+          ${b.questions.map(q => {
+            const qKey = `quiz:${quiz.id}:q:${q.id}`;
+            const qDone = Boolean(checksNow[qKey]);
+            return `
+            <div id="bq-card-${esc(q.id)}" class="rounded-xl border border-stone-200 dark:border-slate-800 ${qDone ? 'bg-emerald-50/25 dark:bg-emerald-950/15' : 'bg-white dark:bg-slate-900/60'} p-3.5 space-y-2.5 transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center justify-center min-w-[26px] h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">${esc(q.num)}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${esc(q.tag)}</span>
+                  ${q.trap ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full badge-trap">★ Trap</span>' : ''}
+                </div>
+                ${checkBtnHtml('data-bq-check', qKey, qDone, qDone ? 'Mark question not done' : 'Mark question done')}
               </div>
-              <p class="text-[13px] text-slate-900 dark:text-slate-100 whitespace-pre-line leading-relaxed">${esc(q.q)}</p>
+              <p class="text-[13px] ${qDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-slate-100'} whitespace-pre-line leading-relaxed" data-bq-qtext>${esc(q.q)}</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${q.fields.map(f => f.type === 'select' ? `
                   <div>
@@ -622,16 +852,16 @@ function renderBlockQuiz(app, sub, quiz) {
                   </div>`).join('')}
               </div>
               <div id="bq-fb-${esc(q.id)}" class="hidden rounded-lg border px-3 py-2 text-xs leading-relaxed"></div>
-            </div>
-          `).join('')}
+            </div>`;
+          }).join('')}
         </div>
 
         <div class="px-4 pb-4 flex flex-wrap items-center gap-2">
           <button type="button" data-check-blk="${bi}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">Check Block ${bi + 1}</button>
           <button type="button" data-reset-blk="${bi}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">Reset Block ${bi + 1}</button>
         </div>
-      </section>
-    `).join('')}
+      </section>`;
+    }).join('')}
 
     <div class="${CARD} p-4 flex flex-wrap items-center justify-center gap-2.5">
       <button type="button" id="bqCheckAll" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 transition">Check All ${quiz.blocks.length} Blocks (${totalQuestions} Qs)</button>
@@ -686,6 +916,61 @@ function renderBlockQuiz(app, sub, quiz) {
     updateTotalBadge();
   };
 
+  app.querySelectorAll('[data-bq-check]').forEach(btn => btn.addEventListener('click', () => {
+    const key = btn.dataset.bqCheck;
+    const nowDone = toggleCheck(key);
+    btn.setAttribute('aria-pressed', nowDone ? 'true' : 'false');
+    btn.innerHTML = nowDone ? checkSvg() : '';
+    btn.className = `shrink-0 ${key === quizWholeKey ? 'w-6 h-6 rounded-lg' : 'w-5 h-5 rounded-md'} border-2 inline-flex items-center justify-center transition cursor-pointer ${nowDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 text-transparent'}`;
+    if (key === quizWholeKey) {
+      const bar = document.getElementById('bqWholeBar');
+      const lbl = document.getElementById('bqWholeLabel');
+      if (bar) bar.className = `${CARD} p-3.5 flex flex-wrap items-center justify-between gap-2.5 ${nowDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}`;
+      if (lbl) {
+        lbl.textContent = nowDone ? 'Quiz marked done' : 'Mark entire quiz done';
+        lbl.className = `text-xs sm:text-[13px] font-extrabold ${nowDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}`;
+      }
+    } else if (key.includes(':blk:')) {
+      const sec = btn.closest('section');
+      const hdr = sec && sec.firstElementChild;
+      const titleEl = sec && sec.querySelector('[data-bq-blk-title]');
+      if (sec) sec.classList.toggle('border-emerald-300', nowDone);
+      if (sec) sec.classList.toggle('dark:border-emerald-800', nowDone);
+      if (hdr) {
+        hdr.classList.toggle('bg-emerald-50/50', nowDone);
+        hdr.classList.toggle('dark:bg-emerald-950/30', nowDone);
+        hdr.classList.toggle('bg-stone-50', !nowDone);
+        hdr.classList.toggle('dark:bg-slate-800/70', !nowDone);
+      }
+      if (titleEl) {
+        titleEl.classList.toggle('line-through', nowDone);
+        titleEl.classList.toggle('text-slate-400', nowDone);
+        titleEl.classList.toggle('dark:text-slate-500', nowDone);
+        titleEl.classList.toggle('text-slate-900', !nowDone);
+        titleEl.classList.toggle('dark:text-white', !nowDone);
+      }
+    } else {
+      const card = btn.closest('[id^="bq-card-"]');
+      const qText = card && card.querySelector('[data-bq-qtext]');
+      if (card) {
+        card.classList.toggle('bg-emerald-50/25', nowDone);
+        card.classList.toggle('dark:bg-emerald-950/15', nowDone);
+        card.classList.toggle('bg-white', !nowDone);
+        card.classList.toggle('dark:bg-slate-900/60', !nowDone);
+      }
+      if (qText) {
+        qText.classList.toggle('line-through', nowDone);
+        qText.classList.toggle('text-slate-400', nowDone);
+        qText.classList.toggle('dark:text-slate-500', nowDone);
+        qText.classList.toggle('text-slate-900', !nowDone);
+        qText.classList.toggle('dark:text-slate-100', !nowDone);
+      }
+      const latest = getChecks();
+      const cnt = allQKeys.filter(k => Boolean(latest[k])).length;
+      const metaEl = document.getElementById('bqCheckedMeta');
+      if (metaEl) metaEl.textContent = `${cnt} / ${totalQuestions} questions checked`;
+    }
+  }));
   app.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => {
     const target = document.getElementById(btn.dataset.jump);
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -947,7 +1232,11 @@ function renderQuiz(app, sub, quiz) {
   let visible = quiz.questions.map((_, i) => i);
   const picked = {};
   const allMcqs = quiz.questions.filter(q => q.options).length;
+  const quizWholeKey = `quiz:${quiz.id}:_done`;
   const draw = () => {
+    const checks = getChecks();
+    const wholeDone = Boolean(checks[quizWholeKey]);
+    const qCheckedCount = quiz.questions.filter((_, idx) => Boolean(checks[`quiz:${quiz.id}:q:${idx}`])).length;
     const shownMcqs = visible.filter(i => quiz.questions[i].options);
     const answered = shownMcqs.filter(i => i in picked).length;
     const score = shownMcqs.filter(i => picked[i] === quiz.questions[i].answer).length;
@@ -955,19 +1244,35 @@ function renderQuiz(app, sub, quiz) {
     if (visible.length === quiz.questions.length && allMcqs && answered === allMcqs) {
       saveJSON(STORE_SCORES, { ...loadJSON(STORE_SCORES, {}), [quiz.id]: `${score}/${allMcqs}` });
     }
-    app.innerHTML = `<div class="space-y-3">${visible.map((i) => {
+    app.innerHTML = `<div class="space-y-3">
+      <div class="${CARD} p-3.5 flex flex-wrap items-center justify-between gap-2.5 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${checkBtnHtml('data-q-check', quizWholeKey, wholeDone, wholeDone ? 'Mark quiz not done' : 'Mark entire quiz done', 'w-6 h-6 rounded-lg')}
+          <div class="min-w-0">
+            <div class="text-xs sm:text-[13px] font-extrabold ${wholeDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">${wholeDone ? 'Quiz marked done' : 'Mark entire quiz done'}</div>
+            <div class="${MUTED}">${qCheckedCount} / ${quiz.questions.length} questions checked</div>
+          </div>
+        </div>
+      </div>
+      ${visible.map((i) => {
       const q = quiz.questions[i];
+      const qKey = `quiz:${quiz.id}:q:${i}`;
+      const qDone = Boolean(checks[qKey]);
       const tag = q.tag ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${esc(q.tag)}</span>` : '';
-      const head = `<div class="space-y-1.5">${tag}<p class="text-sm font-bold text-slate-900 dark:text-white whitespace-pre-line leading-relaxed">${i + 1}. ${esc(q.q)}</p></div>`;
+      const head = `<div class="flex items-start justify-between gap-2.5">
+        <div class="space-y-1.5 min-w-0 flex-1">${tag}<p class="text-sm font-bold whitespace-pre-line leading-relaxed ${qDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${i + 1}. ${esc(q.q)}</p></div>
+        <span class="pt-0.5 shrink-0">${checkBtnHtml('data-q-check', qKey, qDone, qDone ? 'Mark question not done' : 'Mark question done')}</span>
+      </div>`;
       const trap = q.trap ? `<p class="mt-2 px-2.5 py-2 rounded-lg badge-trap text-xs font-semibold leading-snug">${esc(q.trap)}</p>` : '';
       const why = (ok) => (q.explain || q.trap) ? `<div class="mt-2 rounded-xl border p-3 text-[13px] leading-relaxed ${ok === null ? 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-200' : ok ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 text-slate-700 dark:text-slate-200' : 'border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 text-slate-700 dark:text-slate-200'}">
         ${ok !== null ? `<div class="text-xs font-extrabold mb-1 ${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${ok ? '✓ Correct' : `✗ Not quite — Answer: ${String.fromCharCode(65 + q.answer)}`}</div>` : ''}
         ${q.explain ? `<p class="whitespace-pre-line">${esc(q.explain)}</p>` : ''}${trap}</div>` : '';
-      if (!q.options) return `<div class="${CARD} p-4 space-y-2">${head}<details><summary class="text-xs font-bold text-indigo-700 dark:text-indigo-300 cursor-pointer py-1">Show answer</summary>
+      const cardTone = qDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-950/10' : 'border-stone-200 dark:border-slate-800';
+      if (!q.options) return `<div class="rounded-2xl bg-white dark:bg-slate-900 border ${cardTone} p-4 space-y-2 transition-colors">${head}<details><summary class="text-xs font-bold text-indigo-700 dark:text-indigo-300 cursor-pointer py-1">Show answer</summary>
         <p class="text-[13px] leading-relaxed py-2 whitespace-pre-line">${esc(q.a)}</p>${why(null)}</details></div>`;
       const done = i in picked;
       const isRight = done && picked[i] === q.answer;
-      return `<div class="${CARD} p-4 space-y-2">${head}<div class="space-y-2 pt-1">${q.options.map((o, j) => {
+      return `<div class="rounded-2xl bg-white dark:bg-slate-900 border ${cardTone} p-4 space-y-2 transition-colors">${head}<div class="space-y-2 pt-1">${q.options.map((o, j) => {
         const tone = !done ? 'border-stone-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500'
           : j === q.answer ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 font-semibold'
           : j === picked[i] ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/50' : 'border-stone-200 dark:border-slate-700 opacity-60';
@@ -983,6 +1288,12 @@ function renderQuiz(app, sub, quiz) {
         ${wrong.length && answered === shownMcqs.length ? `<button type="button" id="retryWrong" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">Retry missed (${wrong.length})</button>` : ''}
         <button type="button" id="retake" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">${visible.length === quiz.questions.length ? 'Retake' : 'Retake all'}</button>
       </div></div>` : ''}</div>`;
+    app.querySelectorAll('[data-q-check]').forEach(b => b.addEventListener('click', () => {
+      const y = window.scrollY;
+      toggleCheck(b.dataset.qCheck);
+      draw();
+      window.scrollTo({ top: y, behavior: 'instant' });
+    }));
     app.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
       const y = window.scrollY;
       picked[b.dataset.q] = Number(b.dataset.o);
