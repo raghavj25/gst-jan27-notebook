@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ca-inter-notebook-v18';
+const CACHE_NAME = 'ca-inter-notebook-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
