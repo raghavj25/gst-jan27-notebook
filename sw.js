@@ -1,8 +1,8 @@
-const CACHE_NAME = 'ca-inter-notebook-v21';
+const CACHE_NAME = 'ca-inter-notebook-v23';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './blocks.js?v=19',
+  './blocks.js?v=20',
   './content/quizzes.js',
   './content/strategies.js',
   './manifest.json',
@@ -16,7 +16,13 @@ const CDN_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
+      await Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          fetch(url, { cache: 'no-cache' }).then((res) => {
+            if (res && res.ok && !res.redirected) return cache.put(url, res);
+          })
+        )
+      );
       await Promise.allSettled(
         CDN_ASSETS.map((url) =>
           fetch(url, { mode: 'no-cors' }).then((res) => cache.put(url, res))
@@ -36,43 +42,59 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
   const url = new URL(event.request.url);
   const isSameOrigin = url.origin === self.location.origin;
-  const isDynamicAppFile = isSameOrigin && (
-    url.pathname === '/' ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/blocks.js') ||
-    url.pathname.endsWith('/sw.js') ||
-    url.pathname.includes('/content/')
-  );
 
-  // App shell, logic, and content update often: always prefer network, fall back to cache offline.
-  if (isDynamicAppFile) {
-    event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
-        .then((response) => {
-          if (!response.ok) return caches.match(event.request);
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return response;
-        })
-        .catch(() => caches.match(event.request) || caches.match('./index.html'))
-    );
+  // Never intercept AI Studio auth token handshakes or the service worker script itself.
+  if (isSameOrigin && (url.searchParams.has('__aistudio_auth_token') || url.pathname.endsWith('/sw.js'))) {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && (response.status === 200 || response.type === 'opaque')) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached || caches.match('./index.html'));
-      return cached || fetchPromise;
-    })
+  const isNavigate = event.request.mode === 'navigate';
+  const isDynamicAppFile = isSameOrigin && (
+    isNavigate ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/blocks.js') ||
+    url.pathname.includes('/content/')
   );
+
+  // App shell, navigation, logic, and content: network-first, always resolving to a valid Response.
+  if (isDynamicAppFile) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request);
+        if (response && response.ok && response.status === 200 && !response.redirected) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return response;
+      } catch {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (isNavigate) {
+          const shell = (await caches.match('./index.html')) || (await caches.match('./'));
+          if (shell) return shell;
+        }
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Static/CDN assets: cache-first with safe background refresh.
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request);
+    const fetchPromise = fetch(event.request)
+      .then((response) => {
+        if (response && (response.status === 200 || response.type === 'opaque') && !response.redirected) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
+        return response;
+      })
+      .catch(() => cached || Response.error());
+    return cached || fetchPromise;
+  })());
 });

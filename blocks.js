@@ -52,8 +52,6 @@ const resetStrategyEdit = (id) => {
 const getStrategyCheckKeys = (s) => {
   const keys = [];
   if (Array.isArray(s.roadmap)) s.roadmap.forEach((_, i) => keys.push(`strat:${s.id}:rm:${i}`));
-  if (Array.isArray(s.resourceOverview)) s.resourceOverview.forEach((_, i) => keys.push(`strat:${s.id}:res:${i}`));
-  if (typeof s.principle === 'string' && s.principle.trim()) keys.push(`strat:${s.id}:principle`);
   if (Array.isArray(s.sections)) {
     s.sections.forEach((sec, si) => {
       (sec.items || []).forEach((_, ii) => keys.push(`strat:${s.id}:sec:${si}:${ii}`));
@@ -663,29 +661,17 @@ function strategyCard(s, checks = getChecks()) {
     <div class="space-y-2.5 pt-1">
       <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Resource Overview</h4>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        ${s.resourceOverview.map((r, idx) => {
-          const ck = `strat:${s.id}:res:${idx}`;
-          const done = Boolean(checks[ck]);
-          return `
-          <div class="rounded-xl border p-3 flex items-start gap-2.5 transition ${done ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50'}">
-            <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${r.name} unread` : `Mark ${r.name} done`)}</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-[13px] font-bold ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(r.name)}</div>
-              <p class="text-xs mt-1 leading-relaxed ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}">${esc(r.detail)}</p>
-            </div>
-          </div>`;
-        }).join('')}
+        ${s.resourceOverview.map((r) => `
+          <div class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50 p-3">
+            <div class="text-[13px] font-bold text-slate-900 dark:text-white">${esc(r.name)}</div>
+            <p class="text-xs mt-1 leading-relaxed text-slate-600 dark:text-slate-300">${esc(r.detail)}</p>
+          </div>`).join('')}
       </div>
     </div>` : '';
-  const princCk = `strat:${s.id}:principle`;
-  const princDone = Boolean(checks[princCk]);
   const principle = s.principle ? `
-    <div class="rounded-r-xl border-l-4 ${princDone ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-indigo-500 bg-stone-50 dark:bg-slate-800/60'} px-3.5 py-3 flex items-start gap-2.5 text-[13px] leading-relaxed transition">
-      <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', princCk, princDone, princDone ? 'Mark principle unread' : 'Mark principle read')}</span>
-      <div class="min-w-0 flex-1">
-        <div class="text-xs font-extrabold uppercase tracking-wide ${princDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-indigo-700 dark:text-indigo-300'} mb-1">${esc(s.principleTitle || 'Revision principle')}</div>
-        <p class="${princDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${esc(s.principle)}</p>
-      </div>
+    <div class="rounded-r-xl border-l-4 border-indigo-500 bg-stone-50 dark:bg-slate-800/60 px-3.5 py-3 text-[13px] leading-relaxed">
+      <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">${esc(s.principleTitle || 'Revision principle')}</div>
+      <p class="text-slate-700 dark:text-slate-200">${esc(s.principle)}</p>
     </div>` : '';
   const sections = s.sections && s.sections.length ? s.sections.map((sec, sIdx) => {
     const isTeal = sec.tone === 'teal';
