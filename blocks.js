@@ -86,6 +86,15 @@ function renderBlock(app, key, subjectId, itemId) {
 
 function quizRow(sub, quiz) {
   const last = loadJSON(STORE_SCORES, {})[quiz.id];
+  if (Array.isArray(quiz.hitlist)) {
+    const storeKey = quiz.storageKey || `ca_inter_hitlist_${quiz.id}`;
+    const saved = loadJSON(storeKey, {});
+    const total = quiz.hitlist.length;
+    const totalMins = quiz.hitlist.reduce((sum, item) => sum + (item.minutes || 0), 0);
+    const done = quiz.hitlist.filter(item => Boolean(saved[item.id])).length;
+    return rowButton(`#/quiz/${sub.id}/${quiz.id}`, esc(quiz.title),
+      `${total} questions · ${totalMins} min${done ? ` · ${done}/${total} done` : ''}`);
+  }
   const count = Array.isArray(quiz.blocks)
     ? quiz.blocks.reduce((sum, b) => sum + b.questions.length, 0)
     : quiz.questions.length;
@@ -594,7 +603,242 @@ function renderBlockQuiz(app, sub, quiz) {
   window.scrollTo(0, 0);
 }
 
+function renderHitlistQuiz(app, sub, quiz) {
+  setHeader(quiz.title, `${sub.name}${quiz.chapter ? ` · ${quiz.chapter}` : ''}`, true);
+  const storeKey = quiz.storageKey || `ca_inter_hitlist_${quiz.id}`;
+  const items = quiz.hitlist || [];
+  const state = loadJSON(storeKey, {});
+  const coreItems = items.filter(x => x.category === 'core');
+  const bonusItems = items.filter(x => x.category === 'bonus');
+  let activeFilter = 'all';
+  let confirmingReset = false;
+
+  const badgeTone = {
+    src: 'bg-stone-100 text-slate-600 border-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    write: 'badge-trap border border-rose-200 dark:border-rose-800/70',
+    audit: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/70',
+    bonus: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/70',
+    amber: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70'
+  };
+
+  const renderTable = (t) => {
+    const rightCols = new Set(t.rightCols || []);
+    const align = (i) => rightCols.has(i) ? 'text-right tabular-nums whitespace-nowrap' : 'text-left';
+    return `<div class="overflow-x-auto rounded-xl border border-stone-200 dark:border-slate-700">
+      <table class="w-full border-collapse text-xs">
+        <thead class="bg-stone-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200">
+          <tr>${(t.headers || []).map((h, i) => `<th class="px-2.5 py-2 font-bold border-b border-stone-200 dark:border-slate-700 ${align(i)}">${esc(h)}</th>`).join('')}</tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+          ${(t.rows || []).map(row => `<tr>${row.map((cell, i) => `<td class="px-2.5 py-1.5 align-top text-slate-700 dark:text-slate-200 ${align(i)}">${esc(cell)}</td>`).join('')}</tr>`).join('')}
+          ${t.totalRow ? `<tr class="bg-stone-50 dark:bg-slate-800/70 font-extrabold text-slate-900 dark:text-white">${t.totalRow.map((cell, i) => `<td class="px-2.5 py-2 border-t border-stone-300 dark:border-slate-600 ${align(i)}">${esc(cell)}</td>`).join('')}</tr>` : ''}
+        </tbody>
+      </table>
+    </div>`;
+  };
+
+  const renderSectionBlock = (sec) => {
+    if (sec.type === 'heading') return `<div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 pt-1">${esc(sec.text)}</div>`;
+    if (sec.type === 'table') return renderTable(sec);
+    if (sec.type === 'list') {
+      const tag = sec.ordered ? 'ol' : 'ul';
+      const listCls = sec.ordered ? 'list-decimal' : 'list-disc';
+      return `<${tag} class="${listCls} pl-5 space-y-1 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">${(sec.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
+    }
+    if (sec.type === 'ask') {
+      return `<div class="rounded-xl bg-stone-100 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 px-3 py-2 text-[13px] font-bold text-slate-900 dark:text-white">${esc(sec.text)}</div>`;
+    }
+    return '';
+  };
+
+  const renderCard = (item) => {
+    const done = Boolean(state[item.id]);
+    const sol = item.solution || {};
+    return `<article data-hl-card="${esc(item.id)}" data-hl-cat="${esc(item.category)}" class="${CARD} p-4 space-y-3 transition-colors ${done ? 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/20 dark:bg-emerald-950/10' : ''}">
+      <div class="flex items-start gap-3">
+        <label class="pt-0.5 shrink-0 cursor-pointer" aria-label="Mark ${esc(item.title)} done">
+          <input type="checkbox" data-hl-check="${esc(item.id)}" ${done ? 'checked' : ''} class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+        </label>
+        <div class="flex-1 min-w-0 flex flex-wrap items-center gap-1.5">
+          <h3 data-hl-title class="text-[15px] font-extrabold leading-snug ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(item.title)}</h3>
+          ${(item.badges || []).map(b => `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeTone[b.tone] || badgeTone.src}">${esc(b.text)}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="space-y-2.5">${(item.sections || []).map(renderSectionBlock).join('')}</div>
+
+      <details data-hl-sol class="rounded-xl border border-indigo-200/80 dark:border-indigo-900/70 bg-stone-50/80 dark:bg-slate-950/50 overflow-hidden">
+        <summary class="cursor-pointer select-none px-3.5 py-2.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 transition">▸ View Key Traps &amp; Solution Working</summary>
+        <div class="px-3.5 pb-3.5 pt-2 border-t border-stone-200 dark:border-slate-800 space-y-2.5">
+          ${sol.traps && sol.traps.length ? `<div class="space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">Key Exam Traps</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${sol.traps.map(t => `<span class="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-lg badge-trap leading-snug">${esc(t)}</span>`).join('')}
+            </div>
+          </div>` : ''}
+          ${(sol.blocks || []).map(renderSectionBlock).join('')}
+          ${sol.verdict ? `<div class="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">✓ ${esc(sol.verdict)}</div>` : ''}
+        </div>
+      </details>
+    </article>`;
+  };
+
+  const syncScores = () => {
+    const doneCount = items.filter(x => Boolean(state[x.id])).length;
+    const total = items.length;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
+    const minsLeft = items.reduce((sum, x) => sum + (state[x.id] ? 0 : (x.minutes || 0)), 0);
+    const progText = document.getElementById('hlProgressText');
+    const progBar = document.getElementById('hlProgressBar');
+    const timeEl = document.getElementById('hlTimeLeft');
+    if (progText) progText.textContent = `${doneCount} / ${total} Done`;
+    if (progBar) progBar.style.width = `${pct}%`;
+    if (timeEl) timeEl.textContent = `${minsLeft} min left`;
+    saveJSON(STORE_SCORES, { ...loadJSON(STORE_SCORES, {}), [quiz.id]: `${doneCount}/${total}` });
+  };
+
+  const applyFilter = () => {
+    let shownCore = 0;
+    let shownBonus = 0;
+    app.querySelectorAll('[data-hl-card]').forEach(card => {
+      const id = card.dataset.hlCard;
+      const cat = card.dataset.hlCat;
+      const done = Boolean(state[id]);
+      const show = activeFilter === 'all'
+        || (activeFilter === 'core' && cat === 'core')
+        || (activeFilter === 'bonus' && cat === 'bonus')
+        || (activeFilter === 'unchecked' && !done);
+      card.classList.toggle('hidden', !show);
+      if (show && cat === 'core') shownCore++;
+      if (show && cat === 'bonus') shownBonus++;
+    });
+    const coreBanner = document.getElementById('hlBannerCore');
+    const bonusBanner = document.getElementById('hlBannerBonus');
+    const emptyEl = document.getElementById('hlEmptyState');
+    if (coreBanner) coreBanner.classList.toggle('hidden', shownCore === 0);
+    if (bonusBanner) bonusBanner.classList.toggle('hidden', shownBonus === 0);
+    if (emptyEl) emptyEl.classList.toggle('hidden', (shownCore + shownBonus) > 0);
+    app.querySelectorAll('[data-hl-filter]').forEach(btn => {
+      const active = btn.dataset.hlFilter === activeFilter;
+      btn.className = active
+        ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 transition'
+        : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition';
+    });
+  };
+
+  app.innerHTML = `<div class="space-y-4">
+    ${quiz.subtitle ? `<div class="rounded-2xl bg-indigo-600 text-white p-4 space-y-1">
+      <div class="text-sm font-extrabold">${esc(quiz.title)}</div>
+      <p class="text-xs text-indigo-100 leading-relaxed">${esc(quiz.subtitle)}</p>
+    </div>` : ''}
+
+    <div class="sticky top-14 z-20 -mx-4 px-4 py-2.5 bg-stone-50/95 dark:bg-slate-950/95 backdrop-blur border-b border-stone-200 dark:border-slate-800 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-bold">
+          <span id="hlProgressText" class="text-slate-900 dark:text-white tabular-nums">0 / ${items.length} Done</span>
+          <span class="w-16 h-1.5 rounded-full bg-stone-200 dark:bg-slate-700 overflow-hidden inline-block">
+            <span id="hlProgressBar" class="block h-full bg-emerald-500 transition-all" style="width:0%"></span>
+          </span>
+          <span class="text-stone-300 dark:text-slate-600">|</span>
+          <span id="hlTimeLeft" class="text-indigo-700 dark:text-indigo-300 tabular-nums">0 min left</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="hlExpandAll" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Expand All</button>
+          <button type="button" id="hlCollapseAll" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800 transition">Collapse All</button>
+          <span id="hlResetWrap" class="inline-flex items-center gap-1"></span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-hl-filter="all">All (${items.length})</button>
+        <button type="button" data-hl-filter="core">Core Hitlist (${coreItems.length})</button>
+        <button type="button" data-hl-filter="bonus">Bonus Skim (${bonusItems.length})</button>
+        <button type="button" data-hl-filter="unchecked">Unchecked Only</button>
+      </div>
+    </div>
+
+    <div id="hlBannerCore" class="rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border-l-4 border-indigo-600 px-3.5 py-2 text-xs font-extrabold text-indigo-900 dark:text-indigo-200">${esc((quiz.banners && quiz.banners.core) || `Core Hitlist (${coreItems.length})`)}</div>
+    <div class="space-y-3">${coreItems.map(renderCard).join('')}</div>
+
+    <div id="hlBannerBonus" class="rounded-xl bg-teal-50 dark:bg-teal-950/50 border-l-4 border-teal-600 px-3.5 py-2 text-xs font-extrabold text-teal-900 dark:text-teal-200 mt-2">${esc((quiz.banners && quiz.banners.bonus) || `Bonus Skim (${bonusItems.length})`)}</div>
+    <div class="space-y-3">${bonusItems.map(renderCard).join('')}</div>
+
+    <div id="hlEmptyState" class="hidden">${emptyCard('All caught up!', 'Every question in this hitlist is checked off. Switch back to All to review any solution.')}</div>
+  </div>`;
+
+  const renderResetControl = () => {
+    const wrap = document.getElementById('hlResetWrap');
+    if (!wrap) return;
+    if (!confirmingReset) {
+      wrap.innerHTML = '<button type="button" id="hlResetBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold badge-trap border border-rose-200 dark:border-rose-800/70 hover:opacity-90 transition">Reset Progress</button>';
+      document.getElementById('hlResetBtn').addEventListener('click', () => {
+        confirmingReset = true;
+        renderResetControl();
+      });
+    } else {
+      wrap.innerHTML = '<span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">Clear all?</span><button type="button" id="hlResetYes" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button><button type="button" id="hlResetNo" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-stone-200 dark:bg-slate-800 transition">No</button>';
+      document.getElementById('hlResetNo').addEventListener('click', () => {
+        confirmingReset = false;
+        renderResetControl();
+      });
+      document.getElementById('hlResetYes').addEventListener('click', () => {
+        for (const k of Object.keys(state)) delete state[k];
+        saveJSON(storeKey, state);
+        app.querySelectorAll('[data-hl-check]').forEach(cb => {
+          cb.checked = false;
+          const card = cb.closest('[data-hl-card]');
+          const titleEl = card.querySelector('[data-hl-title]');
+          card.classList.remove('border-emerald-300', 'dark:border-emerald-800/80', 'bg-emerald-50/20', 'dark:bg-emerald-950/10');
+          titleEl.classList.remove('line-through', 'text-slate-400', 'dark:text-slate-500');
+          titleEl.classList.add('text-slate-900', 'dark:text-white');
+        });
+        confirmingReset = false;
+        renderResetControl();
+        syncScores();
+        applyFilter();
+      });
+    }
+  };
+
+  app.querySelectorAll('[data-hl-check]').forEach(cb => cb.addEventListener('change', () => {
+    const id = cb.dataset.hlCheck;
+    if (cb.checked) state[id] = true;
+    else delete state[id];
+    saveJSON(storeKey, state);
+    const card = cb.closest('[data-hl-card]');
+    const titleEl = card.querySelector('[data-hl-title]');
+    if (cb.checked) {
+      card.classList.add('border-emerald-300', 'dark:border-emerald-800/80', 'bg-emerald-50/20', 'dark:bg-emerald-950/10');
+      titleEl.classList.add('line-through', 'text-slate-400', 'dark:text-slate-500');
+      titleEl.classList.remove('text-slate-900', 'dark:text-white');
+    } else {
+      card.classList.remove('border-emerald-300', 'dark:border-emerald-800/80', 'bg-emerald-50/20', 'dark:bg-emerald-950/10');
+      titleEl.classList.remove('line-through', 'text-slate-400', 'dark:text-slate-500');
+      titleEl.classList.add('text-slate-900', 'dark:text-white');
+    }
+    syncScores();
+    if (activeFilter === 'unchecked') applyFilter();
+  }));
+
+  app.querySelectorAll('[data-hl-filter]').forEach(btn => btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.hlFilter;
+    applyFilter();
+  }));
+
+  document.getElementById('hlExpandAll').addEventListener('click', () => {
+    app.querySelectorAll('[data-hl-sol]').forEach(d => { d.open = true; });
+  });
+  document.getElementById('hlCollapseAll').addEventListener('click', () => {
+    app.querySelectorAll('[data-hl-sol]').forEach(d => { d.open = false; });
+  });
+
+  renderResetControl();
+  syncScores();
+  applyFilter();
+  window.scrollTo(0, 0);
+}
+
 function renderQuiz(app, sub, quiz) {
+  if (Array.isArray(quiz.hitlist)) return renderHitlistQuiz(app, sub, quiz);
   if (Array.isArray(quiz.blocks)) return renderBlockQuiz(app, sub, quiz);
   setHeader(quiz.title, `${sub.name}${quiz.chapter ? ` · ${quiz.chapter}` : ''}`, true);
   let visible = quiz.questions.map((_, i) => i);

@@ -564,5 +564,487 @@ window.QUIZZES = [
         ]
       }
     ]
+  },
+  {
+    id: 'it-dt-super30-hitlist',
+    subject: 'it',
+    chapter: 'PGBP',
+    title: 'DT Super 30 — 90-Minute Exam Hitlist',
+    subtitle: 'Jan 2027 | AY 2026-27 · Core 6 (Write 1 + Audit 5) + Bonus 2',
+    storageKey: 'ca_inter_dt_super30_hitlist_v2',
+    banners: {
+      core: 'CORE HITLIST (6 Questions · Write 1 Full + Calculator-Audit 5) — 80 min',
+      bonus: 'BONUS SKIM (2 Questions · High-Value Extra Patterns) — 15 min'
+    },
+    hitlist: [
+      {
+        id: 'q24',
+        category: 'core',
+        minutes: 25,
+        title: 'Q.24 — Ms. Farah (Advocate)',
+        badges: [
+          { text: 'MTP Sept 24', tone: 'src' },
+          { text: 'WRITE FULL · 25 min', tone: 'write' }
+        ],
+        sections: [
+          {
+            type: 'table',
+            headers: ['Particulars (Dr.)', 'Amount (₹)', 'Particulars (Cr.)', 'Amount (₹)'],
+            rightCols: [1, 3],
+            rows: [
+              ['Staff salary', '40,10,000', 'Fees: Taxation (50L) + Appeals (16L) + Consultancy (15L)', '81,00,000'],
+              ['Rent', '9,00,000', 'Dividend from Indian Co. (Gross)', '11,00,000'],
+              ['Admin expenses', '6,50,000', 'Interest on Gold Monetisation Scheme, 2015 deposit certificates', '25,000'],
+              ['Incentives to staff', '2,00,000', 'Honorarium for answer paper valuation', '50,000'],
+              ['Meetings & Seminars', '1,70,000', 'Rent from House Property', '90,000'],
+              ['Purchase of car (official use) on 01.07.2025 [Corrected Date: 01.07.2025]', '3,00,000', '', ''],
+              ['Repairs & Maintenance of car', '35,000', '', ''],
+              ['Travelling Expenses', '5,00,000', '', ''],
+              ['Municipal tax (House Property)', '9,000', '', ''],
+              ['Net Profit', '25,91,000', '', '']
+            ],
+            totalRow: ['Total', '93,65,000', 'Total', '93,65,000']
+          },
+          {
+            type: 'list',
+            items: [
+              '(i) Admin expenses include ₹50,000 paid in cash to a tax consultant.',
+              '(ii) Travelling expenses include ₹50,000 for foreign professional tour (within RBI norms).',
+              '(iii) Medical insurance premium for non-dependent senior citizen parents paid online ₹47,000 + cash preventive health check-up for self & spouse ₹8,500.',
+              '(iv) Car repairs cover the period 01.10.2025 to 30.09.2026.',
+              '(v) Advance tax paid: ₹1,00,000.'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compute Total Income and Net Tax Payable under the most beneficial tax regime for AY 2026-27.'
+          }
+        ],
+        solution: {
+          traps: [
+            'Accrual Prepaid Car Repair (6m = ₹17,500)',
+            'Gold Monetisation Interest Exempt u/s 10(15)',
+            '80D Cash Preventive Check-up capped at ₹5,000',
+            'Dividend TDS @ 10% u/s 194'
+          ],
+          blocks: [
+            { type: 'heading', text: 'Head-wise Total Income' },
+            {
+              type: 'table',
+              headers: ['Head / Working', 'Amount (₹)'],
+              rightCols: [1],
+              rows: [
+                ['House Property: GAV ₹90,000 − M.Tax ₹9,000 = NAV ₹81,000 − 30% SD (₹24,300)', '56,700'],
+                ['PGBP: NP ₹25,91,000 + Add-backs ₹3,76,500 (Car ₹3,00,000 + M.Tax ₹9,000 + Cash ₹50,000 + Prepaid ₹17,500) − Non-bus credits ₹12,65,000 − Car Dep @ 15% (₹45,000)', '16,57,500'],
+                ['IFOS: Dividend ₹11,00,000 + Honorarium ₹50,000 (GMS ₹25,000 exempt u/s 10(15))', '11,50,000']
+              ],
+              totalRow: ['Gross Total Income (GTI)', '28,64,200']
+            },
+            { type: 'heading', text: 'Tax Regime Comparison (AY 2026-27)' },
+            {
+              type: 'table',
+              headers: ['Particulars', 'Default 115BAC (₹)', 'Regular Regime (₹)'],
+              rightCols: [1, 2],
+              rows: [
+                ['Gross Total Income', '28,64,200', '28,64,200'],
+                ['Less: Deduction u/s 80D (₹47,000 + ₹5,000 cap)', 'Nil', '(52,000)'],
+                ['Total Income', '28,64,200', '28,12,200'],
+                ['Tax on Slab Rates', '4,39,260', '6,56,160'],
+                ['Add: Health & Education Cess @ 4%', '17,570', '26,246'],
+                ['Total Tax Liability', '4,56,830', '6,82,406'],
+                ['Less: Advance Tax (₹1,00,000) + TDS u/s 194 (₹1,10,000)', '(2,10,000)', '(2,10,000)']
+              ],
+              totalRow: ['Net Tax Payable (Rounded)', '2,46,830', '4,72,410']
+            }
+          ],
+          verdict: 'Default regime u/s 115BAC is most beneficial — saves ₹2,25,580.'
+        }
+      },
+      {
+        id: 'q1',
+        category: 'core',
+        minutes: 10,
+        title: 'Q.1 — Mrs. Rosy & Mrs. Mary',
+        badges: [
+          { text: 'SM', tone: 'src' },
+          { text: 'AUDIT · 10 min', tone: 'audit' }
+        ],
+        sections: [
+          {
+            type: 'table',
+            headers: ['Particulars', 'Mrs. Rosy (NR) (₹)', 'Mrs. Mary (ROR) (₹)'],
+            rightCols: [1, 2],
+            rows: [
+              ['State Government Pension', '—', '60,000'],
+              ['Canadian Government Pension', '20,000', '—'],
+              ['LTCG on Mumbai land', '1,00,000', '1,00,000'],
+              ['STCG u/s 111A', '20,000', '2,50,000'],
+              ['LIC premium paid', '—', '10,000'],
+              ['Canadian LIC premium paid', '40,000', '—'],
+              ['Mediclaim (A/c payee cheque)', '—', '25,000'],
+              ['PPF contribution', '—', '20,000'],
+              ['Rent from Mumbai House Property', '60,000', '30,000']
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Ignore Sec. 115BAC. Compute Taxable Income & Tax Liability for AY 2026-27.'
+          }
+        ],
+        solution: {
+          traps: [
+            'Canadian LIC allowed u/s 80C',
+            'Ch. VI-A restricted to Non-CG Income (₹31,000)',
+            'NR gets NO BEL shift & NO 87A Rebate',
+            'ROR exhausts BEL against 20% STCG before 12.5% LTCG'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Particulars', 'Mrs. Rosy (NR) (₹)', 'Mrs. Mary (ROR) (₹)'],
+              rightCols: [1, 2],
+              rows: [
+                ['Income from Salaries (less ₹50,000 SD)', 'Nil', '10,000'],
+                ['Income from House Property (less 30% SD)', '42,000', '21,000'],
+                ['Capital Gains (LTCG + STCG 111A)', '1,20,000', '3,50,000'],
+                ['Gross Total Income', '1,62,000', '3,81,000'],
+                ['Less: Ch. VI-A Deductions', '(40,000)', '(31,000)'],
+                ['Total Income', '1,22,000', '3,50,000'],
+                ['Tax before Rebate / Cess', '16,500', '12,500'],
+                ['Note', '1L × 12.5% + 20k × 20%', 'BEL ₹2.5L exhausts STCG first; LTCG 1L × 12.5%'],
+                ['Less: Rebate u/s 87A', 'Nil', '(12,500)'],
+                ['Add: HEC @ 4%', '660', 'Nil']
+              ],
+              totalRow: ['Net Tax Liability', '17,160', 'Nil']
+            }
+          ],
+          verdict: 'Mrs. Rosy (NR): ₹17,160 payable · Mrs. Mary (ROR): Nil payable.'
+        }
+      },
+      {
+        id: 'q3',
+        category: 'core',
+        minutes: 10,
+        title: 'Q.3 — Mr. Balamurugan',
+        badges: [
+          { text: 'SM', tone: 'src' },
+          { text: 'AUDIT · 10 min', tone: 'audit' }
+        ],
+        sections: [
+          {
+            type: 'list',
+            items: [
+              'Textile business loss: (₹1,35,000)',
+              'Brought-forward / c/f House Property loss: (₹15,000)',
+              'Lottery winnings (Gross): ₹5,00,000',
+              'Speculation business income: ₹1,00,000',
+              'Salary income (computed): ₹2,70,000',
+              'LTCG u/s 112: ₹70,000'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compute Total Income, Tax Liability & Advance Tax payable under Sec. 115BAC.'
+          }
+        ],
+        solution: {
+          traps: [
+            'C/f HP Loss only against HP (and barred inter-head in 115BAC)',
+            'Normal Business Loss sets off against Speculation & LTCG',
+            '₹4L 115BAC BEL absorbs LTCG u/s 112',
+            'Remaining Tax ₹6,000 < ₹10,000 (No Advance Tax)'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Head / Computation', 'Amount (₹)'],
+              rightCols: [1],
+              rows: [
+                ['Salaries', '2,70,000'],
+                ['PGBP: Speculation ₹1,00,000 − Textile loss ₹1,00,000 (bal. ₹35,000 loss)', 'Nil'],
+                ['Capital Gains: LTCG u/s 112 ₹70,000 − Bal. Textile loss ₹35,000', '35,000'],
+                ['IFOS: Lottery winnings (Gross)', '5,00,000'],
+                ['Total Income', '8,05,000'],
+                ['Normal ₹2,70,000 + LTCG ₹35,000 = ₹3,05,000 (absorbed by ₹4L BEL)', 'Nil'],
+                ['Lottery Tax: ₹5,00,000 × 30% = ₹1,50,000 + 4% HEC ₹6,000', '1,56,000'],
+                ['Less: TDS u/s 194B', '(1,50,000)']
+              ],
+              totalRow: ['Net Tax Remaining', '6,000']
+            }
+          ],
+          verdict: 'Remaining tax is ₹6,000 (< ₹10,000) — NO Advance Tax liability.'
+        }
+      },
+      {
+        id: 'q23',
+        category: 'core',
+        minutes: 15,
+        title: 'Q.23 — Mr. Rohit',
+        badges: [
+          { text: 'Past Exam Jan 25', tone: 'src' },
+          { text: 'AUDIT · 15 min', tone: 'audit' }
+        ],
+        sections: [
+          {
+            type: 'list',
+            items: [
+              'Resident, age 65, medical practitioner; opted out of Sec. 115BAC. I&E Net Profit: ₹8,59,000.',
+              'Credits: Consultation ₹22,00,000 · Salary from Care Hospital ₹1,80,000 · Rent from HP ₹78,000 · Foreign Dividend ₹10,000.',
+              'Debits: Staff Salary ₹8,20,000 · Admin ₹5,90,000 · Conveyance ₹24,000 · Power & Fuel ₹24,000 · Housing Loan Int. ₹1,00,000 · Son’s Ed. Loan Int. ₹26,000 · Sec. 35 Research ₹25,000.',
+              '(i) Salary = Basic ₹13,000/m + Transport ₹2,000/m; free medical treatment to son worth ₹1,00,000 in employer’s hospital.',
+              '(ii) 50% Ground Floor SOP; 50% First Floor let out from 01.10.2025 @ ₹10,000/m + ₹3,000/m power backup. Reconstruction loan ₹12,00,000 on 01.04.2025 (₹60,000 pre + ₹40,000 post = ₹1,00,000 interest). M.Tax: ₹4,000 (FY 24-25) + ₹6,000 (FY 25-26) = ₹10,000.',
+              '(iii) Sister-in-law salary ₹25,000/m (market ₹20,000/m); Conveyance incl. ₹12,000 hospital job; Power & Fuel incl. ₹6,000 tenant backup; Admin incl. ₹10,000 M.Tax; Clinic equipment Op. WDV ₹1,00,000 + ₹25,000 cash purchase on 28.08.2025; Granddaughter tuition fee ₹40,000; Son’s education loan principal ₹50,000 + interest ₹26,000.'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compute Total Income and Tax Liability (Regular Regime, Senior Citizen) for AY 2026-27.'
+          }
+        ],
+        solution: {
+          traps: [
+            'Sister-in-law NOT a Relative u/s 40A(2)',
+            'Cash Asset Purchase > ₹10k = Zero Actual Cost u/s 43(1)',
+            'SOP Reconstruction Interest capped at ₹30,000',
+            'Granddaughter Tuition Disallowed u/s 80C',
+            'Tenant Backup Taxed Net under IFOS'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Particulars', 'Amount (₹)'],
+              rightCols: [1],
+              rows: [
+                ['Salaries: ₹1,80,000 − ₹50,000 SD', '1,30,000'],
+                ['Less: HP Loss set off [LOP (₹60k − ₹5k − ₹16.5k − ₹50k = −₹11,500) + SOP int capped −₹30,000]', '(41,500)'],
+                ['Net Salary after HP set-off', '88,500'],
+                ['PGBP: NP ₹8,59,000 + Add-backs ₹1,54,000 − Dep ₹15,000 − Non-bus credits ₹2,68,000', '7,30,000'],
+                ['IFOS: Backup net (₹18,000 − ₹6,000) ₹12,000 + Foreign Div ₹10,000', '22,000'],
+                ['Gross Total Income', '8,40,500'],
+                ['Less: Deduction u/s 80E (Son’s Ed. Loan Interest)', '(26,000)'],
+                ['Total Income', '8,14,500'],
+                ['Tax (Senior Citizen): 0–3L Nil | 3–5L ₹10,000 | 5–8.145L ₹62,900', '72,900'],
+                ['Add: HEC @ 4%', '2,916']
+              ],
+              totalRow: ['Tax Payable (₹75,816 → Rounded)', '75,820']
+            }
+          ],
+          verdict: 'Total Income ₹8,14,500 · Net Tax Liability ₹75,820 (rounded).'
+        }
+      },
+      {
+        id: 'q27',
+        category: 'core',
+        minutes: 10,
+        title: 'Q.27 — Mr. Shiva (Capital Gains)',
+        badges: [
+          { text: 'SM', tone: 'src' },
+          { text: 'AUDIT · 10 min', tone: 'audit' },
+          { text: 'Corrected: AY 2026-27 | CII 376', tone: 'amber' }
+        ],
+        sections: [
+          {
+            type: 'list',
+            items: [
+              'Purchased HP on 15.02.1979 for ₹3,24,000 + Stamp Duty @ 10% on ₹3,50,000 (₹35,000).',
+              'Advance forfeited: Apr 2008 ₹1,11,000 (Mohan) · May 2015 ₹1,51,000 (Deepshikha).',
+              '1st floor constructed Aug 2015: ₹3,90,000.',
+              'Agreement on 15.11.2025 for ₹30,50,000 (₹1,50,000 A/c payee advance); transferred 20.02.2026; brokerage 1% of actual sale consideration.',
+              '01.04.2001: FMV ₹11,85,000 / SDV ₹10,70,000.',
+              'SDV: ₹39,00,000 (15.11.2025) and ₹41,00,000 (20.02.2026). BEL exhausted.',
+              'CII: 2001-02 = 100 · 2015-16 = 254 · 2025-26 = 376.'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compute LTCG and Tax Liability comparing 12.5% (without indexation) vs. 20% (with indexation).'
+          }
+        ],
+        solution: {
+          traps: [
+            '01.04.2001 FMV capped at SDV (₹10.7L)',
+            'Pre-2014 Forfeiture Deducted from COA; Post-2014 Ignored',
+            'Brokerage = 1% of Actual ₹30.5L (Not SDV)',
+            'Indexation Loss = Nil Tax, Zero Carry Forward'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Particulars', 'Without Idx (12.5%)', 'With Idx (20%)'],
+              rightCols: [1, 2],
+              rows: [
+                ['FVOC (SDV on agreement date 15.11.2025)', '39,00,000', '39,00,000'],
+                ['Less: Brokerage (1% of actual ₹30,50,000)', '(30,500)', '(30,500)'],
+                ['Net Consideration', '38,69,500', '38,69,500'],
+                ['Less: COA / ICOA (₹10.7L − ₹1.11L = ₹9.59L × 376/100)', '(9,59,000)', '(36,05,840)'],
+                ['Less: COI / ICOI (₹3.90L × 376/254)', '(3,90,000)', '(5,77,323)'],
+                ['LTCG / (LTCL)', '25,20,500', '(3,13,663)'],
+                ['Tax before Cess', '3,15,063', 'Nil'],
+                ['Add: HEC @ 4%', '12,603', 'Nil']
+              ],
+              totalRow: ['Total Tax Payable', '3,27,666', 'Nil']
+            }
+          ],
+          verdict: 'Opt for 20% with indexation — Tax is Nil (LTCL of ₹3,13,663 cannot be set off or carried forward).'
+        }
+      },
+      {
+        id: 'q30',
+        category: 'core',
+        minutes: 10,
+        title: 'Q.30 — Mr. Sanju',
+        badges: [
+          { text: 'Past Exam May 25', tone: 'src' },
+          { text: 'AUDIT · 10 min', tone: 'audit' }
+        ],
+        sections: [
+          {
+            type: 'list',
+            items: [
+              'Age 32; opted out of Sec. 115BAC.',
+              'F&O trading loss: (₹75,000) · Restaurant profit: ₹2,21,000 · 19% share of firm profit: ₹38,000.',
+              'Salary: ₹3,15,000 · SOP housing loan interest: ₹1,75,000 (Principal repaid: ₹1,20,000).',
+              'STCG: ₹82,000 · LTCG u/s 112A: ₹1,10,000 · LTCL u/s 112: (₹68,000).',
+              'Wife’s salary from XL & Co (no qualification): ₹2,40,000.',
+              'Medical insurance premium: ₹21,000 + preventive health check-up: ₹9,000.',
+              'B/f speculative loss (3rd yr): (₹26,000) · B/f STCL (4th yr): (₹52,000).'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compute Total Income and losses to be carried forward for AY 2026-27.'
+          }
+        ],
+        solution: {
+          traps: [
+            'F&O Loss = Non-Speculative',
+            '19% Share < 20% = No Substantial Interest (No Clubbing)',
+            '80D Overall Cap ₹25,000',
+            'B/f Speculative Loss Only Against Speculative Income'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Head / Particulars', 'Amount (₹)'],
+              rightCols: [1],
+              rows: [
+                ['Salaries: ₹3,15,000 − SOP interest ₹1,75,000', '1,40,000'],
+                ['PGBP: Restaurant ₹2,21,000 − F&O loss ₹75,000 (Firm share exempt u/s 10(2A))', '1,46,000'],
+                ['Capital Gains: STCG (₹82k − ₹52k b/f STCL = ₹30k) + LTCG 112A (₹1.10L − ₹68k LTCL = ₹42k)', '72,000'],
+                ['Gross Total Income', '3,58,000'],
+                ['Less: Deduction u/s 80C (Principal)', '(1,20,000)'],
+                ['Less: Deduction u/s 80D (₹21,000 + ₹9,000 capped)', '(25,000)']
+              ],
+              totalRow: ['Total Income', '2,13,000']
+            }
+          ],
+          verdict: 'Total Income ₹2,13,000 · Carry forward speculative business loss of ₹26,000.'
+        }
+      },
+      {
+        id: 'q20',
+        category: 'bonus',
+        minutes: 8,
+        title: 'Q.20 — Dr. Rohan',
+        badges: [
+          { text: 'Past Exam Nov 22', tone: 'src' },
+          { text: 'BONUS SKIM · 8 min', tone: 'bonus' }
+        ],
+        sections: [
+          {
+            type: 'list',
+            items: [
+              'Age 82, surgeon, cash basis, opted out of Sec. 115BAC.',
+              'Receipts: Hospital visit (net) ₹5,85,000 · Mar ’25 fees received Apr ’25 ₹85,000 · Yr fees ₹10,25,000 · Gifts from patients’ relatives ₹45,000 · Dividend (net) ₹18,900 · Painting honorarium (net) ₹22,500 · IT refund ₹12,100 (interest ₹1,500).',
+              'Payments: Staff salary ₹3,50,000 (incl. ₹60,000 cash to nurse sister) · Taxes/Ins ₹26,000 · Entertainment ₹1,10,000 (incl. ₹25,000 doctors’ dinner) · TV bought 21.09.2025, put to use 03.10.2025 ₹48,000 · Gift to DIL ₹60,000 (earned ₹10,000) · Repair loan interest ₹65,000 (incl. ₹40,000 residential) · Personal med exp ₹70,000 · PPF ₹55,000 · Nursing home ₹3,75,000 · Consulting ₹1,20,000 · PM CARES ₹10,000.',
+              'Opening WDV: Equipment ₹2,20,000 · Books ₹35,000 · Laptop ₹40,000.'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compare Regular Computation vs. Presumptive Taxation u/s 44ADA for AY 2026-27.'
+          }
+        ],
+        solution: {
+          traps: [
+            'Receipts & Payments Format',
+            'TV Put to Use 03.10.2025 = Exact 180 Days (Full 15% Dep)',
+            '82-Yr-Old gets ₹50k Medical Exp u/s 80D',
+            '3 Separate TDS Gross-ups (Refund Outcome)'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Particulars', 'Regular (₹)', 'Sec. 44ADA (₹)'],
+              rightCols: [1, 2],
+              rows: [
+                ['House Property (Residential loan int capped)', '(30,000)', '(30,000)'],
+                ['PGBP (GR ₹18.05L − Exp ₹9.46L − Dep ₹70,200 | 50%)', '7,88,800', '9,02,500'],
+                ['IFOS (Div ₹21k + Painting ₹25k + IT int ₹1.5k + DIL ₹10k)', '57,500', '57,500'],
+                ['Gross Total Income', '8,16,300', '9,30,000'],
+                ['Less: Ch. VI-A (80C ₹55k + 80D ₹50k + 80G ₹10k)', '(1,15,000)', '(1,15,000)'],
+                ['Total Income', '7,01,300', '8,15,000'],
+                ['Tax (Super Senior Citizen) + 4% HEC', '41,870', '65,520'],
+                ['Less: Total TDS (₹65,000 + ₹2,100 + ₹2,500)', '(69,600)', '(69,600)']
+              ],
+              totalRow: ['Net Refund Receivable', '27,730', '4,080']
+            }
+          ],
+          verdict: 'Regular computation is better — higher refund of ₹27,730 (saves ₹23,650 vs. 44ADA).'
+        }
+      },
+      {
+        id: 'q15',
+        category: 'bonus',
+        minutes: 7,
+        title: 'Q.15 — Mr. Amit',
+        badges: [
+          { text: 'MTP 24', tone: 'src' },
+          { text: 'BONUS SKIM · 7 min', tone: 'bonus' }
+        ],
+        sections: [
+          {
+            type: 'list',
+            items: [
+              'Furniture manufacturer, default regime u/s 115BAC. Net Profit: ₹50,85,000.',
+              'Credits: IT refund ₹30,000 (interest ₹4,570) · Warehousing receipts ₹22,50,000.',
+              'Adjustments: Brother excess salary ₹5,000 · Political souvenir ad ₹2,500 · Political donation by cheque ₹1,00,000 · GST penalty ₹5,300 · GST delayed interest ₹12,750.',
+              'Rural agri-warehouse building ₹20,00,000 (put to use 15.07.2025).',
+              'Book depreciation ₹1,07,250 vs. IT depreciation ₹65,000 (excl. warehouse).',
+              'Loan interest ₹80,000 paid to resident without TDS.'
+            ]
+          },
+          {
+            type: 'ask',
+            text: 'Compute Total Income and Tax Payable under Sec. 115BAC (check Marginal Relief).'
+          }
+        ],
+        solution: {
+          traps: [
+            'Sec. 35AD Disallowed under 115BAC (Claim 10% Normal Building Dep)',
+            'Marginal Relief Above ₹50L under 115BAC',
+            'GST Interest Allowed vs Penalty Disallowed',
+            'No 80GGC under 115BAC'
+          ],
+          blocks: [
+            {
+              type: 'table',
+              headers: ['Particulars', 'Amount (₹)'],
+              rightCols: [1],
+              rows: [
+                ['PGBP: NP ₹50,85,000 − IT refund ₹30,000 + Add-backs ₹2,44,050 (₹5k + ₹2.5k + ₹1L + ₹5.3k + ₹1,07,250 + ₹24k) − IT dep ₹65,000 − Warehouse dep ₹2,00,000', '50,34,050'],
+                ['IFOS: IT refund interest', '4,570'],
+                ['Total Income', '50,38,620'],
+                ['115BAC Slab Tax (₹10,91,586) + 10% Surcharge (₹1,09,159)', '12,00,745'],
+                ['Marginal Relief Cap: Tax on ₹50L (₹10,80,000) + Excess (₹38,620)', '11,18,620'],
+                ['Add: HEC @ 4%', '44,745']
+              ],
+              totalRow: ['Net Tax Payable (₹11,63,365 → Rounded)', '11,63,370']
+            }
+          ],
+          verdict: 'Marginal Relief applies — final tax payable is ₹11,63,370 (rounded).'
+        }
+      }
+    ]
   }
 ];
