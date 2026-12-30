@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS 21 — One-Page Adjustments Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*
+  Tier 3 · Utilitarian · Ultra-Compact 1-Page Exam Tear-Sheet
+  Hero: Minimal 1-line title + subtitle
+  Layout: Single high-density open reference matrix (Adjustment | Q. No. & Pg | Short Critical Note)
+  Fonts: Inter + JetBrains Mono (12px floor)
+  Palette: Crisp White (#FFFFFF), Deep Ink (#111827), Cobalt (#1E40AF), Slate Hairlines (#D1D5DB)
+  Image radius: 0px (no photos, 0 cards)
+*/
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #1D4ED8;
+  --accent-text: #1E40AF;
+  --group-bg: #F3F6FA;
+  --pad-x: clamp(20px, 6vw, 72px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  padding: 36px var(--pad-x) 52px;
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--mute);
+  margin: 0;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+thead th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  padding: 8px 12px 8px 6px;
+  border-bottom: 2px solid var(--ink);
+}
+
+tbody tr.grp td {
+  background: var(--group-bg);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  padding: 7px 8px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  letter-spacing: 0.01em;
+}
+
+tbody td {
+  padding: 8px 12px 8px 6px;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody tr:last-child td {
+  border-bottom: 2px solid var(--ink);
+}
+
+td.adj {
+  font-weight: 600;
+  color: var(--ink);
+  width: 27%;
+}
+
+td.qcol {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+  width: 15%;
+}
+
+td.qcol span {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+td.note {
+  width: 58%;
+}
+
+td.note strong {
+  color: var(--ink);
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.foot {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AS 21 — All Unique Adjustments Cheat Sheet</h1>
+    <p class="sub">CA Aakash Kandoi (Ed. 4) · 15 unique Qs only (routine duplicates excluded)</p>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Adjustment</th>
+          <th>Q. No. (Pg)</th>
+          <th>Short Critical Note / Exam Trap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="grp"><td colspan="3">1. PPE Revaluation &amp; Depreciation</td></tr>
+        <tr>
+          <td class="adj">Upward &amp; Downward Revaluation</td>
+          <td class="qcol">Q. 5<span>pg 20.8</span></td>
+          <td class="note">Gain/Loss → <strong>Capital Profit</strong>. Upward = short dep (<strong>deduct</strong> from Post-Acq P&amp;L); Downward = excess dep (<strong>add back</strong> to Post-Acq P&amp;L &amp; asset).</td>
+        </tr>
+        <tr>
+          <td class="adj">Mid-Year Upward Revaluation</td>
+          <td class="qcol">Q. 8<span>pg 20.16</span></td>
+          <td class="note">Deduct pre-acq dep first to get <strong>acquisition-date WDV</strong> (<span class="mono">1.5L − 7.5k = 1.425L</span>) before computing gain (<span class="mono">37.5k</span>). Charge addl. dep only for post-acq months (<span class="mono">1.5k</span>).</td>
+        </tr>
+        <tr>
+          <td class="adj">Mid-Year Downward Revaluation</td>
+          <td class="qcol">Q. 24<span>pg 20.47</span></td>
+          <td class="note">Same WDV rule (<span class="mono">2.5L − 12.5k = 2.375L → 2.2L</span> = <span class="mono">17.5k</span> Capital Loss); 6m dep savings (<span class="mono">+1.5k</span>) added to Post-Acq P&amp;L.</td>
+        </tr>
+        <tr>
+          <td class="adj">Missing Depreciation Rate</td>
+          <td class="qcol">Q. 11<span>pg 20.27</span></td>
+          <td class="note">Compare opening vs. closing PPE (<span class="mono">4,000 − 3,600 = 400 → 10%</span>) to extract the hidden rate before computing addl. dep on revaluation.</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">2. Bonus Shares, Dividends &amp; Share Capital</td></tr>
+        <tr>
+          <td class="adj">Bonus from Pre-Acq GR</td>
+          <td class="qcol">Q. 10<span>pg 20.23</span></td>
+          <td class="note">Reverse-work pre-bonus capital (<span class="mono">4,800 ÷ 8/5 = 3,000</span>). Holding %, Goodwill/CR, MI &amp; Cons. P&amp;L stay unchanged; never deduct CY GR transfer (<span class="mono">180</span>) from Pre-Acq P&amp;L.</td>
+        </tr>
+        <tr>
+          <td class="adj">Bonus from Post-Acq GR</td>
+          <td class="qcol">Q. 15<span>pg 20.37</span></td>
+          <td class="note"><strong>MI stays unchanged</strong>, but H's bonus share (<span class="mono">5.25L</span>) shifts Goodwill → Capital Reserve AND drops Cons. P&amp;L by the exact same amount. Pre-incorp profits = Capital Profit.</td>
+        </tr>
+        <tr>
+          <td class="adj">Pre-Acq Dividend Rectification</td>
+          <td class="qcol">Q. 8, 10<span>pg 20.16, 23</span></td>
+          <td class="note"><strong>100% dividend</strong> (<span class="mono">600L</span>) reduces S's Opening P&amp;L; <strong>only H's share %</strong> (<span class="mono">360L</span>) reduces H's P&amp;L &amp; Cost of Investment. Compute on pre-bonus capital. <em>Proposed only (AS 4) = ignore.</em></td>
+        </tr>
+        <tr>
+          <td class="adj">Outside Preference Shares</td>
+          <td class="qcol">Q. 11<span>pg 20.27</span></td>
+          <td class="note">100% outside Preference Share Capital (<span class="mono">1,000L</span>) goes straight into <strong>Minority Interest</strong>.</td>
+        </tr>
+        <tr>
+          <td class="adj">Opening Loss in Subsidiary</td>
+          <td class="qcol">Q. 13<span>pg 20.33</span></td>
+          <td class="note"><strong>Sign trap:</strong> <span class="mono">CY Profit = Closing Profit + Opening Loss</span> (<span class="mono">90k + 10k = 1L</span>). Split 1L pre/post, then net <span class="mono">−10k</span> inside Pre-Acq P&amp;L.</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">3. Unrealized Profit (URP) &amp; Inter-Company Eliminations</td></tr>
+        <tr>
+          <td class="adj">Downstream URP (H → S)</td>
+          <td class="qcol">Q. 10, 27<span>pg 20.23, 58</span></td>
+          <td class="note">Deduct <strong>100% from H's P&amp;L</strong> &amp; Consolidated Inventory (MI untouched; never in Cost of Control). Check <strong>on cost</strong> (<span class="mono">r/100+r</span>) vs. <strong>on SP</strong> (<span class="mono">r/100</span>, Q. 27).</td>
+        </tr>
+        <tr>
+          <td class="adj">Post-Acq Upstream URP (S → H)</td>
+          <td class="qcol">Q. 5, 24.1<span>pg 20.8, 51</span></td>
+          <td class="note">Deduct from <strong>S's Revenue Profit</strong> (auto-splits H% : MI%) &amp; 100% from Consolidated Inventory.</td>
+        </tr>
+        <tr>
+          <td class="adj">Pre-Acq Upstream URP (S → H)</td>
+          <td class="qcol">Q. 30<span>pg 20.63</span></td>
+          <td class="note">Sale happened <em>before</em> acquisition → deduct from <strong>S's Capital Profit</strong> (reduces Capital Reserve H% &amp; MI%) &amp; Current Assets.</td>
+        </tr>
+        <tr>
+          <td class="adj">Endorsed Bills Payable</td>
+          <td class="qcol">Q. 10<span>pg 20.23</span></td>
+          <td class="note">Eliminate <strong>only bills still held in hand</strong> (<span class="mono">45L</span>); endorsed/discounted bills are owed to outsiders—never knock off.</td>
+        </tr>
+        <tr>
+          <td class="adj">Cash in Transit</td>
+          <td class="qcol">Q. 13<span>pg 20.33</span></td>
+          <td class="note">Cancel matched mutual owing (<span class="mono">30k</span>); show the difference (<span class="mono">36k − 30k = 6k</span>) as <strong>Cash in Transit</strong> under Cash &amp; Cash Equivalents.</td>
+        </tr>
+        <tr>
+          <td class="adj">Inter-Company Debentures</td>
+          <td class="qcol">Q. 24.1<span>pg 20.51</span></td>
+          <td class="note">Knock off subsidiary debentures held by H (<span class="mono">280L</span>) against <strong>Long-Term Borrowings</strong> &amp; Non-Current Investments (Jan'26 PYQ).</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">4. Special AS 21 Paragraphs (High-ROI Standalone)</td></tr>
+        <tr>
+          <td class="adj">Excess MI Losses (Para 26)</td>
+          <td class="qcol">Q. 22<span>pg 20.43</span></td>
+          <td class="note"><strong>7× tested:</strong> Once MI hits NIL, H absorbs excess losses (<span class="mono">21k + 36k = 57k</span>) &amp; takes 100% of future MI profits until fully recouped. <strong>Goodwill stays constant.</strong></td>
+        </tr>
+        <tr>
+          <td class="adj">Uniform Policy Restatement</td>
+          <td class="qcol">Q. 23, 24<span>pg 20.45, 47</span></td>
+          <td class="note"><strong>Para 20–21:</strong> Adjust closing inv only (ignore opening); gross up debtors (<span class="mono">÷ 99%</span>, not <span class="mono">+1%</span>); write off deferred advt. Mid-year reversal splits pre/post (Q. 24).</td>
+        </tr>
+        <tr>
+          <td class="adj">Step Acquisition + Yield PC</td>
+          <td class="qcol">Q. 21<span>pg 20.42</span></td>
+          <td class="note">Goodwill = <span class="mono">(Old 46% cost + New 54% gross PC) − Net Assets</span> after PPE write-down. TDS &amp; deferred loan only explain discharge—never reduce PC.</td>
+        </tr>
+        <tr>
+          <td class="adj">AS 21 + AS 23 Combo &amp; 2/12m</td>
+          <td class="qcol">Q. 30<span>pg 20.63</span></td>
+          <td class="note">1 Feb acq → add only <strong>2/12m</strong> of S's Revenue &amp; RM (Para 15/22). Associate (25%) = <strong>Goodwill only</strong> (no line-by-line). Securities Premium = Capital Profit.</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">5. Consolidated Statement of Profit &amp; Loss</td></tr>
+        <tr>
+          <td class="adj">Sch. III P&amp;L Eliminations</td>
+          <td class="qcol">Q. 27<span>pg 20.58</span></td>
+          <td class="note">Knock off inter-co Sales, Consultancy, Royalty &amp; Brokerage from Revenue &amp; matching Expense. Net Loss on Investments &amp; Inter-co Dividend inside <strong>Other Income</strong>.</td>
+        </tr>
+        <tr>
+          <td class="adj">Dividend Appropriation</td>
+          <td class="qcol">Q. 26<span>pg 20.56</span></td>
+          <td class="note">Deduct H's % share of S's dividend (<span class="mono">240L</span>) from combined dividends paid so only H's dividend + MI's dividend leave the group.</td>
+        </tr>
+        <tr>
+          <td class="adj">Subsidiary Net Loss + Pref. Div</td>
+          <td class="qcol">Q. 28<span>pg 20.60</span></td>
+          <td class="note">Both MI's share of loss (<span class="mono">+1,800</span>) and 3m Pre-Acq Loss (<span class="mono">+1,800</span>) are <strong>added back</strong> in Cons. P&amp;L. Transfer 3m Pre-Acq Pref. Dividend (<span class="mono">3,500</span>) to Investment A/c.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="foot">Quick Notes-to-Accounts rule: Skip separate notes for straight 2-number additions with no sub-heads/adjustments—show <span class="mono">(H + S)</span> in brackets on the BS face.</p>
+</main>
+</body>
+</html>

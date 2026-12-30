@@ -52,6 +52,11 @@ const resetStrategyEdit = (id) => {
 const getStrategyCheckKeys = (s) => {
   const keys = [];
   if (Array.isArray(s.roadmap)) s.roadmap.forEach((_, i) => keys.push(`strat:${s.id}:rm:${i}`));
+  if (Array.isArray(s.cheatSheet)) {
+    s.cheatSheet.forEach((grp, gi) => {
+      (grp.rows || []).forEach((_, ri) => keys.push(`strat:${s.id}:cs:${gi}:${ri}`));
+    });
+  }
   if (Array.isArray(s.sections)) {
     s.sections.forEach((sec, si) => {
       (sec.items || []).forEach((_, ii) => keys.push(`strat:${s.id}:sec:${si}:${ii}`));
@@ -224,9 +229,12 @@ function strategyRow(sub, s) {
   const secCount = s.sections && s.sections.length
     ? `${s.sections.length} section${s.sections.length === 1 ? '' : 's'} · ${s.sections.reduce((n, sec) => n + (sec.items ? sec.items.length : 0), 0)} points`
     : '';
+  const csCount = s.cheatSheet && s.cheatSheet.length
+    ? `${s.cheatSheet.length} groups · ${s.cheatSheet.reduce((n, g) => n + (g.rows ? g.rows.length : 0), 0)} adjustments`
+    : '';
   const baseMeta = s.roadmap && s.roadmap.length
     ? `${s.roadmap.length} chapters${s.resourceOverview && s.resourceOverview.length ? ` · ${s.resourceOverview.length} resources` : ''}`
-    : secCount || s.subtitle || 'Tap to view strategy';
+    : csCount || secCount || s.subtitle || 'Tap to view strategy';
   const progText = innerKeys.length ? ` · ${innerDone}/${innerKeys.length} read` : '';
   return checkableRow(`#/strategies/${sub.id}/${s.id}`, 'data-row-check-strat', s.id, checked, esc(s.title), esc(`${baseMeta}${progText}`));
 }
@@ -327,6 +335,7 @@ function renderStrategy(app, sub, initial) {
           ${innerKeys.length ? `<div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>` : ''}
         </div>
 
+        ${(current.roadmap || current.sections || current.resourceOverview || current.plan || current.resources || current.examDay || typeof current.principle === 'string') ? `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             ${edited ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Customized</span>' : `<span class="${MUTED}">Tap Edit to modify cells directly</span>`}
@@ -339,7 +348,7 @@ function renderStrategy(app, sub, initial) {
               Edit
             </button>
           </div>
-        </div>
+        </div>` : ''}
         ${notice ? `<div class="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">${esc(notice)}</div>` : ''}
         ${strategyCard(current, checks)}
         <div class="${CARD} p-3.5 flex items-center justify-between gap-3 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
@@ -370,7 +379,8 @@ function renderStrategy(app, sub, initial) {
         window.scrollTo({ top: y, behavior: 'instant' });
       });
 
-      document.getElementById('stratEditBtn').addEventListener('click', () => {
+      const editBtn = document.getElementById('stratEditBtn');
+      if (editBtn) editBtn.addEventListener('click', () => {
         draft = cloneData(current);
         editing = true;
         confirmingReset = false;
@@ -704,12 +714,49 @@ function strategyCard(s, checks = getChecks()) {
       </ol>
     </section>`;
   }).join('') : '';
+  const cheatSheet = s.cheatSheet && s.cheatSheet.length ? `
+    <div class="overflow-x-auto rounded-xl border border-stone-200 dark:border-slate-700">
+      <table class="w-full text-left border-collapse text-[13px] min-w-[600px]">
+        <thead>
+          <tr class="bg-stone-100 dark:bg-slate-800 text-slate-900 dark:text-white">
+            <th class="w-10 px-2 py-2.5 text-center text-[11px] font-bold border-b-2 border-slate-900 dark:border-slate-600">✓</th>
+            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[26%]">Adjustment</th>
+            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[14%]">Q. No. (Pg)</th>
+            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600">Short Critical Note / Exam Trap</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${s.cheatSheet.map((grp, gIdx) => `
+            <tr class="bg-indigo-50/80 dark:bg-indigo-950/40 border-y border-stone-200 dark:border-slate-700">
+              <td colspan="4" class="px-3 py-2 text-xs font-extrabold tracking-wide text-indigo-800 dark:text-indigo-300">${esc(grp.group)}</td>
+            </tr>
+            ${(grp.rows || []).map((row, rIdx) => {
+              const ck = `strat:${s.id}:cs:${gIdx}:${rIdx}`;
+              const done = Boolean(checks[ck]);
+              const noteFormatted = String(row.noteHtml || '').replace(/class="cs-mono"/g, 'class="font-mono text-[12px] px-1 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100"');
+              return `
+              <tr class="border-b border-stone-200 dark:border-slate-800 align-top transition ${done ? 'bg-emerald-50/35 dark:bg-emerald-950/20' : 'bg-white dark:bg-slate-900/60'}">
+                <td class="px-2 py-2.5 text-center align-top">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${row.adj} unread` : `Mark ${row.adj} done`)}</td>
+                <td class="px-3 py-2.5 font-semibold leading-snug ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(row.adj)}</td>
+                <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-indigo-700 dark:text-indigo-300'}">
+                  ${esc(row.q)}
+                  ${row.pg ? `<span class="block font-normal text-[11px] text-slate-500 dark:text-slate-400">${esc(row.pg)}</span>` : ''}
+                </td>
+                <td class="px-3 py-2.5 leading-relaxed ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'} [&_strong]:text-slate-900 dark:[&_strong]:text-white">${noteFormatted}</td>
+              </tr>`;
+            }).join('')}
+          `).join('')}
+        </tbody>
+      </table>
+    </div>` : '';
+  const footnote = s.footnote ? `
+    <div class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">${esc(s.footnote)}</div>` : '';
   return `<article class="${CARD} p-4 space-y-4">
     <div>
       <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(s.title)}</h3>
       ${s.subtitle ? `<p class="${MUTED} mt-0.5">${esc(s.subtitle)}</p>` : ''}
     </div>
-    ${roadmap}${overview}${principle}${sections}
+    ${roadmap}${cheatSheet}${overview}${principle}${sections}${footnote}
     ${part('plan', 'How I will study', s.plan)}${part('resources', 'Resources', s.resources)}${part('examDay', 'Exam day', s.examDay)}
   </article>`;
 }

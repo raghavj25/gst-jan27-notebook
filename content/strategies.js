@@ -413,5 +413,172 @@ window.STRATEGIES = [
         ]
       }
     ]
+  },
+  {
+    id: 'ac-as21-adjustments-cheatsheet',
+    subject: 'accounts',
+    chapter: 'AS 21',
+    title: 'AS 21 — All Unique Adjustments Cheat Sheet',
+    subtitle: 'CA Aakash Kandoi (Ed. 4) · 15 unique Qs only (routine duplicates excluded)',
+    cheatSheet: [
+      {
+        group: '1. PPE Revaluation & Depreciation',
+        rows: [
+          {
+            adj: 'Upward & Downward Revaluation',
+            q: 'Q. 5',
+            pg: 'pg 20.8',
+            noteHtml: 'Gain/Loss → <strong>Capital Profit</strong>. Upward = short dep (<strong>deduct</strong> from Post-Acq P&amp;L); Downward = excess dep (<strong>add back</strong> to Post-Acq P&amp;L &amp; asset).'
+          },
+          {
+            adj: 'Mid-Year Upward Revaluation',
+            q: 'Q. 8',
+            pg: 'pg 20.16',
+            noteHtml: 'Deduct pre-acq dep first to get <strong>acquisition-date WDV</strong> (<code class="cs-mono">1.5L − 7.5k = 1.425L</code>) before computing gain (<code class="cs-mono">37.5k</code>). Charge addl. dep only for post-acq months (<code class="cs-mono">1.5k</code>).'
+          },
+          {
+            adj: 'Mid-Year Downward Revaluation',
+            q: 'Q. 24',
+            pg: 'pg 20.47',
+            noteHtml: 'Same WDV rule (<code class="cs-mono">2.5L − 12.5k = 2.375L → 2.2L</code> = <code class="cs-mono">17.5k</code> Capital Loss); 6m dep savings (<code class="cs-mono">+1.5k</code>) added to Post-Acq P&amp;L.'
+          },
+          {
+            adj: 'Missing Depreciation Rate',
+            q: 'Q. 11',
+            pg: 'pg 20.27',
+            noteHtml: 'Compare opening vs. closing PPE (<code class="cs-mono">4,000 − 3,600 = 400 → 10%</code>) to extract the hidden rate before computing addl. dep on revaluation.'
+          }
+        ]
+      },
+      {
+        group: '2. Bonus Shares, Dividends & Share Capital',
+        rows: [
+          {
+            adj: 'Bonus from Pre-Acq GR',
+            q: 'Q. 10',
+            pg: 'pg 20.23',
+            noteHtml: 'Reverse-work pre-bonus capital (<code class="cs-mono">4,800 ÷ 8/5 = 3,000</code>). Holding %, Goodwill/CR, MI &amp; Cons. P&amp;L stay unchanged; never deduct CY GR transfer (<code class="cs-mono">180</code>) from Pre-Acq P&amp;L.'
+          },
+          {
+            adj: 'Bonus from Post-Acq GR',
+            q: 'Q. 15',
+            pg: 'pg 20.37',
+            noteHtml: '<strong>MI stays unchanged</strong>, but H\'s bonus share (<code class="cs-mono">5.25L</code>) shifts Goodwill → Capital Reserve AND drops Cons. P&amp;L by the exact same amount. Pre-incorp profits = Capital Profit.'
+          },
+          {
+            adj: 'Pre-Acq Dividend Rectification',
+            q: 'Q. 8, 10',
+            pg: 'pg 20.16, 23',
+            noteHtml: '<strong>100% dividend</strong> (<code class="cs-mono">600L</code>) reduces S\'s Opening P&amp;L; <strong>only H\'s share %</strong> (<code class="cs-mono">360L</code>) reduces H\'s P&amp;L &amp; Cost of Investment. Compute on pre-bonus capital. <em>Proposed only (AS 4) = ignore.</em>'
+          },
+          {
+            adj: 'Outside Preference Shares',
+            q: 'Q. 11',
+            pg: 'pg 20.27',
+            noteHtml: '100% outside Preference Share Capital (<code class="cs-mono">1,000L</code>) goes straight into <strong>Minority Interest</strong>.'
+          },
+          {
+            adj: 'Opening Loss in Subsidiary',
+            q: 'Q. 13',
+            pg: 'pg 20.33',
+            noteHtml: '<strong>Sign trap:</strong> <code class="cs-mono">CY Profit = Closing Profit + Opening Loss</code> (<code class="cs-mono">90k + 10k = 1L</code>). Split 1L pre/post, then net <code class="cs-mono">−10k</code> inside Pre-Acq P&amp;L.'
+          }
+        ]
+      },
+      {
+        group: '3. Unrealized Profit (URP) & Inter-Company Eliminations',
+        rows: [
+          {
+            adj: 'Downstream URP (H → S)',
+            q: 'Q. 10, 27',
+            pg: 'pg 20.23, 58',
+            noteHtml: 'Deduct <strong>100% from H\'s P&amp;L</strong> &amp; Consolidated Inventory (MI untouched; never in Cost of Control). Check <strong>on cost</strong> (<code class="cs-mono">r/100+r</code>) vs. <strong>on SP</strong> (<code class="cs-mono">r/100</code>, Q. 27).'
+          },
+          {
+            adj: 'Post-Acq Upstream URP (S → H)',
+            q: 'Q. 5, 24.1',
+            pg: 'pg 20.8, 51',
+            noteHtml: 'Deduct from <strong>S\'s Revenue Profit</strong> (auto-splits H% : MI%) &amp; 100% from Consolidated Inventory.'
+          },
+          {
+            adj: 'Pre-Acq Upstream URP (S → H)',
+            q: 'Q. 30',
+            pg: 'pg 20.63',
+            noteHtml: 'Sale happened <em>before</em> acquisition → deduct from <strong>S\'s Capital Profit</strong> (reduces Capital Reserve H% &amp; MI%) &amp; Current Assets.'
+          },
+          {
+            adj: 'Endorsed Bills Payable',
+            q: 'Q. 10',
+            pg: 'pg 20.23',
+            noteHtml: 'Eliminate <strong>only bills still held in hand</strong> (<code class="cs-mono">45L</code>); endorsed/discounted bills are owed to outsiders—never knock off.'
+          },
+          {
+            adj: 'Cash in Transit',
+            q: 'Q. 13',
+            pg: 'pg 20.33',
+            noteHtml: 'Cancel matched mutual owing (<code class="cs-mono">30k</code>); show the difference (<code class="cs-mono">36k − 30k = 6k</code>) as <strong>Cash in Transit</strong> under Cash &amp; Cash Equivalents.'
+          },
+          {
+            adj: 'Inter-Company Debentures',
+            q: 'Q. 24.1',
+            pg: 'pg 20.51',
+            noteHtml: 'Knock off subsidiary debentures held by H (<code class="cs-mono">280L</code>) against <strong>Long-Term Borrowings</strong> &amp; Non-Current Investments (Jan\'26 PYQ).'
+          }
+        ]
+      },
+      {
+        group: '4. Special AS 21 Paragraphs (High-ROI Standalone)',
+        rows: [
+          {
+            adj: 'Excess MI Losses (Para 26)',
+            q: 'Q. 22',
+            pg: 'pg 20.43',
+            noteHtml: '<strong>7× tested:</strong> Once MI hits NIL, H absorbs excess losses (<code class="cs-mono">21k + 36k = 57k</code>) &amp; takes 100% of future MI profits until fully recouped. <strong>Goodwill stays constant.</strong>'
+          },
+          {
+            adj: 'Uniform Policy Restatement',
+            q: 'Q. 23, 24',
+            pg: 'pg 20.45, 47',
+            noteHtml: '<strong>Para 20–21:</strong> Adjust closing inv only (ignore opening); gross up debtors (<code class="cs-mono">÷ 99%</code>, not <code class="cs-mono">+1%</code>); write off deferred advt. Mid-year reversal splits pre/post (Q. 24).'
+          },
+          {
+            adj: 'Step Acquisition + Yield PC',
+            q: 'Q. 21',
+            pg: 'pg 20.42',
+            noteHtml: 'Goodwill = <code class="cs-mono">(Old 46% cost + New 54% gross PC) − Net Assets</code> after PPE write-down. TDS &amp; deferred loan only explain discharge—never reduce PC.'
+          },
+          {
+            adj: 'AS 21 + AS 23 Combo & 2/12m',
+            q: 'Q. 30',
+            pg: 'pg 20.63',
+            noteHtml: '1 Feb acq → add only <strong>2/12m</strong> of S\'s Revenue &amp; RM (Para 15/22). Associate (25%) = <strong>Goodwill only</strong> (no line-by-line). Securities Premium = Capital Profit.'
+          }
+        ]
+      },
+      {
+        group: '5. Consolidated Statement of Profit & Loss',
+        rows: [
+          {
+            adj: 'Sch. III P&L Eliminations',
+            q: 'Q. 27',
+            pg: 'pg 20.58',
+            noteHtml: 'Knock off inter-co Sales, Consultancy, Royalty &amp; Brokerage from Revenue &amp; matching Expense. Net Loss on Investments &amp; Inter-co Dividend inside <strong>Other Income</strong>.'
+          },
+          {
+            adj: 'Dividend Appropriation',
+            q: 'Q. 26',
+            pg: 'pg 20.56',
+            noteHtml: 'Deduct H\'s % share of S\'s dividend (<code class="cs-mono">240L</code>) from combined dividends paid so only H\'s dividend + MI\'s dividend leave the group.'
+          },
+          {
+            adj: 'Subsidiary Net Loss + Pref. Div',
+            q: 'Q. 28',
+            pg: 'pg 20.60',
+            noteHtml: 'Both MI\'s share of loss (<code class="cs-mono">+1,800</code>) and 3m Pre-Acq Loss (<code class="cs-mono">+1,800</code>) are <strong>added back</strong> in Cons. P&amp;L. Transfer 3m Pre-Acq Pref. Dividend (<code class="cs-mono">3,500</code>) to Investment A/c.'
+          }
+        ]
+      }
+    ],
+    footnote: 'Quick Notes-to-Accounts rule: Skip separate notes for straight 2-number additions with no sub-heads/adjustments—show (H + S) in brackets on the BS face.'
   }
 ];
