@@ -746,6 +746,17 @@ window.STRATEGIES = [
             "noteHtml": "Both MI's share of loss (<code class=\"cs-mono\">+1,800</code>) and 3m Pre-Acq Loss (<code class=\"cs-mono\">+1,800</code>) are <strong>added back</strong> in Cons. P&amp;L. Transfer 3m Pre-Acq Pref. Dividend (<code class=\"cs-mono\">3,500</code>) to Investment A/c."
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Jan'27",
+        "rows": [
+          {
+            "adj": "Significant Influence & Resale Exemption",
+            "q": "RTP Jan'27 Q. 1 (MCQ)",
+            "pg": "",
+            "noteHtml": "<strong>18% + board seat</strong> where decisions need <strong>3/4th majority</strong> &amp; no active participation = <span class=\"cs-trap\">NO significant influence</span>. <strong>25% held for resale within 6 months</strong> = <strong>exempt</strong> from Equity Method."
+          }
+        ]
       }
     ],
     "footnote": "Quick Notes-to-Accounts rule: Skip separate notes for straight 2-number additions with no sub-heads/adjustments—show (H + S) in brackets on the BS face.",
@@ -1251,6 +1262,17 @@ window.STRATEGIES = [
             "noteHtml": "Deduct By-Product NRV (<code class=\"cs-mono\">SP &minus; sep. proc &minus; packing = 1,09,000</code>; <span class=\"cs-trap\">ignore</span> \"profit of 8,000\" distractor!) &amp; Scrap (<code class=\"cs-mono\">5,000</code>) from Joint Cost &rarr; split on Output Sales Value. In Q.26, <span class=\"cs-trap\">exclude</span> FG godown rent (<code class=\"cs-mono\">15,000</code>) from FOH!"
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Sep'26",
+        "rows": [
+          {
+            "adj": "Custom Inventory vs Sundry Debtors",
+            "q": "RTP Sep'26 Q. 8",
+            "pg": "",
+            "noteHtml": "Custom inventory for a winding-up customer: <strong>AS 2 covers WIP + FG (<code class=\"cs-mono\">₹140L</code>) only</strong> — <span class=\"cs-trap\">exclude Sundry Debtors (<code class=\"cs-mono\">₹65L</code>)</span> (assess debtors for doubtful debts separately)."
+          }
+        ]
       }
     ]
   },
@@ -1500,6 +1522,17 @@ window.STRATEGIES = [
             "noteHtml": "Test dilution strictly on <strong>profit/loss from continuing operations</strong>. Consolidated Profit ₹40L → Basic ₹8, Diluted ₹6.66 (Dilutive). Standalone Loss ₹(2 Cr) → adding 1L free options cuts loss/sh from ₹(40) to ₹(33.33) → <span class=\"cs-trap\">Anti-dilutive! Report Diluted = ₹(40)</span>."
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Sep'26",
+        "rows": [
+          {
+            "adj": "Vested Unexercised ESOPs",
+            "q": "RTP Sep'26 Q. 18",
+            "pg": "",
+            "noteHtml": "<strong>Vested, unexercised ESOPs</strong> stay out of Basic EPS (<strong>Diluted only</strong>)."
+          }
+        ]
       }
     ]
   },
@@ -1744,6 +1777,17 @@ window.STRATEGIES = [
             "noteHtml": "Profit = 25% on cost capped at ₹22 Cr. If actual cost = ₹25 Cr, price caps at ₹22 + ₹5.50 = <strong>₹27.50 Cr</strong> → actual profit drops to <strong>₹2.50 Cr</strong>."
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Jan'27",
+        "rows": [
+          {
+            "adj": "Contract Segmentation",
+            "q": "RTP Jan'27 Q. 11(i)",
+            "pg": "",
+            "noteHtml": "<strong>Contract segmentation:</strong> Separate proposals + separate values/timelines inside one single agreement = treat as <strong>3 separate contracts</strong>."
+          }
+        ]
       }
     ]
   },
@@ -1810,6 +1854,17 @@ window.STRATEGIES = [
             "q": "Q. 8, 14",
             "pg": "pg 13.4, 13.6",
             "noteHtml": "<strong>LT → Current:</strong> Lower of Cost &amp; Carrying Amt (<span class=\"cs-trap\">ignore Fair Value!</span>). <strong>Current → LT:</strong> Lower of Cost &amp; FV on <em>transfer date</em> (not BS date). Q.14: Strategic premium is part of cost (never separate); diminution other than temporary hits P&amp;L immediately (cannot defer over 5 yrs)."
+          }
+        ]
+      },
+      {
+        "group": "★ New from RTP Sep'26",
+        "rows": [
+          {
+            "adj": "Investment Property (Cost Model)",
+            "q": "RTP Sep'26 Q. 3 (MCQ)",
+            "pg": "",
+            "noteHtml": "<strong>Investment property</strong> (freehold building let out) is accounted under <strong>AS 13 at cost model</strong> — do <span class=\"cs-trap\">not</span> revalue to market value (<code class=\"cs-mono\">₹17.50L</code>)."
           }
         ]
       }
@@ -1926,6 +1981,17 @@ window.STRATEGIES = [
             "q": "Q.37",
             "pg": "pg 10.19",
             "noteHtml": "Exclude worker relocation &amp; inauguration. Net BC (8m @ 9% − ₹50k temp income) = ₹2.86L. <span class=\"cs-trap\">Trap:</span> Depn starts <strong>1 Jan (ready date)</strong>, not 1 Feb (prod. date): 3m split Building 75%/40y + Roof 25%/20y = <strong>₹43,888</strong>. CA = <strong>₹1,04,89,112</strong>."
+          }
+        ]
+      },
+      {
+        "group": "★ New from RTP Jan'27",
+        "rows": [
+          {
+            "adj": "Upward Revaluation After Prior Deficit",
+            "q": "RTP Jan'27 Q. 2 (MCQ)",
+            "pg": "",
+            "noteHtml": "Upward reval (<code class=\"cs-mono\">₹5L</code>) after prior downward reval (<code class=\"cs-mono\">₹2L</code> to P&amp;L): credit <strong>₹2L to P&amp;L first</strong>, only excess <strong>₹3L</strong> to Revaluation Reserve."
           }
         ]
       }
@@ -2098,6 +2164,17 @@ window.STRATEGIES = [
             "noteHtml": "<strong>Q.9:</strong> Disclose <em>only</em> transactions during relationship period (₹5L up to 30 Jun, not ₹15L after). <strong>Q.10:</strong> Normal/arm's length price still disclosed. <strong>NO RP / NO Disclosure:</strong> hotel manager w/o policy power (Q.17), common directors in individual capacity or 100% single customer (Q.23), KMP expense reimbursement ≠ remuneration (Q.26)."
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Sep'26",
+        "rows": [
+          {
+            "adj": "Zero-Charge RP Services",
+            "q": "RTP Sep'26 Q. 16",
+            "pg": "",
+            "noteHtml": "RP services at <strong>zero charge</strong> still require disclosure."
+          }
+        ]
       }
     ]
   },
@@ -2170,6 +2247,17 @@ window.STRATEGIES = [
             "q": "Q. 5",
             "pg": "pg 22.4",
             "noteHtml": "CA: 10L → 6L → 1L → Y3 share of loss ₹2L <span class=\"cs-trap\">restricted to ₹1L</span> → Closing CA = <strong>NIL</strong> (never negative under Equity Method)."
+          }
+        ]
+      },
+      {
+        "group": "★ New from RTP Jan'27",
+        "rows": [
+          {
+            "adj": "Significant Influence & Resale Exemption",
+            "q": "RTP Jan'27 Q. 1 (MCQ)",
+            "pg": "",
+            "noteHtml": "<strong>18% + board seat</strong> where decisions need <strong>3/4th majority</strong> &amp; no active participation = <span class=\"cs-trap\">NO significant influence</span>. <strong>25% held for resale within 6 months</strong> = <strong>exempt</strong> from Equity Method."
           }
         ]
       }
@@ -2296,6 +2384,17 @@ window.STRATEGIES = [
             "noteHtml": "<strong>Non-GC:</strong> PPE/Stock @ NRV, 100% write-off of deferred exp, book payable discount &amp; loan penalty. <strong>Capital Maint.:</strong> Hist. Cost vs CPP (<code class=\"cs-mono\">&times; Cl/Op Index</code>) vs Physical (<code class=\"cs-mono\">units &times; Cl. Repl. Price</code>). <strong>Scrapped machine binding contract (Q.16):</strong> Expense + Liability immediately. <strong>Sch. V Eff. Cap (Q.12):</strong> Excl. Reval. Reserve; less Investments &amp; P&amp;L (Dr)."
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Jan'27",
+        "rows": [
+          {
+            "adj": "AS vs Statute / Law Conflict",
+            "q": "RTP Jan'27 Q. 5",
+            "pg": "",
+            "noteHtml": "Conflict between AS and a <strong>statute/law</strong>: <span class=\"cs-trap\">statute overrides AS</span>; follow statute and disclose the deviation + financial impact."
+          }
+        ]
       }
     ]
   },
@@ -2370,6 +2469,17 @@ window.STRATEGIES = [
             "noteHtml": "<strong>Hedging (Q.13):</strong> Amortize premium/discount (<code class=\"cs-mono\">₹0.30 × $1L = ₹30k</code>) over life → ₹20k (2m) + ₹10k (1m). <strong>Speculation (Q.14):</strong> Ignore premium; MTM directly to P&amp;L (₹8,000 gain)."
           }
         ]
+      },
+      {
+        "group": "★ New from RTP Jan'27",
+        "rows": [
+          {
+            "adj": "Para 46A Option is Irrevocable",
+            "q": "RTP Jan'27 Q. 13",
+            "pg": "",
+            "noteHtml": "<strong>Para 46A is irrevocable:</strong> If you charged exchange differences to P&amp;L earlier, you <span class=\"cs-trap\">cannot selectively opt in</span> to capitalise a later forex gain to PPE."
+          }
+        ]
       }
     ]
   },
@@ -2396,6 +2506,17 @@ window.STRATEGIES = [
             "q": "Q. 8, 10, 17",
             "pg": "pg 16.5–10",
             "noteHtml": "<span class=\"cs-trap\">Q.10 Trap:</span> Segment assets <strong>exclude Deferred Tax Assets</strong> (deduct DTA from both segment &amp; total assets before 10% test). Q.8: Show Inter-Segment Eliminations column &amp; Unallocated HO Exp/Assets/Liab separately. Q.17: Allocate enterprise rev/exp in 5:4:2 + include inter-segment transactions."
+          }
+        ]
+      },
+      {
+        "group": "★ New from RTP Sep'26",
+        "rows": [
+          {
+            "adj": "Unit-Mismatch Trap",
+            "q": "RTP Sep'26 Q. 15",
+            "pg": "",
+            "noteHtml": "Watch <span class=\"cs-trap\">unit-mismatch trap</span> (<code class=\"cs-mono\">₹66,000</code> inter-segment profit inside a <code class=\"cs-mono\">₹ lakhs</code> table = <strong>₹0.66L</strong>)."
           }
         ]
       }
@@ -2486,6 +2607,83 @@ window.STRATEGIES = [
             "q": "Q. 4",
             "pg": "pg 26.6",
             "noteHtml": "Eliminate Investment in JV (₹2.5L) vs 50% of C's Share Capital (₹2.5L); add 50% of all other lines of C. BS Totals: A <strong>₹42.50L</strong>, B <strong>₹37.50L</strong>. <em>(Book Pg 26.7 mislabels B as A in Notes.)</em>"
+          }
+        ]
+      }
+    ],
+    "pdfs": [
+      {
+        "title": "AS 27 — Handwritten Notes (Joint Ventures)",
+        "meta": "14 pages · 6.6 MB · PDF",
+        "url": "./public/assets/aistudio/27._AS_27_9037347f.pdf",
+        "filename": "AS_27_Handwritten_Notes.pdf"
+      }
+    ]
+  },
+  {
+    "id": "ac-rtp-new-traps",
+    "subject": "accounts",
+    "chapter": "RTP New",
+    "label": "RTP Jan'27 & Sep'26",
+    "tone": "orange",
+    "title": "RTP Jan'27 & Sep'26 — New Traps (8 Items)",
+    "subtitle": "Only what's new across both RTPs (not in AK Ed. 4 LDRs)",
+    "cheatSheet": [
+      {
+        "group": "RTP Jan'27 — New Traps (5 Items)",
+        "rows": [
+          {
+            "adj": "AS 21/23",
+            "q": "RTP Jan'27 Q. 1 (MCQ)",
+            "pg": "",
+            "noteHtml": "<strong>18% + board seat</strong> where decisions need <strong>3/4th majority</strong> &amp; no active participation = <span class=\"cs-trap\">NO significant influence</span>. <strong>25% held for resale within 6 months</strong> = <strong>exempt</strong> from Equity Method."
+          },
+          {
+            "adj": "AS 10",
+            "q": "RTP Jan'27 Q. 2 (MCQ)",
+            "pg": "",
+            "noteHtml": "Upward reval (<code class=\"cs-mono\">₹5L</code>) after prior downward reval (<code class=\"cs-mono\">₹2L</code> to P&amp;L): credit <strong>₹2L to P&amp;L first</strong>, only excess <strong>₹3L</strong> to Revaluation Reserve."
+          },
+          {
+            "adj": "Applicability",
+            "q": "RTP Jan'27 Q. 5",
+            "pg": "",
+            "noteHtml": "Conflict between AS and a <strong>statute/law</strong>: <span class=\"cs-trap\">statute overrides AS</span>; follow statute and disclose the deviation + financial impact."
+          },
+          {
+            "adj": "AS 7",
+            "q": "RTP Jan'27 Q. 11(i)",
+            "pg": "",
+            "noteHtml": "<strong>Contract segmentation:</strong> Separate proposals + separate values/timelines inside one single agreement = treat as <strong>3 separate contracts</strong>."
+          },
+          {
+            "adj": "AS 11",
+            "q": "RTP Jan'27 Q. 13",
+            "pg": "",
+            "noteHtml": "<strong>Para 46A is irrevocable:</strong> If you charged exchange differences to P&amp;L earlier, you <span class=\"cs-trap\">cannot selectively opt in</span> to capitalise a later forex gain to PPE."
+          }
+        ]
+      },
+      {
+        "group": "RTP Sep'26 — New Traps (3 Rows)",
+        "rows": [
+          {
+            "adj": "AS 13",
+            "q": "RTP Sep'26 Q. 3 (MCQ)",
+            "pg": "",
+            "noteHtml": "<strong>Investment property</strong> (freehold building let out) is accounted under <strong>AS 13 at cost model</strong> — do <span class=\"cs-trap\">not</span> revalue to market value (<code class=\"cs-mono\">₹17.50L</code>)."
+          },
+          {
+            "adj": "AS 2",
+            "q": "RTP Sep'26 Q. 8",
+            "pg": "",
+            "noteHtml": "Custom inventory for a winding-up customer: <strong>AS 2 covers WIP + FG (<code class=\"cs-mono\">₹140L</code>) only</strong> — <span class=\"cs-trap\">exclude Sundry Debtors (<code class=\"cs-mono\">₹65L</code>)</span> (assess debtors for doubtful debts separately)."
+          },
+          {
+            "adj": "AS 18 / 20 / 17",
+            "q": "RTP Sep'26 Q. 16, 18, 15",
+            "pg": "",
+            "noteHtml": "<strong>AS 18 (Q. 16):</strong> RP services at <strong>zero charge</strong> still require disclosure. <strong>AS 20 (Q. 18):</strong> <strong>Vested, unexercised ESOPs</strong> stay out of Basic EPS (Diluted only). <strong>AS 17 (Q. 15):</strong> Watch <span class=\"cs-trap\">unit-mismatch trap</span> (<code class=\"cs-mono\">₹66,000</code> inter-segment profit inside a <code class=\"cs-mono\">₹ lakhs</code> table = <strong>₹0.66L</strong>)."
           }
         ]
       }

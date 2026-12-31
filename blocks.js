@@ -514,6 +514,15 @@ function renderStrategy(app, sub, initial) {
         confirmingClearChecks = false;
         draw();
       }));
+      app.querySelectorAll('details[data-pdf-preview]').forEach(det => det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        const slot = det.querySelector('[data-pdf-slot]');
+        if (!slot || slot.dataset.loaded) return;
+        const url = det.dataset.pdfPreview;
+        const title = det.dataset.pdfTitle || 'PDF Preview';
+        slot.innerHTML = `<iframe src="${esc(url)}#view=FitH" title="${esc(title)}" class="w-full h-[70vh] min-h-[420px] rounded-lg border border-stone-200 dark:border-slate-700 bg-white"></iframe>`;
+        slot.dataset.loaded = '1';
+      }));
       app.querySelectorAll('[data-strat-check]').forEach(btn => btn.addEventListener('click', () => {
         const y = window.scrollY;
         toggleCheck(btn.dataset.stratCheck);
@@ -955,14 +964,52 @@ function strategyCard(s, checks = getChecks()) {
   const articleCls = toneObj
     ? `rounded-2xl border p-4 space-y-4 ${toneObj.pageBg}`
     : `${CARD} p-4 space-y-4`;
+  const pdfCards = renderPdfAttachments(s, rowBorderCls);
   return `<article class="${articleCls}">
     <div>
       <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(s.title)}</h3>
       ${s.subtitle ? `<p class="${MUTED} mt-0.5">${esc(s.subtitle)}</p>` : ''}
     </div>
-    ${roadmap}${cheatSheet}${overview}${principle}${sections}${footnote}
+    ${pdfCards}${roadmap}${cheatSheet}${overview}${principle}${sections}${footnote}
     ${part('plan', 'How I will study', s.plan)}${part('resources', 'Resources', s.resources)}${part('examDay', 'Exam day', s.examDay)}
   </article>`;
+}
+
+function renderPdfAttachments(s, rowBorderCls) {
+  const list = s && Array.isArray(s.pdfs) ? s.pdfs : [];
+  if (!list.length) return '';
+  return `<div class="space-y-2">
+    ${list.map(pdf => {
+      const url = String(pdf.url || '');
+      const title = String(pdf.title || 'Attached PDF');
+      const dl = String(pdf.filename || 'notes.pdf');
+      return `<div class="rounded-xl border ${rowBorderCls || 'border-stone-200 dark:border-slate-700'} bg-white/80 dark:bg-slate-900/60 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="shrink-0 w-9 h-9 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center text-[10px] font-extrabold tracking-wide">PDF</span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-[13px] font-extrabold text-slate-900 dark:text-white truncate">${esc(title)}</div>
+              ${pdf.meta ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(pdf.meta)}</div>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${esc(url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition whitespace-nowrap">Open PDF</a>
+            <a href="${esc(url)}" download="${esc(dl)}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition whitespace-nowrap">Download</a>
+          </div>
+        </div>
+        <details data-pdf-preview="${esc(url)}" data-pdf-title="${esc(title)}" class="group">
+          <summary class="cursor-pointer select-none text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:underline list-none inline-flex items-center gap-1">
+            <span>Preview inside app</span>
+            <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div data-pdf-slot class="mt-2.5">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Loading PDF preview…</p>
+          </div>
+          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1.5">On phones, tap <strong>Open PDF</strong> or <strong>Download</strong> above for smooth pinch-to-zoom across all pages.</p>
+        </details>
+      </div>`;
+    }).join('')}
+  </div>`;
 }
 
 const TRIAGE_TIER_STYLES = {
@@ -1041,12 +1088,13 @@ function triageCard(s, triage, checks) {
   }).join('');
   const bonus = triage.bonusNote ? `
     <div class="rounded-xl border border-amber-200/90 dark:border-amber-500/25 bg-amber-50/75 dark:bg-amber-950/25 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950 dark:text-amber-200">${esc(triage.bonusNote)}</div>` : '';
+  const pdfCards = renderPdfAttachments(s, rowBorder);
   return `<article class="${articleCls}">
     <div>
       <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(triage.title)}</h3>
       ${triage.meta ? `<p class="${MUTED} mt-0.5">${esc(triage.meta)}</p>` : ''}
     </div>
-    ${groupsHtml}
+    ${pdfCards}${groupsHtml}
     ${bonus}
   </article>`;
 }
