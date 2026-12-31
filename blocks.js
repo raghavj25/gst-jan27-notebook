@@ -876,14 +876,54 @@ function strategyCard(s, checks = getChecks()) {
   const groupTextCls = toneObj ? toneObj.groupText : 'text-indigo-800 dark:text-indigo-300';
   const rowBorderCls = toneObj ? toneObj.rowBorder : 'border-stone-200/80 dark:border-slate-800';
   const rowBgCls = toneObj ? toneObj.rowBg : 'bg-white/75 dark:bg-slate-900/55';
+  const formatQCell = (row, done) => {
+    const qCls = done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-indigo-700 dark:text-indigo-300';
+    const pgCls = done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-500 dark:text-slate-400';
+    const stripPg = (val) => String(val || '').trim().replace(/^pg\.?\s+/i, '').trim();
+    const rawQ = String(row.q || '').trim();
+    const rawPg = stripPg(row.pg);
+    const hasInlinePg = /\(\d+(?:\.\d+)*(?:\s*[–-]\s*\d+(?:\.\d+)*)?\)/.test(rawQ);
+    if (!hasInlinePg) {
+      return `<div class="leading-snug"><span class="font-semibold ${qCls}">${esc(rawQ)}</span>${rawPg ? ` <span class="font-normal text-[10.5px] ${pgCls} whitespace-nowrap">(${esc(rawPg)})</span>` : ''}</div>`;
+    }
+    const parts = rawQ.split(/\s*·\s*/).flatMap((seg) => {
+      const s = seg.trim();
+      if (!s) return [];
+      if (s.startsWith('[')) return [s];
+      return s.split(/\s*,\s*(?=Q\.)/i).map(p => p.trim()).filter(Boolean);
+    });
+    const items = [];
+    let usedRowPg = false;
+    for (const part of parts) {
+      const m = part.match(/^(.*?)\s*\((\d+(?:\.\d+)*(?:\s*[–-]\s*\d+(?:\.\d+)*)?)\)\s*$/);
+      if (m) {
+        items.push({ q: m[1].trim(), pg: m[2].trim(), note: false });
+      } else if (/^\[/.test(part)) {
+        items.push({ q: part, pg: '', note: true });
+      } else {
+        const usePg = (!usedRowPg && rawPg) ? rawPg : '';
+        if (usePg) usedRowPg = true;
+        items.push({ q: part, pg: usePg, note: false });
+      }
+    }
+    if (!usedRowPg && rawPg) {
+      items[items.length - 1].pg = items[items.length - 1].pg
+        ? `${items[items.length - 1].pg}, ${rawPg}`
+        : rawPg;
+    }
+    return items.map((it, idx) => `
+      <div class="${idx > 0 ? 'mt-1 ' : ''}leading-snug">
+        <span class="${it.note ? `font-normal text-[10.5px] ${pgCls}` : `font-semibold ${qCls}`}">${esc(it.q)}</span>${it.pg ? ` <span class="font-normal text-[10.5px] ${pgCls} whitespace-nowrap">(${esc(it.pg)})</span>` : ''}
+      </div>`).join('');
+  };
   const cheatSheet = s.cheatSheet && s.cheatSheet.length ? `
     <div class="overflow-x-auto rounded-xl border ${toneObj ? 'tone-table-wrap ' : ''}border-stone-200 dark:border-slate-700">
-      <table class="w-full text-left border-collapse text-[13px] min-w-[600px]">
+      <table class="w-full table-fixed text-left border-collapse text-[13px] min-w-[560px]">
         <thead>
           <tr class="${toneObj ? 'tone-thead ' : ''}bg-stone-100/95 dark:bg-slate-800 text-slate-900 dark:text-white">
-            <th class="w-10 px-2 py-2.5 text-center text-[11px] font-bold border-b-2 border-slate-900 dark:border-slate-600">✓</th>
-            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[26%]">Adjustment</th>
-            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[14%]">Q. No. (Pg)</th>
+            <th class="w-9 px-2 py-2.5 text-center text-[11px] font-bold border-b-2 border-slate-900 dark:border-slate-600">✓</th>
+            <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[22%]">Adjustment</th>
+            <th class="px-2 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[20%]">Q. No. (Pg)</th>
             <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600">Short Critical Note / Exam Trap</th>
           </tr>
         </thead>
@@ -901,12 +941,9 @@ function strategyCard(s, checks = getChecks()) {
               return `
               <tr class="border-b ${rowBorderCls} align-top transition ${done ? 'bg-emerald-50/45 dark:bg-emerald-950/25' : rowBgCls}">
                 <td class="px-2 py-2.5 text-center align-top">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${row.adj} unread` : `Mark ${row.adj} done`)}</td>
-                <td class="px-3 py-2.5 font-semibold leading-snug ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(row.adj)}</td>
-                <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-indigo-700 dark:text-indigo-300'}">
-                  ${esc(row.q)}
-                  ${row.pg ? `<span class="block font-normal text-[11px] text-slate-500 dark:text-slate-400">${esc(row.pg)}</span>` : ''}
-                </td>
-                <td class="px-3 py-2.5 leading-relaxed ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'} [&_strong]:text-slate-900 dark:[&_strong]:text-white">${noteFormatted}</td>
+                <td class="px-3 py-2.5 font-semibold leading-snug break-words ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(row.adj)}</td>
+                <td class="px-2 py-2.5 font-mono text-[11px] leading-snug break-words">${formatQCell(row, done)}</td>
+                <td class="px-3 py-2.5 leading-relaxed break-words ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'} [&_strong]:text-slate-900 dark:[&_strong]:text-white">${noteFormatted}</td>
               </tr>`;
             }).join('')}
           `).join('')}
