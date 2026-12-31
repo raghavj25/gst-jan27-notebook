@@ -137,10 +137,12 @@
     html[data-chapter-tone] body { background-color: var(--ct-body) !important; }
     html[data-chapter-tone] header { background-color: var(--ct-header) !important; border-bottom-color: var(--ct-header-border) !important; }
     html[data-chapter-tone] #backBtn,
+    html[data-chapter-tone] #alarmyBtn,
     html[data-chapter-tone] #syncBtn,
     html[data-chapter-tone] #reloadBtn,
     html[data-chapter-tone] #themeBtn { background-color: var(--ct-btn) !important; }
     html[data-chapter-tone] #backBtn:hover,
+    html[data-chapter-tone] #alarmyBtn:hover,
     html[data-chapter-tone] #syncBtn:hover,
     html[data-chapter-tone] #reloadBtn:hover,
     html[data-chapter-tone] #themeBtn:hover { background-color: var(--ct-btn-hover) !important; }
@@ -191,16 +193,19 @@
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
             <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">CA Inter · Jan 2027</h1>
-            <span id="appVersion" class="shrink-0 text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 select-none">v55</span>
+            <span id="appVersion" class="shrink-0 text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 select-none">v56</span>
           </div>
           <p id="headerSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">4 Subjects · Read-Along Notes</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <a id="alarmyBtn" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=droom.sleepIfUCan;end" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Open Alarmy app" title="Open Alarmy">
+          <svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5M12 20a7 7 0 100-14 7 7 0 000 14zM5.5 3.5L3 6M18.5 3.5L21 6"/></svg>
+        </a>
         <button id="syncBtn" type="button" class="shrink-0 h-9 px-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center gap-1.5 transition" aria-label="Sign in to sync across devices">
           <svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
         </button>
-        <button id="reloadBtn" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Clear cache and reload app" title="Clear cache &amp; reload">
+        <button id="reloadBtn" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Check for updates and reload app" title="Check for updates &amp; reload">
           <svg id="reloadIcon" class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         </button>
         <button id="themeBtn" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Toggle dark mode"></button>
