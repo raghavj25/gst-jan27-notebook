@@ -144,6 +144,34 @@
     html[data-chapter-tone] .tone-thead { background-color: var(--ct-thead) !important; }
     html[data-chapter-tone] .tone-thead th { border-bottom-color: var(--ct-thead-line) !important; }
     html[data-chapter-tone] .tone-table-wrap { border-color: var(--ct-card-border) !important; }
+
+    /* Crisp dark-mode contrast between regular note prose and bold highlights */
+    .dark .cs-note:not(.line-through),
+    .dark .seg-note {
+      color: #b4c0cf;
+    }
+    .dark .cs-note:not(.line-through) strong:not(.cs-trap-inline),
+    .dark .seg-note strong,
+    .dark .strip-note strong {
+      color: #ffffff;
+      font-weight: 700;
+      background: rgba(253, 224, 71, 0.14);
+      padding: 0 0.2em;
+      border-radius: 0.22rem;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .dark .cs-note:not(.line-through) strong.text-rose-700,
+    .dark .cs-note:not(.line-through) .text-rose-400 strong,
+    .dark .cs-note:not(.line-through) strong.dark\:text-rose-400 {
+      color: rgb(251, 113, 133);
+      background: rgba(244, 63, 94, 0.16);
+    }
+    .dark .cs-note.line-through strong {
+      color: inherit;
+      background: none;
+      padding: 0;
+    }
   </style>
 </head>
 <body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
@@ -175,7 +203,7 @@
   <script src="./content/quizzes.js"></script>
   <script src="./content/strategies.js"></script>
   <script src="./content/accounts_triage.js"></script>
-  <script src="./blocks.js?v=28"></script>
+  <script src="./blocks.js?v=29"></script>
   <script type="module" src="./sync.js?v=4"></script>
   <script>
     // =========================================================================
@@ -1772,14 +1800,14 @@
                   ${viewMode === 'full' ? `<div class="rounded-lg bg-stone-100 dark:bg-slate-800 px-3 py-2 text-[11.5px] text-slate-600 dark:text-slate-300">Showing short notes for this recording (re-upload its .m4a if you want the exact word-for-word transcript).</div>` : ''}
                   <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 p-3">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">60-sec Cheat Strip</div>
-                    <div class="text-[13.5px] leading-relaxed text-amber-950 dark:text-amber-100">${t.cheatStrip}</div>
+                    <div class="strip-note text-[13.5px] leading-relaxed text-amber-950 dark:text-amber-100/80">${t.cheatStrip}</div>
                   </div>
 
                   <div class="space-y-2.5 pt-1">
                     ${t.segments.map(seg => `
                       <div class="flex items-start gap-2.5">
                         <span class="ts-pill shrink-0 mt-1">${seg.ts}</span>
-                        <div class="text-[14px] leading-relaxed text-slate-700 dark:text-slate-200 min-w-0">
+                        <div class="seg-note text-[14px] leading-relaxed text-slate-700 dark:text-slate-300 min-w-0">
                           ${(seg.badges || []).length ? `<span class="inline-flex gap-1 mr-1 align-middle">${seg.badges.map(badgeHtml).join('')}</span>` : ''}
                           ${seg.html}
                         </div>

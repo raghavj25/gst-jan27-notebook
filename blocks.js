@@ -943,7 +943,7 @@ function strategyCard(s, checks = getChecks()) {
                 <td class="px-2 py-2.5 text-center align-top">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${row.adj} unread` : `Mark ${row.adj} done`)}</td>
                 <td class="px-3 py-2.5 font-semibold leading-snug break-words ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(row.adj)}</td>
                 <td class="px-2 py-2.5 font-mono text-[11px] leading-snug break-words">${formatQCell(row, done)}</td>
-                <td class="px-3 py-2.5 leading-relaxed break-words ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'} [&_strong]:text-slate-900 dark:[&_strong]:text-white">${noteFormatted}</td>
+                <td class="cs-note px-3 py-2.5 leading-relaxed break-words ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'} [&_strong]:text-slate-900 dark:[&_strong]:text-white">${noteFormatted}</td>
               </tr>`;
             }).join('')}
           `).join('')}
