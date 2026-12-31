@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function hasValidOwnerAnchor(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'displayName', 'createdAt', 'updatedAt']) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSyncState(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'completed', 'starred', 'checks', 'quizScores',
+          'hitlist', 'quizDrafts', 'strategyEdits', 'viewMode', 'theme',
+          'clientUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'completed', 'starred', 'checks', 'quizScores',
+          'hitlist', 'quizDrafts', 'strategyEdits', 'viewMode', 'theme',
+          'clientUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.completed is map && data.completed.size() <= 500 &&
+        data.starred is map && data.starred.size() <= 500 &&
+        data.checks is map && data.checks.size() <= 2000 &&
+        data.quizScores is map && data.quizScores.size() <= 100 &&
+        data.hitlist is map && data.hitlist.size() <= 50 &&
+        data.quizDrafts is map && data.quizDrafts.size() <= 50 &&
+        data.strategyEdits is map && data.strategyEdits.size() <= 50 &&
+        data.viewMode is string && data.viewMode in ['full', 'short'] &&
+        data.theme is string && data.theme in ['light', 'dark'] &&
+        data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} (Strict Owner-Only, Zero PII) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // --- Subcollection: /users/{userId}/syncState/{stateId} ---
+      match /syncState/{stateId} {
+        allow get: if isValidId(userId) && stateId == 'main' && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isValidId(userId) &&
+          stateId == 'main' &&
+          isOwner(userId) &&
+          isValidSyncState(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasValidOwnerAnchor(userId);
+
+        allow update: if isValidId(userId) &&
+          stateId == 'main' &&
+          isOwner(userId) &&
+          isValidSyncState(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'completed', 'starred', 'checks', 'quizScores',
+            'hitlist', 'quizDrafts', 'strategyEdits',
+            'viewMode', 'theme', 'clientUpdatedAt', 'updatedAt'
+          ]) &&
+          hasValidOwnerAnchor(userId);
+
+        allow delete: if isValidId(userId) &&
+          stateId == 'main' &&
+          isOwner(userId) &&
+          hasValidOwnerAnchor(userId);
+      }
+    }
+  }
+}

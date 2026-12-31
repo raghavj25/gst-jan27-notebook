@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AS 3 Cash Flow Statement — LDR Cheat Sheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Google+Sans+Code:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ff-sans: "Google Sans Flex", "Google Sans", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --ff-mono: "Google Sans Code", ui-monospace, SFMono-Regular, monospace;
+      --surface: #faf9f9;
+      --surface-bright: #ffffff;
+      --surface-dim: #f2f0f0;
+      --on-surface: #000000;
+      --on-surface-variant: rgba(0, 0, 0, 0.58);
+      --on-surface-low: rgba(0, 0, 0, 0.08);
+      --stroke: rgba(0, 0, 0, 0.14);
+      --accent-bg: #f0f5fa;
+      --warning: #7a5200;
+      --warning-bg: #f8f5ec;
+      --positive: #008052;
+      --positive-bg: #eef6f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --surface: #0f0f0f;
+        --surface-bright: #1a1a1a;
+        --surface-dim: #171717;
+        --on-surface: #e6e6e6;
+        --on-surface-variant: rgba(255, 255, 255, 0.6);
+        --on-surface-low: rgba(255, 255, 255, 0.11);
+        --stroke: rgba(255, 255, 255, 0.16);
+        --accent-bg: #18202c;
+        --warning: #d9b566;
+        --warning-bg: #221f18;
+        --positive: #0ebc5f;
+        --positive-bg: #15241c;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: clip; margin: 0; }
+    figure { margin: 0; }
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font: 400 13.5px/19px var(--ff-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    main.lumi-root {
+      --page-px: 16px;
+      width: 100%;
+      max-width: 860px;
+      margin-inline: auto;
+      padding: 64px var(--page-px) 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      container-type: inline-size;
+      container-name: lumi;
+    }
+    @media (min-width: 560px) {
+      main.lumi-root { --page-px: 24px; padding: 72px var(--page-px) 44px; }
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 32px;
+      font-weight: 350;
+      font-variation-settings: "wght" 350, "ROND" 20;
+      margin: 0 0 6px;
+      text-wrap: balance;
+    }
+    .intro {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    strong, b { font-weight: 540; font-variation-settings: "wght" 540; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .pan-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-inline-start: 0;
+      margin-inline-end: calc(-1 * var(--page-px));
+      width: calc(100% + var(--page-px));
+      max-width: calc(100% + var(--page-px));
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+      line-height: 18px;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 10px;
+      vertical-align: top;
+    }
+    th:first-child, td:first-child { padding-inline-start: 0; }
+    th:last-child, td:last-child { padding-inline-end: var(--page-px); }
+    thead th {
+      font-size: 13px;
+      font-weight: 540;
+      color: var(--on-surface-variant);
+      border-bottom: 1.5px solid var(--stroke);
+      white-space: nowrap;
+    }
+    tbody td {
+      border-top: 1px solid var(--on-surface-low);
+    }
+    tbody td:first-child {
+      font-weight: 540;
+      width: 28%;
+    }
+    tbody td.qcol {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      width: 17%;
+    }
+    tbody tr.grp td {
+      background: var(--surface-dim);
+      color: var(--on-surface);
+      font-size: 13px;
+      font-weight: 540;
+      padding: 6px 10px;
+      border-top: 1px solid var(--stroke);
+      border-bottom: 1px solid var(--on-surface-low);
+    }
+    tbody tr.grp td:first-child {
+      padding-inline-start: 8px;
+    }
+    .tag-pyq {
+      display: inline-block;
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 540;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: var(--warning-bg);
+      color: var(--warning);
+      margin-inline-start: 4px;
+    }
+    .callout {
+      width: 100%;
+      margin: 0;
+      background: var(--warning-bg);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--on-surface);
+    }
+    .callout b { color: var(--warning); }
+    @page {
+      size: A4 portrait;
+      margin: 9mm 10mm;
+    }
+    @media print {
+      :root {
+        --surface: #ffffff;
+        --surface-bright: #ffffff;
+        --surface-dim: #f2f2f2;
+        --on-surface: #000000;
+        --on-surface-variant: #444444;
+        --on-surface-low: #dddddd;
+        --stroke: #aaaaaa;
+        --warning: #6a4500;
+        --warning-bg: #f6f2e6;
+      }
+      body { font-size: 10px; line-height: 13.5px; }
+      main.lumi-root {
+        max-width: 100%;
+        padding: 0;
+        gap: 8px;
+      }
+      h1 { font-size: 16px; line-height: 20px; margin-bottom: 2px; }
+      .intro { font-size: 10px; line-height: 13px; }
+      .pan-container { width: 100%; max-width: 100%; margin: 0; overflow: visible; }
+      table { font-size: 9.5px; line-height: 12.8px; }
+      th, td { padding: 3.5px 6px; }
+      th:last-child, td:last-child { padding-inline-end: 0; }
+      thead th { font-size: 9.5px; }
+      tbody tr.grp td { font-size: 9.5px; padding: 3px 6px; }
+      .tag-pyq { font-size: 8.5px; line-height: 11px; padding: 0 4px; }
+      .callout { font-size: 9.5px; line-height: 13px; padding: 6px 10px; border-radius: 8px; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="lumi-root">
+    <header>
+      <h1>AS 3 Cash Flow Statement: Exam-Eve Trap Matrix</h1>
+      <p class="intro">CA Aakash Kandoi Ed. 4 · All 11 LDR Qs (Q. 1, 4, 9, 10, 17, 22, 24, 27, 28, 34, 37) + 2 recent PYQ traps.</p>
+    </header>
+
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Adjustment</th>
+            <th>Q. No. (Book Pg)</th>
+            <th>Short Critical Note / Exam Trap</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="grp"><td colspan="3">Classification &amp; Cash Equivalents (CCE)</td></tr>
+          <tr>
+            <td>Bank Overdraft &amp; Cash Credit</td>
+            <td class="qcol">Q. 1 (29.1)</td>
+            <td>Always <b>Financing</b> (bank loan facility) under ICAI's AS 3 view — never club into CCE.</td>
+          </tr>
+          <tr>
+            <td>Intangibles, Brokerage &amp; Commissions</td>
+            <td class="qcol">Q. 1 (29.1)</td>
+            <td>Goodwill/Patents &amp; investment brokerage → <b>Investing</b>; Underwriting comm. → <b>Financing</b>; Trading comm. received → <b>Operating</b>.</td>
+          </tr>
+          <tr>
+            <td>Short-Term Deposits &amp; CCE Filters</td>
+            <td class="qcol">Q. 1 (29.1), Q. 8 (29.4)</td>
+            <td>CCE only if maturity <b>≤ 3m from acquisition date</b> &amp; no price risk (exclude equity shares &amp; 5.5m FD). Deduct cheques issued not presented; translate foreign bank bal. at <b>closing FX rate</b>.</td>
+          </tr>
+          <tr>
+            <td>TDS on Interest Received</td>
+            <td class="qcol">Q. 4 (29.3)</td>
+            <td><b>Gross-up rule:</b> show gross interest received (68k + 8.2k) as Investing inflow and TDS (8.2k) separately as Investing outflow.</td>
+          </tr>
+          <tr>
+            <td>Fire Insurance Claim on Plant</td>
+            <td class="qcol">Q. 4 (29.2)</td>
+            <td><b>Extraordinary item:</b> disclose separately <i>after</i> normal Cash Used in Investing Activities (never merge with regular inflows).</td>
+          </tr>
+
+          <tr class="grp"><td colspan="3">PBT, Income Tax &amp; Reserves (Indirect Method)</td></tr>
+          <tr>
+            <td>Provision for Tax (No Extra Info)</td>
+            <td class="qcol">Q. 28 (29.33), Q. 37 (29.46)</td>
+            <td>ICAI default: <b>Closing</b> balance = Provision made (add to PBT); <b>Opening</b> balance = Tax Paid (deduct at end of Operating).</td>
+          </tr>
+          <tr>
+            <td>Advance Tax + Provision for Tax</td>
+            <td class="qcol">Q. 22 (29.23)</td>
+            <td>Op Provision (180) settles Op Advance Tax (180) → <b>Closing Advance Tax (195)</b> is actual Cash Tax Paid in both Direct &amp; Indirect.</td>
+          </tr>
+          <tr>
+            <td>Deferred Tax Liability (DTL) <span class="tag-pyq">PYQ May'25</span></td>
+            <td class="qcol">Q. 36 (29.44)</td>
+            <td>DTL created (6k inside 15k tax expense) is <b>non-cash</b> → subtract DTL when finding Tax Paid (15k + 10k − 15k − 6k = 4k).</td>
+          </tr>
+          <tr>
+            <td>Opening P&amp;L Debit Balance <span class="tag-pyq">PYQ May'24</span></td>
+            <td class="qcol">Q. 33 (29.41)</td>
+            <td>Subtract negative opening: Cl − (−Op) = 37,800 + 5,400 = 43,200 (don't subtract 5,400).</td>
+          </tr>
+          <tr>
+            <td>Capital Reserve (Reval.) &amp; CRR from GR</td>
+            <td class="qcol">Q. 27 (29.30)</td>
+            <td>Both are <b>non-cash</b> reserve movements → <b>exclude</b> ΔCapital Reserve &amp; GR→CRR transfer from PBT computation.</td>
+          </tr>
+          <tr>
+            <td>Opening Inventory Undervalued 10%</td>
+            <td class="qcol">Q. 28 (29.33)</td>
+            <td><b>Double effect:</b> add 2.16L × 10/90 = 24k to BOTH <b>Opening P&amp;L</b> (reduces ΔP&amp;L to 76k) &amp; <b>Opening Other CA</b> (reduces ΔWC to −16k).</td>
+          </tr>
+
+          <tr class="grp"><td colspan="3">PPE, Investments &amp; Non-Cash Swaps</td></tr>
+          <tr>
+            <td>Debentures Issued for Plant Purchase</td>
+            <td class="qcol">Q. 4 (29.2), Q. 27 (29.30)</td>
+            <td>Exclude non-cash portion from Investing &amp; Financing (show only net cash paid/raised); disclose as <b>Significant Non-Cash Item</b>.</td>
+          </tr>
+          <tr>
+            <td>Pre-Acquisition Dividend Received</td>
+            <td class="qcol">Q. 4 (29.2), Q. 27 (29.30)</td>
+            <td>Still an <b>Investing inflow</b> even though credited to Investment A/c under AS 13; credit Investment A/c so balancing fig. = true cash Purchase.</td>
+          </tr>
+          <tr>
+            <td>Land Sold + Balance Revalued</td>
+            <td class="qcol">Q. 27 (29.30)</td>
+            <td>Sale profit (30k) deducted in Op; Sale proceeds (1.5L) in Inv; Revaluation surplus (70k) goes to Capital Reserve (non-cash, ignore).</td>
+          </tr>
+          <tr>
+            <td>PPE Write-Off &amp; Building Renovation</td>
+            <td class="qcol">Q. 10 (29.7), Q. 28 (29.33)</td>
+            <td>Written-off WDV (16k) → add back in Op &amp; clear from PPE/Acc. Dep A/cs. Capitalized renovation (2.8L) → <b>Investing outflow</b>.</td>
+          </tr>
+          <tr>
+            <td>Goodwill Drop (Amortisation)</td>
+            <td class="qcol">Q. 37 (29.46)</td>
+            <td>Decrease in Goodwill (8L → 6L) is non-cash <b>amortisation</b> (add back in Operating), NOT an Investing sale.</td>
+          </tr>
+
+          <tr class="grp"><td colspan="3">Financing, Interest, Dividends &amp; Debtors</td></tr>
+          <tr>
+            <td>Debenture Interest Timing (Hidden Adj.)</td>
+            <td class="qcol">Q. 24, 27, 28, 37</td>
+            <td>Issued/redeemed at <b>year-end</b> → % on <b>Opening</b> bal.; issued <b>1st Apr</b> → % on <b>Closing</b> bal.; issued <b>31st Mar</b> → <b>zero</b> interest (Q. 17).</td>
+          </tr>
+          <tr>
+            <td>Unpaid / Accrued Interest Ledger</td>
+            <td class="qcol">Q. 24 (29.26), Q. 37 (29.46)</td>
+            <td>Operating: reverse full <b>accrued</b> interest. Financing/Investing: show actual <b>cash</b> (Accrued + Op O/s − Cl O/s).</td>
+          </tr>
+          <tr>
+            <td>Redemption Premium (Deb. / Pref.)</td>
+            <td class="qcol">Q. 24 (29.26), Q. 28 (29.33)</td>
+            <td>Add back in Op <b>only if charged to P&amp;L</b> (skip in Op if charged to Sec. Premium); always include in <b>Financing outflow</b>.</td>
+          </tr>
+          <tr>
+            <td>Declared vs. Interim Dividends</td>
+            <td class="qcol">Q. 9 (29.5), Q. 27 (29.30)</td>
+            <td>If PBT is given directly, don't add back dividend. Op Declared Dividend = Paid (Q. 9); Interim = declared &amp; paid same year (Q. 27).</td>
+          </tr>
+          <tr>
+            <td>Bad Debts Written Off vs. PDD</td>
+            <td class="qcol">Q. 24 (29.26)</td>
+            <td>Debtors written off against Provision for Doubtful Debts = <b>zero CFS effect</b> (non-cash internal offset).</td>
+          </tr>
+
+          <tr class="grp"><td colspan="3">Direct Method &amp; Foreign Currency</td></tr>
+          <tr>
+            <td>GP Ratio, Wages &amp; Inventory Wording</td>
+            <td class="qcol">Q. 17 (29.17)</td>
+            <td>Cash Sales = GP / GP%. Wages are <b>inside GP</b> (don't deduct again for PBT; show outflow in Direct). "Op &lt; Cl by 25k" = Inv ↑ (−25k Indirect; ignore Direct).</td>
+          </tr>
+          <tr>
+            <td>Foreign Currency Bank Deposit (AS 3)</td>
+            <td class="qcol">Q. 34 (29.42)</td>
+            <td>Interest on last day (€5k × ₹85 = 4.25L) → Inv inflow (deduct in Op). Unrealised FX gain (€1L × ₹3 = 3L) → <b>deduct in Op</b> + add in <b>CCE reconciliation note</b>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <b>Last-Second Sign Check:</b> In Indirect WC, Current Assets ↑ = <b>(−)</b>, Current Liabilities ↑ = <b>(+)</b>. Always verify: <b>Op + Inv + Fin = Cl. CCE − Op. CCE</b>.
+    </div>
+  </main>
+</body>
+</html>

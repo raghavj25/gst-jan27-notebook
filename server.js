@@ -55,7 +55,13 @@ app.use(
     index: 'index.html',
     setHeaders: (res, filePath) => {
       const base = path.basename(filePath).toLowerCase();
-      if (base === 'index.html' || base === 'blocks.js' || base === 'sw.js') {
+      if (
+        base === 'index.html' ||
+        base === 'blocks.js' ||
+        base === 'sync.js' ||
+        base === 'firebase-applet-config.json' ||
+        base === 'sw.js'
+      ) {
         res.setHeader('Cache-Control', 'no-cache');
       }
     },

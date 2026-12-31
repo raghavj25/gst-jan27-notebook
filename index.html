@@ -55,6 +55,95 @@
     .dark .badge-link { background: rgba(14, 165, 233, 0.22); color: rgb(125, 211, 252); }
     .badge-corr { background: rgba(168, 85, 247, 0.14); color: rgb(126, 34, 206); }
     .dark .badge-corr { background: rgba(168, 85, 247, 0.22); color: rgb(216, 180, 254); }
+
+    /* Whole-page faint tint inspired by active Accounts chapter color */
+    html[data-chapter-tone="pink"] {
+      --ct-body: #fdf4fb; --ct-header: rgba(252, 236, 249, 0.92); --ct-header-border: #f3c8eb;
+      --ct-btn: rgba(247, 214, 241, 0.85); --ct-btn-hover: #efc0e6;
+      --ct-card: #fff8fd; --ct-card-border: #f0c2e8; --ct-track: #f5d8f0;
+      --ct-thead: #fae8f6; --ct-thead-line: #d14ab9;
+    }
+    html[data-chapter-tone="yellow"] {
+      --ct-body: #fefdf0; --ct-header: rgba(254, 250, 218, 0.92); --ct-header-border: #ede398;
+      --ct-btn: rgba(249, 240, 179, 0.82); --ct-btn-hover: #f3e68d;
+      --ct-card: #fffef6; --ct-card-border: #eae092; --ct-track: #f4ecb4;
+      --ct-thead: #fcf7d2; --ct-thead-line: #b8a400;
+    }
+    html[data-chapter-tone="orange"] {
+      --ct-body: #fff8ef; --ct-header: rgba(255, 241, 222, 0.92); --ct-header-border: #f5cf9f;
+      --ct-btn: rgba(253, 226, 190, 0.85); --ct-btn-hover: #f8d4a3;
+      --ct-card: #fffbf5; --ct-card-border: #f4cb97; --ct-track: #fae0be;
+      --ct-thead: #ffeed8; --ct-thead-line: #c97700;
+    }
+    html[data-chapter-tone="lime"] {
+      --ct-body: #f5fdef; --ct-header: rgba(238, 250, 226, 0.92); --ct-header-border: #cde8ad;
+      --ct-btn: rgba(218, 242, 189, 0.82); --ct-btn-hover: #c9eaa3;
+      --ct-card: #fafff6; --ct-card-border: #c6e4a2; --ct-track: #dcf0c2;
+      --ct-thead: #eaf7da; --ct-thead-line: #5d9424;
+    }
+    html[data-chapter-tone="green"] {
+      --ct-body: #f0fbf5; --ct-header: rgba(226, 248, 236, 0.92); --ct-header-border: #a7e3c3;
+      --ct-btn: rgba(199, 239, 217, 0.82); --ct-btn-hover: #b0e5c8;
+      --ct-card: #f7fdf9; --ct-card-border: #9fe0bd; --ct-track: #cbeedc;
+      --ct-thead: #e1f6ea; --ct-thead-line: #008a43;
+    }
+    html[data-chapter-tone="blue"] {
+      --ct-body: #f1f8fe; --ct-header: rgba(227, 242, 253, 0.92); --ct-header-border: #b3d8f7;
+      --ct-btn: rgba(202, 230, 252, 0.85); --ct-btn-hover: #b6dbfa;
+      --ct-card: #f7fbff; --ct-card-border: #aad3f5; --ct-track: #d0e7fa;
+      --ct-thead: #e3f1fc; --ct-thead-line: #0066b3;
+    }
+
+    html.dark[data-chapter-tone="pink"] {
+      --ct-body: #140812; --ct-header: rgba(28, 12, 26, 0.9); --ct-header-border: rgba(244, 114, 218, 0.28);
+      --ct-btn: rgba(244, 114, 218, 0.14); --ct-btn-hover: rgba(244, 114, 218, 0.24);
+      --ct-card: rgba(42, 16, 38, 0.65); --ct-card-border: rgba(244, 114, 218, 0.28); --ct-track: rgba(244, 114, 218, 0.16);
+      --ct-thead: rgba(134, 25, 114, 0.34); --ct-thead-line: rgba(244, 114, 218, 0.5);
+    }
+    html.dark[data-chapter-tone="yellow"] {
+      --ct-body: #131105; --ct-header: rgba(26, 23, 8, 0.9); --ct-header-border: rgba(250, 204, 21, 0.28);
+      --ct-btn: rgba(250, 204, 21, 0.13); --ct-btn-hover: rgba(250, 204, 21, 0.22);
+      --ct-card: rgba(38, 33, 10, 0.62); --ct-card-border: rgba(250, 204, 21, 0.26); --ct-track: rgba(250, 204, 21, 0.15);
+      --ct-thead: rgba(133, 104, 0, 0.32); --ct-thead-line: rgba(250, 204, 21, 0.48);
+    }
+    html.dark[data-chapter-tone="orange"] {
+      --ct-body: #140c05; --ct-header: rgba(28, 17, 8, 0.9); --ct-header-border: rgba(251, 146, 60, 0.3);
+      --ct-btn: rgba(251, 146, 60, 0.14); --ct-btn-hover: rgba(251, 146, 60, 0.24);
+      --ct-card: rgba(42, 23, 9, 0.62); --ct-card-border: rgba(251, 146, 60, 0.28); --ct-track: rgba(251, 146, 60, 0.16);
+      --ct-thead: rgba(154, 72, 12, 0.34); --ct-thead-line: rgba(251, 146, 60, 0.5);
+    }
+    html.dark[data-chapter-tone="lime"] {
+      --ct-body: #0c1306; --ct-header: rgba(17, 26, 9, 0.9); --ct-header-border: rgba(163, 230, 53, 0.26);
+      --ct-btn: rgba(163, 230, 53, 0.13); --ct-btn-hover: rgba(163, 230, 53, 0.22);
+      --ct-card: rgba(26, 40, 12, 0.62); --ct-card-border: rgba(163, 230, 53, 0.25); --ct-track: rgba(163, 230, 53, 0.15);
+      --ct-thead: rgba(77, 124, 15, 0.32); --ct-thead-line: rgba(163, 230, 53, 0.45);
+    }
+    html.dark[data-chapter-tone="green"] {
+      --ct-body: #06130d; --ct-header: rgba(9, 27, 18, 0.9); --ct-header-border: rgba(52, 211, 153, 0.26);
+      --ct-btn: rgba(52, 211, 153, 0.13); --ct-btn-hover: rgba(52, 211, 153, 0.22);
+      --ct-card: rgba(11, 41, 27, 0.62); --ct-card-border: rgba(52, 211, 153, 0.25); --ct-track: rgba(52, 211, 153, 0.15);
+      --ct-thead: rgba(6, 95, 70, 0.34); --ct-thead-line: rgba(52, 211, 153, 0.45);
+    }
+    html.dark[data-chapter-tone="blue"] {
+      --ct-body: #07111b; --ct-header: rgba(10, 23, 37, 0.9); --ct-header-border: rgba(56, 189, 248, 0.28);
+      --ct-btn: rgba(56, 189, 248, 0.14); --ct-btn-hover: rgba(56, 189, 248, 0.24);
+      --ct-card: rgba(12, 34, 56, 0.64); --ct-card-border: rgba(56, 189, 248, 0.28); --ct-track: rgba(56, 189, 248, 0.16);
+      --ct-thead: rgba(7, 89, 133, 0.36); --ct-thead-line: rgba(56, 189, 248, 0.48);
+    }
+
+    html[data-chapter-tone] body { background-color: var(--ct-body) !important; }
+    html[data-chapter-tone] header { background-color: var(--ct-header) !important; border-bottom-color: var(--ct-header-border) !important; }
+    html[data-chapter-tone] #backBtn,
+    html[data-chapter-tone] #syncBtn,
+    html[data-chapter-tone] #themeBtn { background-color: var(--ct-btn) !important; }
+    html[data-chapter-tone] #backBtn:hover,
+    html[data-chapter-tone] #syncBtn:hover,
+    html[data-chapter-tone] #themeBtn:hover { background-color: var(--ct-btn-hover) !important; }
+    html[data-chapter-tone] .tone-surface { background-color: var(--ct-card) !important; border-color: var(--ct-card-border) !important; }
+    html[data-chapter-tone] .tone-track { background-color: var(--ct-track) !important; }
+    html[data-chapter-tone] .tone-thead { background-color: var(--ct-thead) !important; }
+    html[data-chapter-tone] .tone-thead th { border-bottom-color: var(--ct-thead-line) !important; }
+    html[data-chapter-tone] .tone-table-wrap { border-color: var(--ct-card-border) !important; }
   </style>
 </head>
 <body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
@@ -71,15 +160,22 @@
           <p id="headerSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">4 Subjects · Read-Along Notes</p>
         </div>
       </div>
-      <button id="themeBtn" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Toggle dark mode"></button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="syncBtn" type="button" class="shrink-0 h-9 px-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center gap-1.5 transition" aria-label="Sign in to sync across devices">
+          <svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+        </button>
+        <button id="themeBtn" type="button" class="shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Toggle dark mode"></button>
+      </div>
     </div>
+    <div id="syncPanel" class="hidden absolute right-4 top-14 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 shadow-lg p-3.5 z-40"></div>
   </header>
 
   <main id="app" class="max-w-2xl mx-auto px-4 py-4 pb-16"></main>
 
   <script src="./content/quizzes.js"></script>
   <script src="./content/strategies.js"></script>
-  <script src="./blocks.js?v=21"></script>
+  <script src="./blocks.js?v=23"></script>
+  <script type="module" src="./sync.js?v=1"></script>
   <script>
     // =========================================================================
     // DATA LAYER (exact voice-note filenames preserved; zero audio UI)
@@ -1204,6 +1300,7 @@
     function setViewMode(mode) {
       viewMode = mode === 'short' ? 'short' : 'full';
       try { localStorage.setItem(STORE_MODE, viewMode); } catch {}
+      if (!window.__caApplyingRemoteSync && window.__CA_SYNC__) window.__CA_SYNC__.schedulePush(STORE_MODE);
     }
 
     function loadJSON(k, fb) {
@@ -1211,6 +1308,7 @@
     }
     function saveJSON(k, v) {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      if (!window.__caApplyingRemoteSync && window.__CA_SYNC__) window.__CA_SYNC__.schedulePush(k);
     }
     function topicKey(subId, tId) {
       return subId === 'gst' ? tId : `${subId}::${tId}`;
@@ -1255,7 +1353,17 @@
         ? '<svg class="w-4.5 h-4.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
         : '<svg class="w-4.5 h-4.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
       try { localStorage.setItem(STORE_THEME, dark ? 'dark' : 'light'); } catch {}
+      if (!window.__caApplyingRemoteSync && window.__CA_SYNC__) window.__CA_SYNC__.schedulePush(STORE_THEME);
     }
+    window.__caApplyRemoteSync = function () {
+      completed = loadJSON(STORE_DONE, {});
+      starred = loadJSON(STORE_STARS, {});
+      viewMode = localStorage.getItem(STORE_MODE) === 'short' ? 'short' : 'full';
+      applyTheme(localStorage.getItem(STORE_THEME) === 'dark');
+      const y = window.scrollY;
+      render();
+      window.scrollTo({ top: y, behavior: 'instant' });
+    };
     applyTheme(localStorage.getItem(STORE_THEME) === 'dark');
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
@@ -1297,6 +1405,7 @@
       return { page: 'home' };
     }
     function render() {
+      delete document.documentElement.dataset.chapterTone;
       const route = parseHash();
       const app = document.getElementById('app');
       if (route.page === 'home') renderHub(app);

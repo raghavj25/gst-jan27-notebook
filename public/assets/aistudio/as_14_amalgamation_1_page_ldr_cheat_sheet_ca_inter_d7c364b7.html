@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AS 14 Amalgamation — 1-Page LDR Cheat Sheet (CA Inter)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Google+Sans+Code:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --ff-sans: "Google Sans Flex", "Google Sans", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --ff-mono: "Google Sans Code", ui-monospace, SFMono-Regular, monospace;
+  --surface: #faf9f9;
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --on-surface: #0f1115;
+  --on-surface-variant: rgba(15, 17, 21, 0.62);
+  --on-surface-low: rgba(15, 17, 21, 0.09);
+  --stroke: rgba(15, 17, 21, 0.16);
+  --accent: #1957b8;
+  --accent-bg: #eef4fc;
+  --warn: #7a4b00;
+  --warn-bg: #fbf4e4;
+  --pos: #006b44;
+  --pos-bg: #eaf5ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #0f0f0f;
+    --surface-bright: #1a1a1c;
+    --surface-dim: #232326;
+    --on-surface: #e8e8ea;
+    --on-surface-variant: rgba(232, 232, 234, 0.62);
+    --on-surface-low: rgba(255, 255, 255, 0.10);
+    --stroke: rgba(255, 255, 255, 0.16);
+    --accent: #9dd2ff;
+    --accent-bg: #182230;
+    --warn: #e5be6b;
+    --warn-bg: #262015;
+    --pos: #4fd18b;
+    --pos-bg: #13251c;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; margin: 0; }
+body {
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 14px/19px var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+}
+main.sheet {
+  --page-px: 16px;
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: 40px var(--page-px) 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  container-type: inline-size;
+  container-name: sheet;
+}
+@media (min-width: 600px) {
+  main.sheet { --page-px: 24px; padding: 48px var(--page-px) 40px; }
+}
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+h1 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 380;
+  font-variation-settings: "wght" 380, "ROND" 20;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.intro {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@container sheet (max-width: 520px) {
+  .strip { grid-template-columns: 1fr; }
+}
+.pill-card {
+  background: var(--surface-bright);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 17px;
+}
+.pill-card b {
+  display: block;
+  font-weight: 560;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.pill-card--warn { background: var(--warn-bg); color: var(--warn); }
+.pill-card--info { background: var(--accent-bg); color: var(--accent); }
+.pill-card--pos { background: var(--pos-bg); color: var(--pos); }
+.pan-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline-start: 0;
+  margin-inline-end: calc(-1 * var(--page-px));
+  width: calc(100% + var(--page-px));
+  max-width: calc(100% + var(--page-px));
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 17.5px;
+}
+thead th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--on-surface-variant);
+  padding: 7px 10px;
+  border-bottom: 1.5px solid var(--stroke);
+  white-space: nowrap;
+}
+thead th:first-child, tbody td:first-child { padding-inline-start: 0; }
+thead th:last-child, tbody td:last-child { padding-inline-end: var(--page-px); }
+tbody td {
+  padding: 6.5px 10px;
+  vertical-align: top;
+  border-top: 1px solid var(--on-surface-low);
+}
+tbody td:first-child {
+  font-weight: 540;
+  width: 24%;
+}
+tbody td:nth-child(2) {
+  width: 17%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+  font-family: var(--ff-mono);
+  font-size: 12.5px;
+}
+tbody td:nth-child(3) {
+  width: 59%;
+}
+tr.grp td {
+  background: var(--surface-dim);
+  color: var(--on-surface);
+  font-weight: 560;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  padding: 5.5px 10px;
+  border-top: 1px solid var(--stroke);
+  border-bottom: 1px solid var(--stroke);
+}
+tr.grp td:first-child {
+  padding-inline-start: 8px;
+  border-radius: 6px 0 0 6px;
+}
+strong, b { font-weight: 560; }
+.tnum { font-variant-numeric: tabular-nums; }
+.code {
+  font-family: var(--ff-mono);
+  font-size: 12.5px;
+  background: var(--surface-dim);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+@media print {
+  @page { size: A4 portrait; margin: 7mm 8mm; }
+  :root {
+    --surface: #ffffff;
+    --surface-bright: #ffffff;
+    --surface-dim: #f1f3f5;
+    --on-surface: #000000;
+    --on-surface-variant: #333333;
+    --on-surface-low: #dddddd;
+    --stroke: #999999;
+    --accent: #003d99;
+    --accent-bg: #eef4fc;
+    --warn: #663c00;
+    --warn-bg: #fdf5e6;
+    --pos: #005233;
+    --pos-bg: #eaf5ef;
+  }
+  body { background: #fff; font-size: 9.2pt; line-height: 1.24; }
+  main.sheet { max-width: 100%; padding: 0; gap: 6px; }
+  h1 { font-size: 13.5pt; line-height: 1.15; }
+  .intro { font-size: 8.5pt; line-height: 1.2; }
+  .strip { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .pill-card { padding: 5px 7px; border-radius: 6px; font-size: 8.2pt; line-height: 1.2; border: 0.5pt solid #ddd; }
+  .pill-card b { font-size: 8.4pt; }
+  .pan-container { width: 100%; max-width: 100%; margin: 0; overflow: visible; }
+  table { font-size: 8.3pt; line-height: 1.22; }
+  thead th { font-size: 8.4pt; padding: 3.5px 6px; }
+  tbody td { padding: 3px 6px; }
+  tbody td:nth-child(2) { font-size: 7.9pt; }
+  tr.grp td { font-size: 8.3pt; padding: 3px 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pill-card--warn, .pill-card--info, .pill-card--pos { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .code { font-size: 7.8pt; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <h1>AS 14 Amalgamation — 1-Page Exam Cheat Sheet</h1>
+    <p class="intro">All 18 CA Aakash Kandoi (Ed. 4) LDR traps distilled into one print-ready A4 matrix.</p>
+  </header>
+
+  <section class="strip" aria-label="Core AS 14 rules">
+    <div class="pill-card pill-card--warn">
+      <b>PC Rule (AS 14)</b>
+      Only payments to <strong>Equity &amp; Pref SH</strong>. Exclude debentures, creditors, employees &amp; liquidation exp.
+    </div>
+    <div class="pill-card pill-card--info">
+      <b>Purchase vs. Merger</b>
+      All 18 LDRs use <strong>Purchase Method</strong> (agreed values; Goodwill/Cap Res; Statutory Res via AAR).
+    </div>
+    <div class="pill-card pill-card--pos">
+      <b>Two-Transferor Netting</b>
+      Set off 1 transferor's Goodwill against the other's Capital Reserve (and liq. exp) to show <strong>one net figure</strong>.
+    </div>
+  </section>
+
+  <div class="pan-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Adjustment</th>
+          <th>Q. No. (Book Pg)</th>
+          <th>Short Critical Note / Exam Trap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="grp"><td colspan="3">1. Purchase Consideration (PC) Mechanics</td></tr>
+        <tr>
+          <td>Net Assets PC + Balance Cash</td>
+          <td>Q. 2 (30.2)<br>Q. 14 (30.24)<br>Q. 32 (30.82)</td>
+          <td>Use <strong>Net Assets Method</strong> when share count isn't given or "balance in cash" is stated. Deduct liabilities at <strong>agreed/discharge value</strong> (Q. 2: Deb ₹770k incl. 10% prem; Cash = NA − Pref − Eq).</td>
+        </tr>
+        <tr>
+          <td>Intrinsic Value Ratio @ Par Entry</td>
+          <td>Q. 3 (30.4)</td>
+          <td>Ratio uses intrinsic values (<span class="code">20/30 × 7.5L = 5L sh</span>), <strong>but</strong> if question says "entry at par only", value PC at <strong>FV ₹10</strong> (₹50L, not ₹150L).</td>
+        </tr>
+        <tr>
+          <td>Equivalent-Income Pref / Deb</td>
+          <td>Q. 6 (30.6)<br>Q. 13 (30.22)</td>
+          <td>Target return % on revalued Net Assets ÷ new security rate (<span class="code">8% NA × 100/12</span> or <span class="code">100/15</span>). <strong>Q. 13 Trap:</strong> Debentures issued to <em>owners/SH</em> (no prior deb) ARE part of PC!</td>
+        </tr>
+        <tr>
+          <td>Profitability Ratio (Loss / 2-Yr Co.)</td>
+          <td>Q. 13 (30.22)<br>Q. 15 (30.27)</td>
+          <td>Subtract loss years in average profit (Q. 13: <span class="code">−2,500</span>). For 2-year-old cos (Q. 15), treat <strong>Opening P&amp;L</strong> as Yr 1 profit &amp; <strong>Current Profit</strong> as Yr 2.</td>
+        </tr>
+        <tr>
+          <td>Derived Securities Premium</td>
+          <td>Q. 22 (30.47)</td>
+          <td>New Co's Share Capital fixed = combined capital (₹14.4L), split in NA ratio (3:2); excess NA over FV becomes <strong>SP ₹15/sh</strong>. Apply same ₹15 SP to fresh public issue.</td>
+        </tr>
+        <tr>
+          <td>Fractional Shares Paid in Cash</td>
+          <td>Q. 14 (30.26)</td>
+          <td>When <span class="code">NA ÷ Issue Price</span> leaves a fraction, issue whole shares only and pay fractional balance in <strong>Cash</strong> (reduce Cash &amp; Bank in BS).</td>
+        </tr>
+        <tr>
+          <td>Cum. Pref Dividend Arrears</td>
+          <td>Q. 36 (30.93)</td>
+          <td>Arrears settled in shares (1 yr paid, 2 yrs forgone = ₹5,400) ARE <strong>part of PC</strong>; debit Realisation A/c &amp; credit Pref SH A/c.</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">2. Debentures, Loans &amp; Liabilities</td></tr>
+        <tr>
+          <td>Debentures @ Prem Issued @ Disc</td>
+          <td>Q. 10 (30.15)</td>
+          <td>Record takeover at discharge value (<span class="code">1.5L × 108% = 1.62L</span>); divide by issue price (<span class="code">1.62L ÷ 0.90 = 1.80L FV</span>); debit <strong>Discount on Issue ₹18k</strong>.</td>
+        </tr>
+        <tr>
+          <td>Maintain Same Debenture Interest</td>
+          <td>Q. 15 (30.27)<br>Q. 25 (30.58)</td>
+          <td><span class="code">Old Deb × Old Rate ÷ New Rate</span>. Deduct at this <strong>new discharge value</strong> in Net Assets / Intrinsic Value (Q. 25: ₹1.5L × 14/12 = ₹1.75L).</td>
+        </tr>
+        <tr>
+          <td>50% Deb / Creditors / Employees in Eq Sh</td>
+          <td>Q. 14 (30.25)<br>Q. 23 (30.51)<br>Q. 36 (30.93)</td>
+          <td><strong>Never put in PC!</strong> Deduct 100% as liability in NA, then discharge by issuing Equity Shares. Remember to include these shares in <strong>Note 1 (other than cash)</strong> &amp; public-issue balance (Q. 36).</td>
+        </tr>
+        <tr>
+          <td>Contingent Liab &amp; Gratuity Fund</td>
+          <td>Q. 19 (30.36)<br>Q. 27 (30.64)<br>Q. 42 (30.106)</td>
+          <td>Contingent liability becoming actual → credit <strong>Other Liabilities</strong> (raises Goodwill). <strong>Gratuity Fund / WCR:</strong> Liability portion → Realisation; surplus/free portion → <strong>Equity SH A/c</strong>.</td>
+        </tr>
+        <tr>
+          <td>Pledged Inventory &amp; Interest Waiver</td>
+          <td>Q. 23 (30.51)</td>
+          <td>Pledged inventory NOT taken over: deduct its realizable value (<span class="code">80% × 3.68Cr</span>) directly from Secured Loan; only net ₹25.6L loan enters BS. Waive 50% of Ganga's ₹32L accrued interest.</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">3. Reserves, Dividends &amp; Pre-Amalgamation Events</td></tr>
+        <tr>
+          <td>Pre-Amalgamation Reval &amp; Dividend</td>
+          <td>Q. 10 (30.15)<br>Q. 19 (30.36)</td>
+          <td>Pass Revaluation &amp; Dividend JEs <strong>before</strong> absorption. Reduce transferor's <strong>Cash taken over</strong> by dividend paid (Q. 10: 40k − 30k = 10k; Q. 19: 3L − 2.4L = 60k).</td>
+        </tr>
+        <tr>
+          <td>Pre-Absorption Bonus Issue</td>
+          <td>Q. 29 (30.73)</td>
+          <td>Pass Bonus JE in selling co. first (<span class="code">R&amp;S Dr. To Share Cap</span>); compute PC on <strong>post-bonus share count</strong> (15,000 × ₹100).</td>
+        </tr>
+        <tr>
+          <td>Statutory Reserves (IAR / EPR)</td>
+          <td>Q. 14 (30.25)<br>Q. 25 (30.59)</td>
+          <td>Even if silent (Q. 14), ICAI maintains Statutory Reserves: <span class="code">AAR Dr. To Stat. Reserve</span>. Show <strong>AAR as negative</strong> under Reserves &amp; Surplus (Sch. III).</td>
+        </tr>
+        <tr>
+          <td>Liquidation Expenses Treatment</td>
+          <td>Q. 10 (30.16)<br>Q. 19 (30.37)<br>Q. 27 (30.66)</td>
+          <td><strong>Purchasing Co.:</strong> Debit Goodwill (or set off vs. Cap Res) To Bank. <strong>Selling Co. partial reimb (Q. 27):</strong> Reimbursed ₹10k via Purchaser A/c; excess ₹2.5k to <strong>Realisation A/c</strong>.</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">4. Goodwill, Stock URP &amp; Inter-Company Eliminations</td></tr>
+        <tr>
+          <td>Goodwill: Non-Trade Inv &amp; Abnormal Items</td>
+          <td>Q. 25 (30.59)<br>Q. 32 (30.84)</td>
+          <td><strong>Q. 25:</strong> Exclude Non-trade Inv (80%) from Capital Employed &amp; its income from Avg Profit, <strong>but INCLUDE 100% in Intrinsic Value</strong>! <strong>Q. 32:</strong> Deduct abnormal claim credit (−25k); add back embezzlement (+10k).</td>
+        </tr>
+        <tr>
+          <td>Unrealised Profit (URP) on Stock</td>
+          <td>Q. 29 (30.75)<br>Q. 33 (30.87)</td>
+          <td>Normal URP: <span class="code">Cap Res / P&amp;L Dr. To Inventory</span>. <strong>Q. 33 Killer Trap:</strong> Gross URP ₹12,500 <strong>minus</strong> 10% asset write-down already taken on ₹50k stock (₹5,000) = <strong>Net URP ₹7,500</strong>!</td>
+        </tr>
+        <tr>
+          <td>Provision for Doubtful Debts &amp; Unrecorded Asset</td>
+          <td>Q. 10 (30.15)<br>Q. 32 (30.82)</td>
+          <td>Keep <strong>Debtors at gross</strong> &amp; credit <strong>Provision for Bad Debts</strong> separately (never net in JE). Debit <strong>Unrecorded Asset</strong> (Q. 32: ₹15k) in acquisition JE &amp; NA.</td>
+        </tr>
+        <tr>
+          <td>Mutual Owings &amp; Bank OD Set-Off</td>
+          <td>Q. 19 (30.37)<br>Q. 22 (30.49)</td>
+          <td>Cancel inter-company Debtors/Creditors &amp; Loans (Q. 19: ₹2.2L). Set off transferred <strong>Bank OD against Cash</strong> when positive cash balance exists (Q. 22: 3L + 18L − 5.4L = 15.6L).</td>
+        </tr>
+
+        <tr class="grp"><td colspan="3">5. Selling Co. Closure &amp; Interim Takeover</td></tr>
+        <tr>
+          <td>Assets / Liab NOT Taken Over &amp; Fictitious Assets</td>
+          <td>Q. 27 (30.65)<br>Q. 33 (30.85)<br>Q. 42 (30.106)</td>
+          <td><strong>Cash &amp; non-taken liabilities:</strong> Don't transfer to Realisation; settle via Cash A/c (diff → Realisation). <strong>Fictitious assets / P&amp;L Dr.</strong> (Q. 33/36) → Equity SH A/c. <strong>Partial asset sale (Q. 42):</strong> Full cost to Realisation Dr., sale proceeds (₹55k) to Realisation Cr.</td>
+        </tr>
+        <tr>
+          <td>Interim-Date Takeover (3-Month Roll-Forward)</td>
+          <td>Q. 34 (30.89)</td>
+          <td>BS 31 Mar → Takeover 1 Jul: deduct <strong>3m depn</strong> from PPE first; roll Cash forward as <span class="code">Op Cash + PAT + Depn (non-cash) − Dividend</span> for BOTH cos.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

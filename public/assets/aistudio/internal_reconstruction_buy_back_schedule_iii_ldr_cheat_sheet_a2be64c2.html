@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internal Reconstruction, Buy Back &amp; Schedule III — LDR Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Google+Sans+Code:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --ff-sans: "Google Sans Flex", "Google Sans", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --ff-mono: "Google Sans Code", "Google Sans Mono", ui-monospace, SFMono-Regular, monospace;
+  --sp-xs: 4px; --sp-s: 8px; --sp-m: 12px; --sp-l: 16px; --sp-xl: 20px; --sp-2xl: 24px;
+  --r-sm: 12px; --r-well: 20px; --r-l: 24px; --r-card: 32px; --r-pill: 9999px;
+  --surface: #faf9f9;
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --on-surface: #000000;
+  --on-surface-variant: rgba(0, 0, 0, 0.58);
+  --on-surface-low: rgba(0, 0, 0, 0.08);
+  --stroke: rgba(0, 0, 0, 0.14);
+  --accent: #3186ff; --accent-bg: #f0f5fa;
+  --positive: #008052; --positive-bg: #eef6f0;
+  --warning: #7a5200; --warning-bg: #f8f5ec;
+  --error: #c52824; --error-bg: #faf1f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #0f0f0f; --surface-bright: #1f1f1f; --surface-dim: #171717;
+    --on-surface: #e6e6e6; --on-surface-variant: rgba(255, 255, 255, 0.60);
+    --on-surface-low: rgba(255, 255, 255, 0.12); --stroke: rgba(255, 255, 255, 0.16);
+    --accent: #9dd2ff; --accent-bg: #18202c;
+    --positive: #0ebc5f; --positive-bg: #15241c;
+    --warning: #d9b566; --warning-bg: #221f18;
+    --error: #ff6b66; --error-bg: #29191a;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+figure { margin: 0; }
+body {
+  margin: 0; background: var(--surface); color: var(--on-surface);
+  font: 400 15px/21px var(--ff-sans); -webkit-font-smoothing: antialiased;
+}
+main.lumi-root {
+  --page-px: 16px;
+  width: 100%; max-width: 680px; margin-inline: auto; padding: 64px var(--page-px) 48px;
+  display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-xl);
+  container-type: inline-size; container-name: lumi;
+}
+@media (min-width: 560px) {
+  main.lumi-root { --page-px: 24px; padding: 72px var(--page-px) 56px; }
+}
+main.lumi-root > section { width: 100%; }
+main.lumi-root > :not(.pan-container) { min-width: 0; max-width: 100%; }
+h1 {
+  font-size: 28px; line-height: 34px; font-weight: 350;
+  font-variation-settings: "wght" 350, "ROND" 20; margin: 0 0 6px; text-wrap: balance;
+}
+.intro { font-size: 15px; line-height: 21px; color: var(--on-surface-variant); margin: 0; }
+h2 {
+  font-size: 20px; line-height: 26px; font-weight: 380;
+  font-variation-settings: "wght" 380, "ROND" 20; margin: 0 0 10px; text-wrap: balance;
+}
+strong, b { font-weight: 540; font-variation-settings: "wght" 540; }
+.tnum { font-variant-numeric: tabular-nums; }
+.facts {
+  width: 100%; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+.fact {
+  background: var(--surface-bright); border-radius: var(--r-l); padding: 12px 14px; min-width: 0;
+}
+.fact b {
+  display: block; font-size: 20px; line-height: 26px; font-weight: 380;
+  font-variation-settings: "wght" 380, "ROND" 100; font-variant-numeric: tabular-nums;
+}
+.fact span { font-size: 13px; line-height: 17px; color: var(--on-surface-variant); }
+.callout {
+  width: 100%; margin: 0; background: var(--warning-bg); border-radius: var(--r-well);
+  padding: 12px 16px; font-size: 13px; line-height: 19px; display: flex; flex-direction: column; gap: 4px;
+}
+.callout-title { font-size: 13px; line-height: 18px; font-weight: 540; color: var(--warning); }
+.pan-container {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin-inline-start: 0; margin-inline-end: calc(-1 * var(--page-px));
+  width: calc(100% + var(--page-px)); max-width: calc(100% + var(--page-px));
+}
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 18px; }
+th, td { text-align: left; padding: 8px 10px; vertical-align: top; }
+th:first-child, td:first-child { padding-inline-start: 0; width: 27%; }
+th:nth-child(2), td:nth-child(2) { width: 19%; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--on-surface-variant); }
+th:last-child, td:last-child { padding-inline-end: var(--page-px); width: 54%; }
+th {
+  font-size: 13px; font-weight: 540; color: var(--on-surface-variant);
+  border-bottom: 1px solid var(--stroke);
+}
+td { border-top: 1px solid var(--on-surface-low); }
+tbody tr:first-child td { border-top: 0; }
+td:first-child { font-weight: 540; }
+tr.subhead td {
+  background: var(--surface-dim); color: var(--on-surface); font-weight: 540;
+  padding: 6px 10px; border-top: 1px solid var(--stroke);
+}
+tr.subhead td:first-child { padding-inline-start: 8px; }
+.code { font-family: var(--ff-mono); font-size: 13px; }
+@container lumi (max-width: 460px) {
+  .facts { grid-template-columns: 1fr; }
+  th:first-child, td:first-child { position: sticky; inset-inline-start: 0; background: var(--surface); }
+  tr.subhead td:first-child { background: var(--surface-dim); }
+}
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #fff; color: #000; font-size: 10px; line-height: 1.35; }
+  main.lumi-root { max-width: 100%; padding: 0; gap: 10px; }
+  h1 { font-size: 16px; line-height: 1.2; margin-bottom: 2px; }
+  h2 { font-size: 12px; line-height: 1.2; margin-bottom: 4px; page-break-after: avoid; }
+  .intro, .callout, .fact span { font-size: 9.5px; line-height: 1.3; }
+  .fact { padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; }
+  .fact b { font-size: 12px; line-height: 1.2; }
+  .pan-container { width: 100%; max-width: 100%; margin: 0; overflow: visible; }
+  table { font-size: 9.5px; line-height: 1.3; }
+  th, td { padding: 3px 6px; }
+  th:last-child, td:last-child { padding-inline-end: 4px; }
+  tr { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="lumi-root">
+  <header>
+    <h1>Reconstruction, Buy Back &amp; Schedule III</h1>
+    <p class="intro">CA Aakash Kandoi Ed. 4 LDR trap matrix covering 22 exam-tested questions across Chapters 31, 32, and 33.</p>
+  </header>
+
+  <section class="facts" aria-label="Chapter scope">
+    <div class="fact"><b class="tnum">Ch. 31 · 8 Qs</b><span>Write Q. 26 · Drill Q. 12, 21</span></div>
+    <div class="fact"><b class="tnum">Ch. 32 · 6 Qs</b><span>Write Q. 16 · Drill Q. 12</span></div>
+    <div class="fact"><b class="tnum">Ch. 33 · 8 Qs</b><span>Write Q. 14 · Drill Q. 4/19, 21</span></div>
+  </section>
+
+  <section>
+    <h2>Ch. 31 · Internal Reconstruction</h2>
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr><th>Adjustment</th><th>Q. No. (Pg)</th><th>Critical Note / Exam Trap</th></tr>
+        </thead>
+        <tbody>
+          <tr class="subhead"><td colspan="3">Share Capital, Surrender &amp; Arrears</td></tr>
+          <tr>
+            <td>Uncalled capital before reduction</td>
+            <td>Q. 12 (31.25)</td>
+            <td>Call up unpaid ₹10/sh <b>first</b> (Bank Dr. ₹10L To Eq Cap), then reduce all shares ₹50 → ₹40.</td>
+          </tr>
+          <tr>
+            <td>Reduction + reconsolidation</td>
+            <td>Q. 13 (31.29)</td>
+            <td>Two entries: reduce ₹10 → ₹7 (credit Cap Red ₹3), then reconsolidate 30k × ₹7 into 21k × ₹10.</td>
+          </tr>
+          <tr>
+            <td>Share surrender &amp; reissue</td>
+            <td>Q. 21 (31.44)</td>
+            <td>Credit <b>Share Surrender A/c</b> on surrender; debit it to issue Pref/Eq to creditors; cancel unissued balance to Reconstruction A/c.</td>
+          </tr>
+          <tr>
+            <td>Pref. dividend arrears</td>
+            <td>Q. 1, 13, 26</td>
+            <td>Unrecorded liability: <b>no entry</b> for waived part; paid/share-settled part debited to <b>Cap Red A/c</b>.</td>
+          </tr>
+          <tr class="subhead"><td colspan="3">Debentures, Loans, Assets &amp; Liabilities</td></tr>
+          <tr>
+            <td>Asset taken by debenture-holders</td>
+            <td>Q. 1, 13, 17, 26</td>
+            <td>Compare agreed value vs. book value (Q. 1/26 revalue first; Q. 17 loss ₹3L Dr. Cap Red). In Q. 13, excess value (₹2.10L vs. ₹1.254L) = <b>cash received ₹84,600</b>.</td>
+          </tr>
+          <tr>
+            <td>Own debentures (sale &amp; cancel)</td>
+            <td>Q. 17 (31.40)</td>
+            <td>Sold @ 98 cum-int on 1 Apr (int paid 31 Mar → <b>zero accrued int</b>). Profit on sale (₹4,800) &amp; cancellation (₹14,400) both Cr. Cap Red.</td>
+          </tr>
+          <tr>
+            <td>Director loan vs. contingent liab.</td>
+            <td>Q. 26 (31.59)</td>
+            <td>Director compensates ₹1L loss from loan: <b>Loan Dr. To Prov for Contingent Liab</b> (bypasses Cap Red).</td>
+          </tr>
+          <tr>
+            <td>Hidden deb. int / fees refund</td>
+            <td>Q. 15 (31.35)</td>
+            <td>Deb int forgone inside Trade Payables → Dr. Trade Payables To Cap Red. Directors' fee refund → Dr. Bank To Cap Red.</td>
+          </tr>
+          <tr>
+            <td>3-way Zia Ltd. + WCF Inv</td>
+            <td>Q. 15 (31.35)</td>
+            <td>Allot Chennai Works + Eq shares to Deb-holders (₹4.40L), then Dr. Eq Shares of Zia Ltd. ₹90k To Deb-holders. Sell WCF Inv (BV ₹14k) @ 10% profit for creditors.</td>
+          </tr>
+          <tr>
+            <td>Contract penalty / UW comm. / tax</td>
+            <td>Q. 1, 13, 26</td>
+            <td>Contract penalty, fresh-issue underwriting commission, unprovided contingent liab paid &amp; recon exp → <b>Dr. Cap Red To Bank</b>. Tax settled lower → gain Cr. Cap Red.</td>
+          </tr>
+          <tr class="subhead"><td colspan="3">Closing Capital Reduction &amp; Bank Traps</td></tr>
+          <tr>
+            <td>Cap Red deficit vs. split balance</td>
+            <td>Q. 12, 13, 15</td>
+            <td><b>Q. 12:</b> Deficit ₹5L met by Dr. existing Capital Reserve. <b>Q. 13:</b> Don't write off P&amp;L Dr. unless scheme specifies. <b>Q. 15:</b> Split balance 2/3 Bombay Works : 1/3 Cap Res.</td>
+          </tr>
+          <tr>
+            <td>Bank OD netting &amp; bal. equity</td>
+            <td>Q. 1, 13</td>
+            <td><b>Q. 1:</b> Net cash inflow ₹2.30L wipes OD ₹1.95L → Cash ₹35k. <b>Q. 13:</b> Fresh equity ₹1.26L = OD ₹2,23,100 − available cash ₹97,100.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ch. 32 · Buy Back of Securities (Sec. 68–70)</h2>
+    <div class="callout">
+      <div class="callout-title">Debt-Equity Test Shortcut (Skips Simultaneous Equations)</div>
+      <div><span class="code">Max Shares = [Present Equity − (Total Debt ÷ 2)] ÷ (Buy-back Price + Face Value)</span> · Works when BB is out of Free Reserves &amp; CRR is created.</div>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr><th>Adjustment</th><th>Q. No. (Pg)</th><th>Critical Note / Exam Trap</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Free Reserves filter (Sec. 68 vs. 69)</td>
+            <td>Q. 8, 14, 16</td>
+            <td><b>Sec Prem</b> = Free Reserve for Sec 68 tests (Resources &amp; DE), <b>NOT</b> for CRR (except old Q. 8 alt). Exclude Cap Res, Reval Res, Statutory/Infra Dev Res, Div Eq Fund, CRR.</td>
+          </tr>
+          <tr>
+            <td>Current Liabilities in Debt</td>
+            <td>Q. 12, 16</td>
+            <td>ICAI includes CL in Debt in Q. 12 (₹45.25L) and shows <b>both</b> options in Q. 16. Write a 1-line note on your assumption.</td>
+          </tr>
+          <tr>
+            <td>Fresh Debs vs. Pref Shares for CRR</td>
+            <td>Q. 7, 8</td>
+            <td><b>Debentures NEVER reduce CRR</b> (excluded from specified securities). Only fresh <b>Preference Shares</b> reduce CRR; Sec Prem on debs can still absorb BB premium.</td>
+          </tr>
+          <tr>
+            <td>Chronological Pref Redemption</td>
+            <td>Q. 16 (32.28)</td>
+            <td>1 Apr Pref Red (₹240L + ₹24L prem) runs <b>before</b> 2 Apr BB tests: deduct ₹240L CRR + ₹24L prem from Free Reserves (→ ₹561L) &amp; exclude Pref from Paid-up Cap (₹780L).</td>
+          </tr>
+          <tr>
+            <td>Sec. 133 Pref Prem &amp; ESOP Sec Prem</td>
+            <td>Q. 5, 16</td>
+            <td><b>Q. 16:</b> Sec 133 company writes off Pref Red Prem from GR/P&amp;L (not Sec Prem). <b>Q. 5:</b> ESOP O/S (₹5L in CL) creates ₹10L new Sec Prem that absorbs ₹2L Pref Prem.</td>
+          </tr>
+          <tr>
+            <td>Own Debs cancel &amp; Post-BB Bonus</td>
+            <td>Q. 5, 8, 16</td>
+            <td>Own Deb cancellation profit → <b>Capital Reserve</b> (not P&amp;L). Bonus ratio applies strictly to <b>post-BB shares</b> (`Opening − Bought Back`), funded from CRR.</td>
+          </tr>
+          <tr>
+            <td>BB expenses &amp; Min GR floor</td>
+            <td>Q. 7, 8</td>
+            <td>BB expenses (₹2k) &amp; investment loss → <b>P&amp;L</b>. Respect minimum GR balance (Q. 7: keep ₹20k; Q. 8: keep ₹2L) before tapping GR for CRR.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ch. 33 · Schedule III &amp; Divisible Profits</h2>
+    <div class="pan-container">
+      <table>
+        <thead>
+          <tr><th>Adjustment</th><th>Q. No. (Pg)</th><th>Critical Note / Exam Trap</th></tr>
+        </thead>
+        <tbody>
+          <tr class="subhead"><td colspan="3">Balance Sheet &amp; Notes Classification Traps</td></tr>
+          <tr>
+            <td>Current Maturities of LT Debt</td>
+            <td>Q. 10 (33.24)</td>
+            <td>2021 Amendment: Repayable within 12m (₹4.80L) goes under <b>Short-Term Borrowings</b> (NOT Other Current Liabilities).</td>
+          </tr>
+          <tr>
+            <td>Interest accrued inside Loan A/c</td>
+            <td>Q. 10 (33.24)</td>
+            <td>Strip ₹1.34L accrued-not-due interest out of PFC Loan (₹26.30L → ₹24.96L LT Debt) into <b>Other Current Liabilities</b>.</td>
+          </tr>
+          <tr>
+            <td>Forfeited-share Cap Res in Eq Cap</td>
+            <td>Q. 2 (33.4)</td>
+            <td>Eq Cap ₹8,05,000 hides ₹5,000 reissue profit on 100 forfeited shares → split ₹8L Share Cap + <b>₹5k Capital Reserve</b>.</td>
+          </tr>
+          <tr>
+            <td>Loose Tools &amp; Non-Scheduled Bank</td>
+            <td>Q. 4, 7, 10</td>
+            <td><b>Loose Tools = Inventories</b> (not PPE). Bank balance with non-scheduled bank → separate line <i>"With others"</i> under Cash &amp; Cash Equivalents.</td>
+          </tr>
+          <tr>
+            <td>Unrecorded Bonus &amp; Advance Tax</td>
+            <td>Q. 7, 14, 19</td>
+            <td><b>Q. 19:</b> 1:2 Bonus (₹100k) exhausts Sec Prem (₹27k) first, then GR (₹73k). <b>Q. 7 vs. 14:</b> Show Adv Tax &amp; Tax Prov gross (Q. 7) or net when same year (Q. 14).</td>
+          </tr>
+          <tr class="subhead"><td colspan="3">P&amp;L Adjustments &amp; Rule 3 Dividend out of Reserves</td></tr>
+          <tr>
+            <td>Suspense A/c = Asset Sale</td>
+            <td>Q. 4, 19</td>
+            <td>Remove Cost from Gross Block &amp; Acc Depn from Opening Prov; Profit/Loss → Other Income/Exp; depreciate <b>remaining</b> cost only.</td>
+          </tr>
+          <tr>
+            <td>Closing Stock inside TB</td>
+            <td>Q. 7 (33.15)</td>
+            <td>Means TB Purchases are <b>Adjusted Purchases</b>; back-calculate Opening Stock &amp; actual Purchases using stock delta (₹1.60L).</td>
+          </tr>
+          <tr>
+            <td>Samples, Capitalized Wages &amp; BR</td>
+            <td>Q. 14 (33.30)</td>
+            <td>Free samples: Purchases ↓, Advt ↑. Install wages: Salaries ↓, Furniture ↑ (+10% WDV depn). Dishonoured BR: BR ↓, Debtors ↑, then 50% Bad Debts.</td>
+          </tr>
+          <tr>
+            <td>Final Div vs. GR Transfer &amp; Pref Div</td>
+            <td>Q. 2, 7, 14, 19</td>
+            <td><b>Final Eq Div</b> declared after 31 Mar = <b>Note only</b> (AS 4). Proposed <b>GR transfer</b> IS appropriated in Note 2. Provide unpaid 2nd-half <b>Pref Div</b> (Q. 14).</td>
+          </tr>
+          <tr>
+            <td>Rule 3: Dividend out of Reserves</td>
+            <td>Q. 20, 21</td>
+            <td><b>3 Conditions:</b> (1) Rate ≤ 3-yr avg (ignore yrs 4–5); (2) Withdrawal ≤ 10% of (PUSC incl. Pref + Free Res); (3) Post-withdrawal Res ≥ 15% of PUSC. <b>Set off CY loss (Q. 21) or Pref Div (Q. 20) first!</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

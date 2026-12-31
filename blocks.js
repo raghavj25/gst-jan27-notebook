@@ -155,7 +155,14 @@ function renderBlock(app, key, subjectId, itemId) {
   }
   const doneCount = items.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length;
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  const allToned = key === 'strategies' && items.length > 0 && items.every(i => Boolean(i.tone && CHAPTER_TONES[i.tone]));
   const chapters = [...new Set(items.map(i => i.chapter || 'Whole subject'))];
+  const bodyHtml = allToned
+    ? `<div class="space-y-1.5">${items.map(i => tintedStrategyRow(sub, i)).join('')}</div>`
+    : `<div class="space-y-5">${chapters.map(ch => `<section class="space-y-2.5">
+      <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ch)}</h2>
+      ${items.filter(i => (i.chapter || 'Whole subject') === ch).map(i => key === 'quiz' ? quizRow(sub, i) : strategyRow(sub, i)).join('')}
+    </section>`).join('')}</div>`;
   app.innerHTML = `<div class="space-y-4">
     <div class="${CARD} p-3.5 space-y-2">
       <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
@@ -166,10 +173,7 @@ function renderBlock(app, key, subjectId, itemId) {
         <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
       </div>
     </div>
-    <div class="space-y-5">${chapters.map(ch => `<section class="space-y-2.5">
-      <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ch)}</h2>
-      ${items.filter(i => (i.chapter || 'Whole subject') === ch).map(i => key === 'quiz' ? quizRow(sub, i) : strategyRow(sub, i)).join('')}
-    </section>`).join('')}</div>
+    ${bodyHtml}
   </div>`;
   bindGo(app);
   app.querySelectorAll('[data-row-check-strat]').forEach(btn => btn.addEventListener('click', (e) => {
@@ -219,6 +223,86 @@ function quizRow(sub, quiz) {
   const doneText = qDone ? ` · ${qDone}/${count} checked` : '';
   return checkableRow(`#/quiz/${sub.id}/${quiz.id}`, 'data-row-check-quiz', quiz.id, checked, esc(quiz.title),
     `${count} question${count === 1 ? '' : 's'}${blockText}${doneText}${last ? ` · last score ${esc(last)}` : ''}`);
+}
+
+const CHAPTER_TONES = {
+  pink: {
+    block: 'bg-[#ff73e6] hover:bg-[#ff5ae0] border-[#d946be] text-slate-950 dark:bg-fuchsia-500/[0.16] dark:hover:bg-fuchsia-500/[0.25] dark:border-fuchsia-400/45 dark:border-l-4 dark:border-l-[#ff73e6] dark:text-fuchsia-50',
+    chkOff: 'border-slate-900/50 bg-white/55 dark:border-fuchsia-300/60 dark:bg-fuchsia-950/50',
+    pageBg: 'bg-fuchsia-100/55 dark:bg-fuchsia-950/35 border-fuchsia-300/75 dark:border-fuchsia-500/35',
+    groupBg: 'bg-fuchsia-200/65 dark:bg-fuchsia-900/45 border-fuchsia-300/70 dark:border-fuchsia-500/30',
+    groupText: 'text-fuchsia-900 dark:text-fuchsia-200',
+    rowBg: 'bg-white/80 dark:bg-fuchsia-950/25',
+    rowBorder: 'border-fuchsia-200/75 dark:border-fuchsia-500/20'
+  },
+  yellow: {
+    block: 'bg-[#fff200] hover:bg-[#f2e500] border-[#cbbd00] text-slate-950 dark:bg-yellow-400/[0.14] dark:hover:bg-yellow-400/[0.23] dark:border-yellow-300/45 dark:border-l-4 dark:border-l-[#ffe600] dark:text-yellow-50',
+    chkOff: 'border-slate-900/50 bg-white/60 dark:border-yellow-300/60 dark:bg-yellow-950/50',
+    pageBg: 'bg-yellow-100/55 dark:bg-yellow-950/30 border-yellow-300/80 dark:border-yellow-400/30',
+    groupBg: 'bg-yellow-200/65 dark:bg-yellow-900/40 border-yellow-300/75 dark:border-yellow-400/25',
+    groupText: 'text-yellow-900 dark:text-yellow-200',
+    rowBg: 'bg-white/80 dark:bg-yellow-950/20',
+    rowBorder: 'border-yellow-200/80 dark:border-yellow-400/20'
+  },
+  orange: {
+    block: 'bg-[#ffc000] hover:bg-[#edb300] border-[#c49200] text-slate-950 dark:bg-orange-500/[0.16] dark:hover:bg-orange-500/[0.25] dark:border-orange-400/45 dark:border-l-4 dark:border-l-[#ff9d00] dark:text-orange-50',
+    chkOff: 'border-slate-900/50 bg-white/60 dark:border-orange-300/60 dark:bg-orange-950/50',
+    pageBg: 'bg-orange-100/55 dark:bg-orange-950/30 border-orange-300/75 dark:border-orange-400/35',
+    groupBg: 'bg-orange-200/65 dark:bg-orange-900/40 border-orange-300/70 dark:border-orange-400/25',
+    groupText: 'text-orange-900 dark:text-orange-200',
+    rowBg: 'bg-white/80 dark:bg-orange-950/20',
+    rowBorder: 'border-orange-200/80 dark:border-orange-400/20'
+  },
+  lime: {
+    block: 'bg-[#92d050] hover:bg-[#84c241] border-[#6da335] text-slate-950 dark:bg-lime-400/[0.14] dark:hover:bg-lime-400/[0.23] dark:border-lime-400/45 dark:border-l-4 dark:border-l-[#92d050] dark:text-lime-50',
+    chkOff: 'border-slate-900/50 bg-white/60 dark:border-lime-300/60 dark:bg-lime-950/50',
+    pageBg: 'bg-lime-100/55 dark:bg-lime-950/30 border-lime-300/75 dark:border-lime-400/30',
+    groupBg: 'bg-lime-200/65 dark:bg-lime-900/40 border-lime-300/70 dark:border-lime-400/25',
+    groupText: 'text-lime-900 dark:text-lime-200',
+    rowBg: 'bg-white/80 dark:bg-lime-950/20',
+    rowBorder: 'border-lime-200/80 dark:border-lime-400/20'
+  },
+  green: {
+    block: 'bg-[#00b050] hover:bg-[#009c47] border-[#00823b] text-slate-950 dark:bg-emerald-500/[0.16] dark:hover:bg-emerald-500/[0.25] dark:border-emerald-400/45 dark:border-l-4 dark:border-l-[#00d060] dark:text-emerald-50',
+    chkOff: 'border-slate-900/50 bg-white/55 dark:border-emerald-300/60 dark:bg-emerald-950/50',
+    pageBg: 'bg-emerald-100/50 dark:bg-emerald-950/30 border-emerald-300/75 dark:border-emerald-400/30',
+    groupBg: 'bg-emerald-200/60 dark:bg-emerald-900/40 border-emerald-300/70 dark:border-emerald-400/25',
+    groupText: 'text-emerald-900 dark:text-emerald-200',
+    rowBg: 'bg-white/80 dark:bg-emerald-950/20',
+    rowBorder: 'border-emerald-200/80 dark:border-emerald-400/20'
+  },
+  blue: {
+    block: 'bg-[#0070c0] hover:bg-[#0062a8] border-[#00528c] text-white dark:bg-sky-500/[0.18] dark:hover:bg-sky-500/[0.28] dark:border-sky-400/50 dark:border-l-4 dark:border-l-[#1e90ff] dark:text-sky-50',
+    chkOff: 'border-white/75 bg-white/15 dark:border-sky-300/65 dark:bg-sky-950/50',
+    pageBg: 'bg-sky-100/55 dark:bg-sky-950/35 border-sky-300/75 dark:border-sky-400/35',
+    groupBg: 'bg-sky-200/65 dark:bg-sky-900/45 border-sky-300/70 dark:border-sky-400/25',
+    groupText: 'text-sky-900 dark:text-sky-200',
+    rowBg: 'bg-white/80 dark:bg-sky-950/25',
+    rowBorder: 'border-sky-200/80 dark:border-sky-400/20'
+  }
+};
+
+function tintedStrategyRow(sub, s) {
+  const tone = CHAPTER_TONES[s.tone];
+  const checked = isStrategyDone(s);
+  const innerKeys = getStrategyCheckKeys(s);
+  const checks = getChecks();
+  const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
+  const label = s.label || s.chapter || s.title;
+  const metaText = innerKeys.length ? `${innerDone}/${innerKeys.length}` : '';
+  const chkCls = checked
+    ? 'bg-emerald-600 border-emerald-700 text-white'
+    : tone.chkOff;
+  return `<div class="rounded-xl border px-3 py-2.5 flex items-center gap-3 transition ${tone.block} ${checked ? 'opacity-70' : ''}">
+    <button type="button" data-row-check-strat="${esc(s.id)}" aria-label="${esc(checked ? 'Mark unread' : 'Mark done')}" aria-pressed="${checked ? 'true' : 'false'}" class="shrink-0 w-5 h-5 rounded-md border-2 inline-flex items-center justify-center transition cursor-pointer ${chkCls}">${checked ? checkSvg() : ''}</button>
+    <button type="button" data-go="#/strategies/${esc(sub.id)}/${esc(s.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
+      <span class="text-[15px] font-bold tracking-tight leading-snug truncate ${checked ? 'line-through' : ''}">${esc(label)}</span>
+      <span class="flex items-center gap-1.5 shrink-0">
+        ${metaText ? `<span class="text-[11px] font-bold tabular-nums opacity-85">${esc(metaText)}</span>` : ''}
+        <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </span>
+    </button>
+  </div>`;
 }
 
 function strategyRow(sub, s) {
@@ -304,6 +388,11 @@ function renderStrategy(app, sub, initial) {
   const draw = () => {
     const current = getCurrent();
     const edited = isStrategyEdited(current.id);
+    if (current.tone && CHAPTER_TONES[current.tone]) {
+      document.documentElement.dataset.chapterTone = current.tone;
+    } else {
+      delete document.documentElement.dataset.chapterTone;
+    }
     setHeader(current.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
 
     if (!editing) {
@@ -314,9 +403,11 @@ function renderStrategy(app, sub, initial) {
       const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
       const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : (wholeDone ? 100 : 0);
       const hasAnyChecks = wholeDone || innerDone > 0;
+      const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
+      const trackerCardCls = hasTone && !wholeDone ? `${CARD} tone-surface` : CARD;
 
       app.innerHTML = `<div class="space-y-3">
-        <div class="${CARD} p-3.5 space-y-2.5 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
+        <div class="${trackerCardCls} p-3.5 space-y-2.5 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
               ${checkBtnHtml('data-strat-check', wholeKey, wholeDone, wholeDone ? 'Mark strategy unread' : 'Mark entire strategy read', 'w-6 h-6 rounded-lg')}
@@ -332,7 +423,7 @@ function renderStrategy(app, sub, initial) {
               ${hasAnyChecks && confirmingClearChecks ? '<span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">Clear?</span><button type="button" id="stratClearChecksYes" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button><button type="button" id="stratClearChecksNo" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-stone-200 dark:bg-slate-800 transition">No</button>' : ''}
             </div>
           </div>
-          ${innerKeys.length ? `<div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>` : ''}
+          ${innerKeys.length ? `<div class="h-1.5 w-full rounded-full ${hasTone ? 'tone-track ' : ''}bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>` : ''}
         </div>
 
         ${(current.roadmap || current.sections || current.resourceOverview || current.plan || current.resources || current.examDay || typeof current.principle === 'string') ? `
@@ -351,7 +442,7 @@ function renderStrategy(app, sub, initial) {
         </div>` : ''}
         ${notice ? `<div class="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">${esc(notice)}</div>` : ''}
         ${strategyCard(current, checks)}
-        <div class="${CARD} p-3.5 flex items-center justify-between gap-3 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
+        <div class="${trackerCardCls} p-3.5 flex items-center justify-between gap-3 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
           <div class="flex items-center gap-2.5 min-w-0">
             ${checkBtnHtml('data-strat-check', wholeKey, wholeDone, wholeDone ? 'Mark strategy unread' : 'Mark entire strategy read', 'w-6 h-6 rounded-lg')}
             <span class="text-xs sm:text-[13px] font-extrabold ${wholeDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">${wholeDone ? 'Done reading this strategy' : 'Finished reading? Mark this strategy done'}</span>
@@ -714,11 +805,18 @@ function strategyCard(s, checks = getChecks()) {
       </ol>
     </section>`;
   }).join('') : '';
+  const toneObj = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone] : null;
+  const groupRowCls = toneObj
+    ? `${toneObj.groupBg} border-y`
+    : 'bg-indigo-50/80 dark:bg-indigo-950/40 border-y border-stone-200 dark:border-slate-700';
+  const groupTextCls = toneObj ? toneObj.groupText : 'text-indigo-800 dark:text-indigo-300';
+  const rowBorderCls = toneObj ? toneObj.rowBorder : 'border-stone-200/80 dark:border-slate-800';
+  const rowBgCls = toneObj ? toneObj.rowBg : 'bg-white/75 dark:bg-slate-900/55';
   const cheatSheet = s.cheatSheet && s.cheatSheet.length ? `
-    <div class="overflow-x-auto rounded-xl border border-stone-200 dark:border-slate-700">
+    <div class="overflow-x-auto rounded-xl border ${toneObj ? 'tone-table-wrap ' : ''}border-stone-200 dark:border-slate-700">
       <table class="w-full text-left border-collapse text-[13px] min-w-[600px]">
         <thead>
-          <tr class="bg-stone-100 dark:bg-slate-800 text-slate-900 dark:text-white">
+          <tr class="${toneObj ? 'tone-thead ' : ''}bg-stone-100/95 dark:bg-slate-800 text-slate-900 dark:text-white">
             <th class="w-10 px-2 py-2.5 text-center text-[11px] font-bold border-b-2 border-slate-900 dark:border-slate-600">✓</th>
             <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[26%]">Adjustment</th>
             <th class="px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 w-[14%]">Q. No. (Pg)</th>
@@ -727,15 +825,17 @@ function strategyCard(s, checks = getChecks()) {
         </thead>
         <tbody>
           ${s.cheatSheet.map((grp, gIdx) => `
-            <tr class="bg-indigo-50/80 dark:bg-indigo-950/40 border-y border-stone-200 dark:border-slate-700">
-              <td colspan="4" class="px-3 py-2 text-xs font-extrabold tracking-wide text-indigo-800 dark:text-indigo-300">${esc(grp.group)}</td>
+            <tr class="${groupRowCls}">
+              <td colspan="4" class="px-3 py-2 text-xs font-extrabold tracking-wide ${groupTextCls}">${esc(grp.group)}</td>
             </tr>
             ${(grp.rows || []).map((row, rIdx) => {
               const ck = `strat:${s.id}:cs:${gIdx}:${rIdx}`;
               const done = Boolean(checks[ck]);
-              const noteFormatted = String(row.noteHtml || '').replace(/class="cs-mono"/g, 'class="font-mono text-[12px] px-1 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100"');
+              const noteFormatted = String(row.noteHtml || '')
+                .replace(/class="cs-mono"/g, 'class="font-mono text-[12px] px-1 py-0.5 rounded bg-stone-100/90 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100"')
+                .replace(/class="cs-trap"/g, 'class="font-bold text-rose-700 dark:text-rose-400"');
               return `
-              <tr class="border-b border-stone-200 dark:border-slate-800 align-top transition ${done ? 'bg-emerald-50/35 dark:bg-emerald-950/20' : 'bg-white dark:bg-slate-900/60'}">
+              <tr class="border-b ${rowBorderCls} align-top transition ${done ? 'bg-emerald-50/45 dark:bg-emerald-950/25' : rowBgCls}">
                 <td class="px-2 py-2.5 text-center align-top">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${row.adj} unread` : `Mark ${row.adj} done`)}</td>
                 <td class="px-3 py-2.5 font-semibold leading-snug ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(row.adj)}</td>
                 <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-indigo-700 dark:text-indigo-300'}">
@@ -750,8 +850,11 @@ function strategyCard(s, checks = getChecks()) {
       </table>
     </div>` : '';
   const footnote = s.footnote ? `
-    <div class="rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800/50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">${esc(s.footnote)}</div>` : '';
-  return `<article class="${CARD} p-4 space-y-4">
+    <div class="rounded-xl border ${rowBorderCls} bg-white/75 dark:bg-slate-900/45 px-3.5 py-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">${esc(s.footnote)}</div>` : '';
+  const articleCls = toneObj
+    ? `rounded-2xl border p-4 space-y-4 ${toneObj.pageBg}`
+    : `${CARD} p-4 space-y-4`;
+  return `<article class="${articleCls}">
     <div>
       <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(s.title)}</h3>
       ${s.subtitle ? `<p class="${MUTED} mt-0.5">${esc(s.subtitle)}</p>` : ''}

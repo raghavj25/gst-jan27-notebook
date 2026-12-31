@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AS 13–20 Detailed LDR Cheat Sheet — CA Inter Jan 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --ff-sans: "Google Sans Flex", "Google Sans", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --ff-mono: "Google Sans Code", ui-monospace, SFMono-Regular, monospace;
+  --surface: #faf9f9;
+  --surface-bright: #ffffff;
+  --surface-dim: #f2f0f0;
+  --on-surface: #000000;
+  --on-surface-variant: rgba(0, 0, 0, 0.58);
+  --on-surface-low: rgba(0, 0, 0, 0.08);
+  --stroke: rgba(0, 0, 0, 0.14);
+  --yellow-bg: #f8f5ec; --yellow-ink: #7a5200;
+  --orange-bg: #faf2ec; --orange-ink: #9a4200;
+  --green-bg: #eef6f0;  --green-ink: #006b44;
+  --sub-bg: #f3f2f2;    --sub-ink: #2c2c2c;
+  --trap-ink: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #0f0f0f;
+    --surface-bright: #1a1a1a;
+    --surface-dim: #222222;
+    --on-surface: #e8e8e8;
+    --on-surface-variant: rgba(255, 255, 255, 0.62);
+    --on-surface-low: rgba(255, 255, 255, 0.10);
+    --stroke: rgba(255, 255, 255, 0.16);
+    --yellow-bg: #262115; --yellow-ink: #e5c16c;
+    --orange-bg: #291d16; --orange-ink: #f2a46f;
+    --green-bg: #15241c;  --green-ink: #4ade80;
+    --sub-bg: #1d1d1d;    --sub-ink: #cfcfcf;
+    --trap-ink: #ff8a80;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; margin: 0; }
+body {
+  background: var(--surface);
+  color: var(--on-surface);
+  font: 400 14px/20px var(--ff-sans);
+  -webkit-font-smoothing: antialiased;
+}
+main.lumi-root {
+  --page-px: 16px;
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: 56px var(--page-px) 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  container-type: inline-size;
+  container-name: lumi;
+}
+@media (min-width: 560px) {
+  main.lumi-root { --page-px: 24px; padding: 64px var(--page-px) 48px; }
+}
+h1 {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 360;
+  font-variation-settings: "wght" 360, "ROND" 20;
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+.intro {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+.facts {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@container lumi (max-width: 520px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fact {
+  background: var(--surface-bright);
+  border-radius: 16px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.fact b {
+  display: block;
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 420;
+  font-variant-numeric: tabular-nums;
+}
+.fact span {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+.as-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.as-head {
+  padding: 10px 14px;
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.as-head--y { background: var(--yellow-bg); color: var(--yellow-ink); }
+.as-head--o { background: var(--orange-bg); color: var(--orange-ink); }
+.as-head--g { background: var(--green-bg);  color: var(--green-ink); }
+.as-head h2 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 540;
+  margin: 0;
+}
+.as-head .triage {
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0.9;
+}
+.pan-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline-start: 0;
+  margin-inline-end: calc(-1 * var(--page-px));
+  width: calc(100% + var(--page-px));
+  max-width: calc(100% + var(--page-px));
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  line-height: 18.5px;
+  font-variant-numeric: tabular-nums;
+}
+thead th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--on-surface-variant);
+  padding: 6px 10px;
+  border-bottom: 1.5px solid var(--stroke);
+}
+thead th:first-child, tbody td:first-child { padding-inline-start: 0; }
+thead th:last-child, tbody td:last-child { padding-inline-end: var(--page-px); }
+tbody td {
+  padding: 7px 10px;
+  vertical-align: top;
+  border-top: 1px solid var(--on-surface-low);
+}
+tbody td:first-child {
+  font-weight: 540;
+  width: 24%;
+}
+tbody td:nth-child(2) {
+  font-family: var(--ff-mono);
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--on-surface-variant);
+  width: 14%;
+}
+tbody td:nth-child(3) {
+  width: 62%;
+}
+tr.sub td {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--sub-ink);
+  background: var(--sub-bg);
+  border-top: 1px solid var(--stroke);
+}
+.t { color: var(--trap-ink); font-weight: 540; }
+.f { font-family: var(--ff-mono); font-size: 12.5px; }
+strong { font-weight: 540; font-variation-settings: "wght" 540; }
+
+@media print {
+  @page { size: A4 portrait; margin: 8mm 9mm; }
+  body { background: #fff; color: #000; font-size: 9.5px; line-height: 13px; }
+  main.lumi-root { max-width: 100%; padding: 0; gap: 8px; }
+  h1 { font-size: 15px; line-height: 18px; margin: 0 0 2px; }
+  .intro { font-size: 9.5px; line-height: 12.5px; }
+  .facts { gap: 5px; }
+  .fact { border: 1px solid #ddd; border-radius: 6px; padding: 4px 7px; }
+  .fact b { font-size: 11px; line-height: 13px; }
+  .fact span { font-size: 8.5px; line-height: 10.5px; }
+  .as-block { gap: 3px; }
+  .as-head { padding: 4px 8px; border-radius: 5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .as-head h2 { font-size: 10.5px; line-height: 13px; }
+  .as-head .triage { font-size: 9px; line-height: 12px; }
+  .pan-container { width: 100%; max-width: 100%; margin: 0; overflow: visible; }
+  table { font-size: 9px; line-height: 12px; }
+  thead th { font-size: 9px; padding: 3px 6px; }
+  tbody td { padding: 3px 6px; }
+  tbody td:nth-child(2) { font-size: 8.5px; }
+  tr.sub td { padding: 3px 6px; font-size: 9px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .f { font-size: 8.5px; }
+  tr, .as-head { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="lumi-root">
+  <header>
+    <h1>AS 13–20 Detailed LDR Cheat Sheet</h1>
+    <p class="intro">CA Aakash Kandoi Ed. 4 LDRs (56 Qs across 7 Standards), structured by sprint priority with topic subheadings, exact formulas, checkpoints, and ICAI exam traps.</p>
+  </header>
+
+  <section class="facts" aria-label="Sprint summary">
+    <div class="fact"><b>56 Qs</b><span>AK Ed. 4 LDRs (7 AS)</span></div>
+    <div class="fact"><b>5 Write</b><span>AS 16, 19, 20, 13 (×2)</span></div>
+    <div class="fact"><b>6 WN-Only</b><span>10 min checkpoint drills</span></div>
+    <div class="fact"><b>45 Audit</b><span>Eye-skim unique traps</span></div>
+  </section>
+
+  <!-- ==================== AS 16 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--y">
+      <h2>AS 16 — Borrowing Costs (Yellow Tier · 10 LDR Qs)</h2>
+      <span class="triage">Write: Q. 22 &middot; WN-Only: Q. 18, Q. 20 &middot; Audit: Q. 11, 13–17, 21</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr class="sub"><td colspan="3">A. Specific vs. General Borrowings &amp; Capitalisation Rate</td></tr>
+          <tr>
+            <td>Specific + General WAR + Temp Income + Depn</td>
+            <td>Q. 22 (15.14–16)</td>
+            <td>Specific ₹14L @ 12% × 10/12 (Apr–Jan) − ₹15k temp inv income = ₹1,25,000. General WAR = 5.4L / 50L = 10.8% on ₹25L × 2/12 = ₹45,000 (31 Jan ₹5L × 0/12 = 0). <strong>Total BC = ₹1,70,000</strong>; Cost = ₹45,70,000. <span class="t">Trap:</span> Depn starts 1 Feb (2m on 20 yr SLM = ₹38,083) → <strong>CV = ₹45,31,917</strong>.</td>
+          </tr>
+          <tr>
+            <td>Specific Loan Used in Tranches</td>
+            <td>Q. 13 (15.7–8)</td>
+            <td>Specific loan is earmarked solely for the QA → capitalise <strong>full-period actual interest</strong> (₹20L × 10% = ₹2,00,000) even if spent in parts (₹10L Apr + ₹10L Aug). Apply general rate (12%) only to excess expenditure weighted by time (₹1,24,000). <strong>Total BC = ₹3,24,000</strong>.</td>
+          </tr>
+          <tr>
+            <td>General Exp &gt; General Loans (Ceiling Rule)</td>
+            <td>Q. 14 (15.9)</td>
+            <td>Bldg ₹70L takes ₹25L specific loan first; balance ₹45L + P&amp;M ₹90L + Shed ₹43L + Furniture ₹22L = ₹200L general exp vs ₹63L general loans. <span class="t">Trap:</span> Never capitalise more than actual BC — cap at <strong>₹7,50,000</strong> &amp; split in exp ratio (45:22:90:43); Furniture (Non-QA, ₹82,500) → P&amp;L.</td>
+          </tr>
+          <tr>
+            <td>Changing OD Balance &amp; Rate (WAR)</td>
+            <td>Q. 16 (15.10–11)</td>
+            <td>Weight both interest (numerator) and general loan principal (denominator) by months: Deb ₹20L (12m = ₹1.80L) + OD ₹4L @ 10% (9m = ₹30k) + ₹4L @ 12% (2m = ₹8k) + ₹8L @ 12% (1m = ₹8k). Weighted loan = ₹24,33,334 → Cap Rate = <span class="f">2,26,000 / 24,33,334</span> = <strong>9.29% p.a.</strong></td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">B. Qualifying Assets, Suspension &amp; Cessation</td></tr>
+          <tr>
+            <td>QA vs. Non-QA &amp; Completion Cut-off</td>
+            <td>Q. 11, 15 (15.5, 15.9)</td>
+            <td>Q.11: 12% Deb ₹100L issued 1.6.21 (10m) = ₹10L − ₹50k FD int = ₹9.50L net; only Factory Bldg (40%) is QA → Cap ₹3.80L, P&amp;L ₹5.70L (ready machinery/truck/furniture/WC are Non-QA). Q.15: Completed 31.1.23 (10m) → stop cap on 31 Jan; last 2m int + WC int → P&amp;L (<strong>Cap ₹4.82L | P&amp;L ₹1.60L</strong>).</td>
+          </tr>
+          <tr>
+            <td>Phased Project (Partial Completion)</td>
+            <td>Q. 17 (15.11–12)</td>
+            <td>Loan ₹200L @ 15% = ₹30L int; total exp ₹221L (Ph I+II ₹98L, Ph III+IV ₹123L). Split ₹30L proportionally → Ph I+II ₹13,30,317 (operational mid-yr → <strong>50% cap in 34:64, 50% P&amp;L</strong>); Ph III+IV ₹16,69,683 → <strong>100% CWIP</strong>.</td>
+          </tr>
+          <tr>
+            <td>Strike, Surplus Cash &amp; OD Cap</td>
+            <td>Q. 18 (15.12–13)</td>
+            <td>Monthly compounded OD @ 15%. <span class="t">3 Traps:</span> (1) Dec strike → <strong>NO suspension</strong> because substantial admin work continued (Para 18); (2) Jan surplus cash → <strong>₹0 cap</strong> (no actual BC incurred); (3) Feb OD capped at <strong>₹14L</strong> even though cumulative exp exceeded ₹14L. <strong>Total BC = ₹86,409</strong>.</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">C. Foreign Currency Loans &amp; Bond Discount</td></tr>
+          <tr>
+            <td>Para 4(e) FC Loan (AS 16 vs. AS 11)</td>
+            <td>Q. 20 (15.13–14)</td>
+            <td>US$15L @ LIBOR(1%)+4%=5%, Spot ₹72 → Closing ₹76, Local 9.5%. (i) FC Int = $15L×5%×76 = ₹57L; (ii) Principal exch loss = $15L×₹4 = ₹60L; (iii) Local Int = $15L×72×9.5% = ₹102.60L; (iv) Savings = ₹45.60L. <strong>AS 16 BC = ₹57L + ₹45.60L = ₹102.60L</strong>; <strong>AS 11 Exch Diff = ₹14.40L</strong>.</td>
+          </tr>
+          <tr>
+            <td>Discount on Bonds (Para 4(b))</td>
+            <td>Q. 21 (15.14)</td>
+            <td>3-yr 10% bond FV ₹1L issued at ₹90k (₹10k discount), asset ready end Yr 2. SLM amortisation: ₹10k coupon + ₹3,333 discount = ₹13,333/yr. Cap Yr 1 &amp; Yr 2; <span class="t">expense Yr 3 (₹13,334)</span> after asset is ready.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== AS 19 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--y">
+      <h2>AS 19 — Leases (Yellow Tier · 7 LDR Qs)</h2>
+      <span class="triage">Write: Q. 7 &middot; WN-Only: Q. 10, Q. 12 &middot; Audit: Q. 4, 6, 11, 17</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr class="sub"><td colspan="3">A. Lessee &amp; Lessor Finance Lease Accounting</td></tr>
+          <tr>
+            <td>Lessee: Lower of FV or PV(MLP)</td>
+            <td>Q. 4 (18.2–3)</td>
+            <td>Lessee MLP = Annual rentals + <strong>GRV by lessee (₹70k)</strong>. <span class="t">Trap:</span> Ignore lessor's lower expected RV (₹25k). PV @ 10% = ₹11,56,960 vs FV ₹11,50,000 → recognise asset &amp; liability at <strong>LOWER = ₹11,50,000</strong>.</td>
+          </tr>
+          <tr>
+            <td>Lessor: Reverse Annual Rent, Classification &amp; UFI</td>
+            <td>Q. 6, 7 (18.4–5)</td>
+            <td>Step 1: <span class="f">PV(MLP) = Cost − PV(URV)</span>. Step 2: <span class="f">Annual Rent = PV(MLP) ÷ PVAF</span> (Q.7: ₹9,24,870 ÷ 2.4868 = <strong>₹3,71,911.70</strong>). Step 3: Check <span class="f">PV(MLP)/FV</span> (92.48% → Finance Lease). Step 4: <strong>UFI = Gross Inv (Total MLP + URV) − Net Inv (Cost)</strong> = <strong>₹2,15,735</strong> (Q.6: ₹3,64,000.50).</td>
+          </tr>
+          <tr>
+            <td>Interest Rate Implicit in Lease (IRR)</td>
+            <td>Q. 10 (18.7)</td>
+            <td>Discount <strong>MLP + GRV + URV</strong> at 2 trial rates bracketing FV (₹2L): 10% → ₹2,14,340; 14% → ₹1,92,360. Interpolate: <span class="f">10% + [(2,14,340 − 2,00,000) / (2,14,340 − 1,92,360)] × 4%</span> = <strong>12.6%</strong>.</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">B. Operating Lease &amp; Sale and Leaseback</td></tr>
+          <tr>
+            <td>Operating Lease (Lessor — Output Basis)</td>
+            <td>Q. 11 (18.7–8)</td>
+            <td>Total rent = <span class="f">130% × ₹1.5L × (3-yr output 1.5L / 5-yr output 3.0L)</span> = ₹97,500 (cash ₹32,500/yr). <span class="t">Trap:</span> Recognise P&amp;L income in output ratio <strong>40:50:60</strong> (₹26k, ₹32.5k, ₹39k), NOT SLM; depn in 40:50:60:80:70 (₹20k, ₹25k, ₹30k).</td>
+          </tr>
+          <tr>
+            <td>Sale &amp; Leaseback — Operating Lease (6 Cases)</td>
+            <td>Q. 12 (18.8–9)</td>
+            <td>WDV ₹40L: (a/b) <strong>SP = FV or SP &lt; FV (profit)</strong> → immediate P&amp;L; (c) <strong>SP &lt; FV (loss)</strong> → immediate P&amp;L unless compensated by below-market future rent (then defer); (d/e) <strong>SP &gt; FV</strong> → profit up to FV (FV−WDV) immediate, <strong>defer SP−FV</strong>; (f) <span class="t">FV &lt; WDV (FV 35, SP 39):</span> immediate loss <strong>WDV−FV (₹5L)</strong> + defer <strong>SP−FV (₹4L)</strong>.</td>
+          </tr>
+          <tr>
+            <td>Sale &amp; Leaseback — Finance Lease</td>
+            <td>Q. 17 (18.11)</td>
+            <td>8-yr lease = economic life → Finance Lease. Profit = SP ₹8,52,800 − WDV ₹1,80,000 = ₹6,72,800 → <span class="t">never book in Yr 1</span>; defer &amp; amortise in depn ratio (₹84,100/yr). Depn = ₹1,06,600/yr → <strong>Net P&amp;L debit = ₹22,500/yr</strong> for 8 yrs.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== AS 20 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--y">
+      <h2>AS 20 — Earnings Per Share (Yellow Tier · 8 LDR Qs)</h2>
+      <span class="triage">Write: Q. 22 &middot; WN-Only: Q. 11.1, Q. 16 &middot; Audit: Q. 4, 6, 9, 14, 17</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr class="sub"><td colspan="3">A. Basic EPS — Partly Paid, Bonus &amp; Reverse Opening Shares</td></tr>
+          <tr>
+            <td>Partly Paid Shares &amp; Calls-in-Arrears</td>
+            <td>Q. 4, 16 (19.2, 19.10)</td>
+            <td>Weight partly paid shares by <span class="f">(Paid-up ÷ Face Value) × months/12</span>; arrears stay at old paid-up fraction (Q.4: 4,57,500 sh → Basic ₹4.80; Q.16: 46,000 sh). <span class="t">Check wording:</span> Q.4 NP is already <em>after</em> pref div; Q.16 deducts ₹1.60L pref div from ₹3.44L PAT.</td>
+          </tr>
+          <tr>
+            <td>Bonus Issue + Fresh Full-MV Issue Same Day</td>
+            <td>Q. 6 (19.2–3)</td>
+            <td>Bonus (1:2 on 1.1.X2) has <strong>no consideration</strong> → weight <strong>12/12</strong> + restate PY EPS (<span class="f">62.30 × 10L / 15L = ₹41.53</span>). Fresh 2L issue at full MV brings resources → weight only <strong>3/12</strong> (no PY restatement) → CY Basic = <strong>₹5.29</strong>.</td>
+          </tr>
+          <tr>
+            <td>Reverse-Working Opening Shares (Closing Given)</td>
+            <td>Q. 22 (19.13–14)</td>
+            <td>Closing 8L (31.3.24) − New 2L (1.1.24) = 6L post-bonus. Since Bonus was 1:5, Bonus = <span class="f">6L × 1/(1+5) = 1L</span> → Opening = <strong>5L</strong>! WANES = <span class="f">5L + 1L + (2L×3/12)</span> = <strong>6,50,000</strong> → Basic = <strong>₹4.80</strong>.</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">B. Rights Issue (TERP, Adjustment Factor &amp; Restatement)</td></tr>
+          <tr>
+            <td>Rights Issue + PBT vs. PAT Trap</td>
+            <td>Q. 9, 11.1 (19.4, 19.7)</td>
+            <td><span class="t">Q.11.1 Trap:</span> PBT given → deduct 20% tax first (PAT ₹20L, ₹26L). <span class="f">TERP = (Pre-sh×Cum-FV + Rights×Price) ÷ Total sh</span>; <span class="f">AF = Cum-FV ÷ TERP</span>. Multiply pre-rights period by AF &amp; restate PY EPS. Watch Calendar Year (Q.9: 3/12 &amp; 9/12, AF 1.04) vs FY (Q.11.1: AF 1.029, PY ₹1.62, CY ₹1.91).</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">C. Diluted EPS &amp; Anti-Dilutive Test</td></tr>
+          <tr>
+            <td>Options (Free Shares) + Convertible Debentures</td>
+            <td>Q. 14, 16, 22 (19.9–14)</td>
+            <td><strong>Options:</strong> Free shares = <span class="f">Options − (Options × Exercise Price ÷ Avg FV)</span> (Q.22: 80k − 64k = 16k; ₹0 earnings impact). <strong>Conv. Deb:</strong> Add back <span class="f">Interest × (1 − Tax Rate)</span> to numerator &amp; converted shares to denominator (Q.16: Diluted ₹3.53; Q.22: Diluted <strong>₹4.29</strong>).</td>
+          </tr>
+          <tr>
+            <td>Anti-Dilutive Test (Standalone Loss vs. Group Profit)</td>
+            <td>Q. 17 (19.11)</td>
+            <td>Test dilution strictly on <strong>profit/loss from continuing operations</strong>. Consolidated Profit ₹40L → Basic ₹8, Diluted ₹6.66 (Dilutive). Standalone Loss ₹(2 Cr) → adding 1L free options cuts loss/sh from ₹(40) to ₹(33.33) → <span class="t">Anti-dilutive! Report Diluted = ₹(40)</span>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== AS 13 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--o">
+      <h2>AS 13 — Accounting for Investments (Orange Tier · 11 LDR Qs)</h2>
+      <span class="triage">Write: Q. 31, Q. 26 &middot; WN-Only: Q. 15 &middot; Audit: Q. 8, 14, 19, 21, 23, 27, 32, 34</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr class="sub"><td colspan="3">A. Fixed Income Securities (Debentures &amp; Govt. Bonds)</td></tr>
+          <tr>
+            <td>Convertible Debentures + Accrued Interest</td>
+            <td>Q. 31 (13.26–28)</td>
+            <td>25% deb (FV ₹55k) converted 1 Dec → credit <strong>2m accrued interest (₹733)</strong> to Interest col; transfer Avg Cost <strong>₹59,767</strong> to Equity Shares A/c (value at lower of ₹59,767 &amp; MV ₹75k). Closing Deb: FV ₹1,65,000, Cost <strong>₹1,79,300</strong>, Accrued Int ₹3,300.</td>
+          </tr>
+          <tr>
+            <td>FIFO + 1% Brokerage on Ex-Int Price</td>
+            <td>Q. 15 (13.7–9)</td>
+            <td>Brokerage is always % of <strong>ex-interest (clean) price</strong> — add on buy, deduct on sell. FIFO closing 950 deb = 800 op + 100 (Jul) + 50 (Jan) = <strong>₹93,514</strong> (&lt; MV ₹94,050); P&amp;L Interest = <strong>₹9,233</strong>.</td>
+          </tr>
+          <tr>
+            <td>FIFO + Cum/Ex-Int Mix + Op/Cl Accrued Int</td>
+            <td>Q. 19, 32 (13.12, 13.28)</td>
+            <td>Q.19: Track opening accrued int (3m = ₹2,250) in Interest Dr col &amp; closing accrued int (₹1,800) in Interest Cr col; cum-int quote includes accrued int (deduct to get Cost). Q.32: Dual ledgers (8% Bonds bought cum-int 5m = ₹15k + Equity Shares).</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">B. Equity Shares (Bonus, Rights &amp; Pre-Acquisition Dividend)</td></tr>
+          <tr>
+            <td>2-Year Equity A/c + Pre-Acq Div + Rights</td>
+            <td>Q. 21, 26 (13.14, 13.21)</td>
+            <td>Dividend pertaining to pre-purchase FY on newly acquired shares → <strong>credit Cost col</strong> (Q.26: ₹3,000; Q.21: ₹10,000); on opening shares → P&amp;L; NIL on bonus shares. Sale of rights entitlement → <strong>direct to P&amp;L</strong> (not Investment A/c). Q.26 Closing: 3,100 sh = <strong>₹36,812.50</strong>.</td>
+          </tr>
+          <tr>
+            <td>Sale Before Bonus + 2-Instalment Rights</td>
+            <td>Q. 27, 23 (13.22, 13.17)</td>
+            <td>Q.27: Deduct May sale (8k) before computing bonus (1:4 on 32k) &amp; rights (1:5 on 32k); debit Cost col separately on each instalment date (75p Jul + 75p Sep); interim div excludes bonus/rights. Q.23: Add 2% brokerage + 0.5% stamp duty on buy; deduct 2% on bonus sale.</td>
+          </tr>
+          <tr>
+            <td>Cum-Right Purchase Exception (Para 13)</td>
+            <td>Q. 34 (13.29–30)</td>
+            <td><span class="t">Classic Trap:</span> Shares acquired <strong>cum-right</strong> &amp; ex-right MV drops below cost (drop ₹3,400). Apply rights sale proceeds (₹4,000) first to <strong>reduce Investment Cost (₹3,400)</strong> in Cost col; credit only balance <strong>₹600</strong> to P&amp;L.</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">C. Reclassification &amp; Long-Term Valuation</td></tr>
+          <tr>
+            <td>Reclassification &amp; Strategic Premium</td>
+            <td>Q. 8, 14 (13.4, 13.6)</td>
+            <td><strong>LT → Current:</strong> Lower of Cost &amp; Carrying Amt (<span class="t">ignore Fair Value!</span>). <strong>Current → LT:</strong> Lower of Cost &amp; FV on <em>transfer date</em> (not BS date). Q.14: Strategic premium is part of cost (never separate); diminution other than temporary hits P&amp;L immediately (cannot defer over 5 yrs).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== AS 15 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--g">
+      <h2>AS 15 — Employee Benefits (Green/Blue · 7 LDR Qs)</h2>
+      <span class="triage">WN-Only: Q. 1 (5m) &middot; Audit: Q. 3, 4, 6, 15–17</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr class="sub"><td colspan="3">A. Defined Benefit Obligation (PUC) &amp; Plan Assets</td></tr>
+          <tr>
+            <td>PUC Method (CSC &amp; Interest Cost)</td>
+            <td>Q. 1 (14.1)</td>
+            <td>Grow salary for <strong>5 increments</strong> (<span class="f">₹14,90,210 × 1.10⁵ = ₹24L</span>) → DBO = 25%×5×24L = ₹30L → ₹6L/yr. Discount Yr 1 by 4 yrs (0.735 → ₹4,41,000) ... Yr 5 by 0 yrs (1 → ₹6,00,000). Interest Cost = Opening Bal × 8% (Yr 5 adjusted for rounding = ₹1,77,859).</td>
+          </tr>
+          <tr>
+            <td>Expected vs. Actual Return on Plan Assets</td>
+            <td>Q. 3, 4 (14.2–3)</td>
+            <td><span class="t">Q.3 Trap:</span> 10.25% p.a. compounded semi-annually = <strong>5% for 6m</strong> (not 5.125%) on net inflow ₹30k (₹49k−₹19k) → Exp ₹11,750. Q.4: Different dates (30 Sep contrib 6m, 30 Nov ben 4m) → simple pro-rata @ 10.5% → Exp ₹57,750. <strong>Actual = Closing − Opening − Contrib + Benefits Paid</strong>.</td>
+          </tr>
+
+          <tr class="sub"><td colspan="3">B. Curtailment, Asset Ceiling, Actuarial Frequency &amp; Leave</td></tr>
+          <tr>
+            <td>Curtailment Without Settlement</td>
+            <td>Q. 6 (14.4)</td>
+            <td>10% cut in DBO (₹600) − 10% prop. unamortised PSC (₹18) = <strong>Gain ₹582</strong>. Post-curtailment BS Liability = Reduced DBO ₹5,400 − FVPA ₹5,100 − 90% Unamortised PSC ₹162 = <strong>₹138</strong>.</td>
+          </tr>
+          <tr>
+            <td>Asset Ceiling, 3-Yr Actuarial Rule &amp; Leave</td>
+            <td>Q. 15, 16, 17 (14.8–10)</td>
+            <td><strong>Q.16 Asset Ceiling:</strong> Net DB Asset = Lower of calc asset (₹10L) &amp; PV of future refunds (<strong>₹6L</strong>). <strong>Q.15 (Para 58):</strong> Actuarial valuation max every <strong>3 yrs</strong>; manual update allowed if no material rate/asset change. <strong>Q.17:</strong> 3 unused accumulating days c/f → Yr 1 Prov ₹30k (Exp ₹30.30L); Yr 2 reverse Prov (Exp ₹29.70L).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== AS 17 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--g">
+      <h2>AS 17 — Segment Reporting (Green/Blue · 5 LDR Qs)</h2>
+      <span class="triage">Audit Only: Q. 1, 5, 8, 10, 17</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>3 × 10% Thresholds + 75% External Rule</td>
+            <td>Q. 1, 5 (16.1, 16.3)</td>
+            <td>Reportable if ≥10% of: (1) Total Rev (Ext + Int), (2) <strong>Higher of |ΣProfits| vs |ΣLosses|</strong> (Q.1: higher of 100 vs 200 → threshold ₹20L), or (3) Total Assets. Then check reportable <strong>External Revenue ≥ 75%</strong> of total external rev (Q.5).</td>
+          </tr>
+          <tr>
+            <td>DTA Exclusion &amp; Segmental Report Format</td>
+            <td>Q. 8, 10, 17 (16.5–10)</td>
+            <td><span class="t">Q.10 Trap:</span> Segment assets <strong>exclude Deferred Tax Assets</strong> (deduct DTA from both segment &amp; total assets before 10% test). Q.8: Show Inter-Segment Eliminations column &amp; Unallocated HO Exp/Assets/Liab separately. Q.17: Allocate enterprise rev/exp in 5:4:2 + include inter-segment transactions.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== AS 18 ==================== -->
+  <section class="as-block">
+    <div class="as-head as-head--g">
+      <h2>AS 18 — Related Party Disclosures (Green/Blue · 8 LDR Qs)</h2>
+      <span class="triage">Audit Only: Q. 4, 9, 10, 17, 20, 23, 25, 26</span>
+    </div>
+    <div class="pan-container">
+      <table>
+        <thead><tr><th>Adjustment / Concept</th><th>Q. No. (Pg)</th><th>Formula, Mechanics &amp; Exam Trap</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Group Trees &amp; 20% Indirect Interest Math</td>
+            <td>Q. 4, 20, 25 (17.2, 17.10–13)</td>
+            <td>Holdings, subs, fellow subs &amp; associates are RP; <em>associate of associate</em> &amp; <em>co-associates</em> are NOT. <span class="t">Q.20 Trap:</span> R holds 10% direct + (60% of 15% = 9% via S) = <strong>19% &lt; 20% → NOT RP</strong>! Q.25: AX→70% BX→30% CX → AX has indirect significant influence over CX.</td>
+          </tr>
+          <tr>
+            <td>Period Limit, Arm's Length &amp; Non-RP Exclusions</td>
+            <td>Q. 9, 10, 17, 23, 26 (17.5–13)</td>
+            <td><strong>Q.9:</strong> Disclose <em>only</em> transactions during relationship period (₹5L up to 30 Jun, not ₹15L after). <strong>Q.10:</strong> Normal/arm's length price still disclosed. <strong>NO RP / NO Disclosure:</strong> hotel manager w/o policy power (Q.17), common directors in individual capacity or 100% single customer (Q.23), KMP expense reimbursement ≠ remuneration (Q.26).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

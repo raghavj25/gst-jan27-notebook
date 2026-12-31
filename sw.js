@@ -1,8 +1,10 @@
-const CACHE_NAME = 'ca-inter-notebook-v24';
+const CACHE_NAME = 'ca-inter-notebook-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './blocks.js?v=21',
+  './blocks.js?v=23',
+  './sync.js?v=1',
+  './firebase-applet-config.json',
   './content/quizzes.js',
   './content/strategies.js',
   './manifest.json',
@@ -46,8 +48,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   const isSameOrigin = url.origin === self.location.origin;
 
-  // Never intercept AI Studio auth token handshakes or the service worker script itself.
+  // Never intercept AI Studio auth token handshakes, sw.js, or live Firebase Auth/Firestore API traffic.
   if (isSameOrigin && (url.searchParams.has('__aistudio_auth_token') || url.pathname.endsWith('/sw.js'))) {
+    return;
+  }
+  if (
+    !isSameOrigin &&
+    (
+      url.hostname.endsWith('googleapis.com') ||
+      url.hostname.endsWith('firebaseapp.com') ||
+      url.hostname.endsWith('firebaseio.com') ||
+      url.hostname === 'accounts.google.com'
+    )
+  ) {
     return;
   }
 
@@ -57,6 +70,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/' ||
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('/blocks.js') ||
+    url.pathname.endsWith('/sync.js') ||
+    url.pathname.endsWith('/firebase-applet-config.json') ||
     url.pathname.includes('/content/')
   );
 
@@ -83,7 +98,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static/CDN assets: cache-first with safe background refresh.
+  // Static/CDN assets (including gstatic Firebase ESM): cache-first with safe background refresh.
   event.respondWith((async () => {
     const cached = await caches.match(event.request);
     const fetchPromise = fetch(event.request)

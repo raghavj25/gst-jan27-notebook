@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CA Inter Accounts — Branch, Intro, Applicability, Framework &amp; AS 1–4 Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f9;
+    --card: #ffffff;
+    --ink: #111111;
+    --muted: #555555;
+    --line: rgba(0, 0, 0, 0.11);
+    --head-bg: #18181b;
+    --head-ink: #ffffff;
+    --grp-yellow: #fef3c7;
+    --grp-yellow-ink: #78350f;
+    --grp-blue: #e0f2fe;
+    --grp-blue-ink: #0c4a6e;
+    --sub-bg: #f4f4f5;
+    --sub-ink: #27272a;
+    --sub-bar: #71717a;
+    --trap: #b91c1c;
+    --num: #1d4ed8;
+    --ff: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "Google Sans Code", ui-monospace, SFMono-Regular, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--ff); -webkit-font-smoothing: antialiased; }
+  .sheet {
+    max-width: 980px;
+    margin: 18px auto;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .pill-y { background: var(--grp-yellow); color: var(--grp-yellow-ink); }
+  .pill-b { background: var(--grp-blue); color: var(--grp-blue-ink); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  thead th {
+    background: var(--head-bg);
+    color: var(--head-ink);
+    text-align: left;
+    font-weight: 600;
+    font-size: 11.5px;
+    padding: 6px 8px;
+    letter-spacing: 0.01em;
+  }
+  th:nth-child(1), td:nth-child(1) { width: 24%; }
+  th:nth-child(2), td:nth-child(2) { width: 15%; white-space: nowrap; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  th:nth-child(3), td:nth-child(3) { width: 61%; }
+  tbody tr.grp td {
+    font-family: var(--ff);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 5px 8px;
+    border-top: 1.5px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  tbody tr.grp-y td { background: var(--grp-yellow); color: var(--grp-yellow-ink); }
+  tbody tr.grp-b td { background: var(--grp-blue); color: var(--grp-blue-ink); }
+  tbody tr.subgrp td {
+    font-family: var(--ff);
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--sub-ink);
+    background: var(--sub-bg);
+    padding: 3.5px 8px;
+    border-left: 3px solid var(--sub-bar);
+    border-bottom: 1px solid var(--line);
+    letter-spacing: 0.01em;
+  }
+  tbody td {
+    padding: 4.5px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tbody tr:not(.grp):not(.subgrp) td:first-child { font-weight: 600; color: var(--ink); }
+  .t { color: var(--trap); font-weight: 600; }
+  .n { color: var(--num); font-weight: 600; font-variant-numeric: tabular-nums; }
+  code { font-family: var(--mono); font-size: 11px; background: rgba(0,0,0,0.045); padding: 0 3px; border-radius: 3px; }
+  .foot {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 7mm 8mm; }
+    html, body { background: #ffffff; }
+    .sheet { max-width: 100%; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+    h1 { font-size: 15px; }
+    table { font-size: 10.1px; line-height: 1.26; }
+    thead th { font-size: 10px; padding: 4px 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr.grp td { font-size: 10px; padding: 3.5px 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr.subgrp td { font-size: 9.5px; padding: 2.5px 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody td { padding: 3px 6px; }
+    td:nth-child(2) { font-size: 9.6px; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <h1>CA Inter Accounts — Master Adjustment Matrix (Branch + Intro + AS 1–4)</h1>
+    <div class="meta">CA Aakash Kandoi Ed. 4 LDR &middot; Jan 2027 Sprint <span class="pill pill-y">Yellow: Branch, AS 2</span><span class="pill pill-b">Green/Blue: Intro, AS 1, 4</span></div>
+  </header>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Adjustment</th>
+        <th>Q. No. (Book Pg)</th>
+        <th>Short Critical Note / Exam Trap</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BRANCH ACCOUNTS -->
+      <tr class="grp grp-y"><td colspan="3">1. Branch Accounts (Yellow Tier — 18 LDR Qs)</td></tr>
+
+      <tr class="subgrp"><td colspan="3">A. Dependent Branches — Debtors Method</td></tr>
+      <tr>
+        <td>Direct Purchases &amp; Cash in Transit</td>
+        <td>Q.1 (34.1)</td>
+        <td>Direct purchases paid by HO &rarr; Dr Branch A/c (<code>To Creditors</code>). <span class="t">Trap:</span> Add Cash in Transit (<code>5,000</code>) to BOTH Remittances Cr &amp; Debtors Collection formula (<code>1,65,000+5,000&minus;45,000=1,25,000</code>).</td>
+      </tr>
+      <tr>
+        <td>Op. Stock @ Cost + Goods in Transit (Debtors @ IP)</td>
+        <td>Q.3 (34.5)</td>
+        <td>Convert Op. Stock given at Cost (<code>25,000</code>) to IP (<code>30,000</code>) &amp; Cr Op. Stock Reserve (<code>5,000</code>). Cl. Stock = Branch Stock + Transit (<code>28,000+20,000=48,000</code>); Stock Reserve on full <span class="n">48,000</span>.</td>
+      </tr>
+      <tr>
+        <td>Dual Manager Commissions + Depn Base</td>
+        <td>Q.5 (34.6–34.8)</td>
+        <td>Branch Mgr: <code>10/110</code> of Branch Profit (<code>5,303</code>). Gen. Mgr: <code>10/110</code> of <strong>overall</strong> profit (HO GP + Branch Net Profit <code>53,032</code> &minus; HO Exp/Depn). <span class="t">Trap:</span> P&amp;M Cl. Bal is already post-depn &rarr; compute 15% on Op + Addition.</td>
+      </tr>
+      <tr>
+        <td>Stock Deficiency Deduction from Commission</td>
+        <td>Q.7 (34.9–34.10)</td>
+        <td>GP 25% on SP = <code>1/3</code> on Cost. Branch Stock A/c b.f. = Deficiency at SP (<code>1,280</code>). <span class="t">Trap:</span> Deduct 25% of <strong>COST</strong> of deficiency (<code>25% &times; 75% &times; 1,280 = 240</code>), NOT 25% of SP!</td>
+      </tr>
+      <tr>
+        <td>Fire Insurance Claim, Direct Remittance &amp; Prepaid Ins.</td>
+        <td>Q.8 (34.10–34.12)</td>
+        <td>Cr Branch A/c with Insurance Claim (<code>1,000</code>) &amp; Direct Debtor Remittance to HO (<code>2,000</code>); <span class="t">do NOT</span> debit fire loss separately (closing stock already reduced). Closing Prepaid Ins. = <code>3/12 &times; 600 = 150</code>.</td>
+      </tr>
+      <tr>
+        <td>5-Memo Debtors Sum + Mid-Year Asset + O/S Exp</td>
+        <td>Q.16 (34.21–34.23)</td>
+        <td>Retained cash <code>10</code> &rarr; Memo Cash gives Remittance (<code>11,700</code>). Customer Returns (<code>102</code>) go on Dr of Memo Stock. New Furniture (<code>100</code>) on 1 Jan &rarr; 3-month WDV depn. Closing O/S Exp (<code>6</code>) on Dr of Branch A/c.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">B. Dependent Branches — Stock &amp; Debtors Method &amp; Wholesale Branch</td></tr>
+      <tr>
+        <td>Surplus over IP &amp; Branch Cash Exp (S&amp;D Method)</td>
+        <td>Q.9 (34.12–34.13)</td>
+        <td>Dr b.f. in Branch Stock A/c (<code>2,000</code>) = Excess of Sale over IP &rarr; Cr Branch Adj. A/c. Back-calc Collections (<code>1,71,000</code>) in Debtors A/c &rarr; plug into Cash A/c to get Branch Exp met by branch (<code>10,000</code>).</td>
+      </tr>
+      <tr>
+        <td>Normal vs. Abnormal Loss (Pilferage) in S&amp;D</td>
+        <td>Q.12 (34.16–34.17)</td>
+        <td><strong>Normal Loss</strong> (<code>36,000</code> IP): 100% to Branch Adj. A/c. <strong>Abnormal Loss</strong> (<code>24,000</code> IP): split &rarr; Loading (<code>6,000</code>) to Branch Adj., Cost (<code>18,000</code>) to Branch P&amp;L. Transit (<code>48,000</code>) gets Cl. Stock Reserve.</td>
+      </tr>
+      <tr>
+        <td>Dual Selling Price (List Price vs. IP)</td>
+        <td>Q.14 (34.19–34.20)</td>
+        <td>List = Cost+100% (<code>200</code>); IP = 20% off List (<code>160</code> &rArr; Loading <code>60/160</code>). Credit Sales @ List (<code>1,00,000</code>) create Surplus = <code>1,00,000 &times; 40/200 = 20,000</code> (Dr Stock, Cr Adj.) before finding Shortage (<code>400</code>).</td>
+      </tr>
+      <tr>
+        <td>Dishonoured Cheques in Debtors A/c</td>
+        <td>Q.16.1 (34.23–34.24)</td>
+        <td>Debit dishonoured cheques (<code>80,000</code>) to Branch Debtors A/c (<code>To Bank</code>) &rarr; <span class="t">Trap:</span> this <strong>reduces</strong> the back-calculated Credit Sales balancing figure (<code>39,00,000</code>).</td>
+      </tr>
+      <tr>
+        <td>Wholesale Branch (Back-Calc Retail Sales &amp; Fire Loss)</td>
+        <td>Q.19 (34.26–34.27)</td>
+        <td>Cost <code>100</code> &rarr; WP <code>125</code> &rarr; RP <code>150</code>. Outlet GP = <code>25/150</code> of Sales &rArr; Sales = <code>60,000 &times; 150/25 = 3,60,000</code>. Outlet Stock A/c b.f. = Fire Loss (<code>18,000</code> &rarr; Outlet P&amp;L). Stock Reserve @ <code>25/125</code>.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">C. Independent Branches &amp; Inter-Branch Transactions</td></tr>
+      <tr>
+        <td>Independent Columnar FS + Transit in Recipient Books</td>
+        <td>Q.26 (34.33–34.35)</td>
+        <td>Adjust Cash in Transit (<code>1,500</code>) in HO books &amp; Goods in Transit (<code>1,500</code>) in Branch books. Derive HO Cl. Stock (<code>15,000</code>) via Factory Cost less COGS (<code>70%</code>) less Goods Sent @ Cost (<code>46,000&times;100/115</code>). Charge net Stock Reserve (<code>47</code>).</td>
+      </tr>
+      <tr>
+        <td>Independent Branch Reconciliation (No Full FS)</td>
+        <td>Q.27 (34.35–34.36)</td>
+        <td>HO books: record Cash in Transit (<code>3,500</code>). Branch books: record Goods in Transit (<code>3,641</code>), Lorry (<code>2,500</code>), Debtor Direct Remittance (<code>750</code>). Both inter-office A/cs reconcile to <span class="n">₹28,036</span>. Stock Reserve includes transit.</td>
+      </tr>
+      <tr>
+        <td>Inter-Branch Single Consolidated JE</td>
+        <td>Q.29 (34.37–34.38)</td>
+        <td>Rule: <strong>Dr Receiver Branch, Cr Giver Branch</strong>. <span class="t">Trap:</span> Branch <em>sending acceptance (BP)</em> is Credited; branch receiving acceptance (BR) is Debited. Net each branch column into 1 JE.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">D. Foreign Branches (AS 11 — Integral vs. Non-Integral)</td></tr>
+      <tr>
+        <td>Foreign Branch — IFO Rates &amp; Mgr Commission</td>
+        <td>Q.38 (34.49–34.51)</td>
+        <td><strong>IFO (AS 11):</strong> FA/Depn @ Historical (<code>40</code>); Op. Stock @ Op (<code>46</code>); Inc/Exp @ Avg (<code>47</code>); Monetary &amp; Cl. Stock @ Closing (<code>48</code>); Goods/HO A/c @ Actual INR. Exch. Diff (<code>47,000</code>) &rarr; <strong>P&amp;L</strong>. Comm (<code>$470</code>) @ <strong>Closing</strong> (<code>48</code>).</td>
+      </tr>
+      <tr>
+        <td>Foreign IFO + Local Closing Stock (Zero Cl. Reserve)</td>
+        <td>Q.39 (34.51–34.53)</td>
+        <td>Translate Depn Reserve @ PPE Historical Rate (<code>46</code>). Branch Cl. Stock is 100% local purchases &rarr; <strong>Nil</strong> Cl. Stock Reserve, <span class="t">but MUST reverse</span> Op. Stock Reserve (<code>4</code>) to P&amp;L Cr!</td>
+      </tr>
+      <tr>
+        <td>Foreign Branch — NIFO Rates &amp; FCTR</td>
+        <td>Q.41 (34.55–34.57)</td>
+        <td><strong>NIFO (AS 11):</strong> <strong>ALL Assets &amp; Liab (incl. PPE &amp; Acc. Depn)</strong> @ Closing Rate (<code>75</code>); Inc/Exp @ Avg (<code>72</code>); Op. Stock @ Op (<code>64</code>). Exch. Gain (<code>3,75,100</code>) &rarr; <strong>FCTR</strong> (BS), NOT P&amp;L! Asset sold 31/3 at BV <code>$405</code> &rarr; Receivable @ <code>75</code>.</td>
+      </tr>
+      <tr>
+        <td>Foreign IFO + AS 2 Inventory (INR Cost vs NRV)</td>
+        <td>Q.43 (34.58–34.59)</td>
+        <td>Compare <code>Cost &times; Purchase Rate</code> vs <code>NRV &times; Closing Rate</code> in <strong>INR</strong>! <span class="t">Trap (Stock Q):</span> In $, NRV (<code>1,035</code>) &lt; Cost (<code>1,065</code>), but in INR Cost (<code>56,445</code>) &lt; NRV (<code>60,030</code>) &rarr; value at <span class="n">₹56,445</span>!</td>
+      </tr>
+
+      <!-- AS 2 -->
+      <tr class="grp grp-y"><td colspan="3">2. AS 2 — Valuation of Inventories (Yellow Tier — 7 LDR Qs)</td></tr>
+
+      <tr class="subgrp"><td colspan="3">A. Cost of Purchase &amp; Conversion (Waste, GST ITC &amp; Normal Capacity FOH)</td></tr>
+      <tr>
+        <td>Normal vs. Abnormal Waste (Unit Cost Dilution)</td>
+        <td>Q.2 (5.1)</td>
+        <td>Normal waste (<code>5% = 250 MT</code>) absorbed by good units (<code>50L / 4,750 MT = 1,052.6315</code>). Abnormal waste (<code>50 MT</code>) &rarr; P&amp;L (<code>52,632</code>); Cl. Stock <code>4,700 MT</code> = <span class="n">₹49,47,368</span>.</td>
+      </tr>
+      <tr>
+        <td>Admissible GST ITC + Freight + Transit Loss</td>
+        <td>Q.9 (5.4)</td>
+        <td>Deduct admissible GST ITC (<code>12/kg</code>), add Freight (<code>1,17,600</code>) = <code>20,77,600</code> &divide; Normal Qty (<code>98% = 19,600 kg</code>) = <span class="n">₹106/kg</span>. Allocate across Consumed (<code>18k</code>), Cl. Stock (<code>1.5k</code>), Abnormal Loss (<code>100</code>).</td>
+      </tr>
+      <tr>
+        <td>Back-Calc Production Qty + Unallocated FOH</td>
+        <td>Q.19 (5.9–5.10)</td>
+        <td>Produced = <code>Sales 10k + Cl FG 1.2k &minus; Op FG 1k = 10,200 kg</code>. FOH absorbed = <code>75k &times; 10,200/15,000 = 51k</code> (<code>24k</code> to P&amp;L). Cost <code>₹22.50</code> &gt; NRV <code>₹20</code> &rArr; FG @ <code>20</code>, RM @ <code>9.50</code>. Total = <span class="n">₹32,550</span>.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">B. NRV, Item-by-Item Write-Down &amp; RM Replacement Cost</td></tr>
+      <tr>
+        <td>RM Replacement Cost Trigger + Normal Cap. FOH</td>
+        <td>Q.12 (5.6–5.7)</td>
+        <td>FOH = <code>3,00,000 / 30,000</code> normal cap (<code>₹10/u</code>, NOT <code>25k</code> actual!). FG Cost = <code>₹360</code>. If FG NRV <code>450 &ge; 360</code> &rarr; RM @ Cost (<code>275</code>); if FG NRV <code>340 &lt; 360</code> &rarr; RM @ <strong>Replacement Cost</strong> (<code>180</code>).</td>
+      </tr>
+      <tr>
+        <td>Item-by-Item Write-Down + "NRV" Wording Trap</td>
+        <td>Q.17 (5.8)</td>
+        <td>Defective coats: write down <code>2,200 &rarr; 2,000</code> (<code>&minus;20,000</code>). <span class="t">Trap:</span> Shirts' <strong>NRV</strong> is already given as <code>55,000</code> (above Cost <code>50,000</code>) &rarr; do <strong>NOT</strong> deduct 10% commission again!</td>
+      </tr>
+      <tr>
+        <td>3-Stage Valuation (RM + WIP + FG) + Brokerage</td>
+        <td>Q.18 (5.8–5.9)</td>
+        <td>FG NRV = <code>280 &minus; 5% brokerage = 266</code> (&lt; Cost <code>295</code>) &rArr; triggers RM @ Replacement (<code>80</code>), WIP @ lower of Cost (<code>245</code>) or NRV (<code>266 &minus; 50 = 216</code>), FG @ <code>266</code>. Total = <span class="n">₹3,71,200</span>.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">C. Joint Products, By-Products &amp; Excluded Storage Costs</td></tr>
+      <tr>
+        <td>Joint Products + By-Product NRV + Godown Rent</td>
+        <td>Q.25 (5.12), Q.26 (5.14)</td>
+        <td>Deduct By-Product NRV (<code>SP &minus; sep. proc &minus; packing = 1,09,000</code>; <span class="t">ignore</span> "profit of 8,000" distractor!) &amp; Scrap (<code>5,000</code>) from Joint Cost &rarr; split on Output Sales Value. In Q.26, <span class="t">exclude</span> FG godown rent (<code>15,000</code>) from FOH!</td>
+      </tr>
+
+      <!-- AS 4 -->
+      <tr class="grp grp-b"><td colspan="3">3. AS 4 — Contingencies &amp; Events After Balance Sheet Date (Green/Blue — 5 LDR Qs)</td></tr>
+
+      <tr class="subgrp"><td colspan="3">A. Adjusting vs. Non-Adjusting Cut-Off &amp; Going Concern</td></tr>
+      <tr>
+        <td>Post-BS Catastrophe &amp; Going Concern Check</td>
+        <td>Q.2 (6.1), Q.17 (6.8)</td>
+        <td>Earthquake/fire after <code>31/3</code> before approval = <strong>Non-Adjusting</strong> &rarr; disclose in <strong>Board's Report</strong> (Report of Approving Authority), NOT Notes. <span class="t">Exception (Q.17):</span> If Going Concern is destroyed &rarr; <strong>Adjusting</strong> (liquidation basis)!</td>
+      </tr>
+      <tr>
+        <td>Cut-Off Window, Finalized Deal vs. Negotiations</td>
+        <td>Q.10 (6.4)</td>
+        <td>Terms finalized before <code>31/3</code> (funding in Apr) = <strong>Adjusting</strong>; mere negotiations in Mar = Non-adjusting. Fraud/event detected <strong>AFTER</strong> Board approval = <strong>Outside AS 4</strong> (handle under AS 5 next FY).</td>
+      </tr>
+      <tr>
+        <td>NRV Fall, Conveyance Delay &amp; Grant Refund Notice</td>
+        <td>Q.11 (6.4–6.5)</td>
+        <td>Apr price fall confirming Mar demand slump = <strong>Adjusting</strong> (write down all 50 units). Sale agreement <code>30/3</code> but possession in May = Non-adjusting. Grant refund notice in Jun for FY19-20 breach = <strong>Adjusting</strong>.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">B. Specific Exam Traps (Dividend, Insolvency, Court Decree &amp; Cheques)</td></tr>
+      <tr>
+        <td>Proposed Dividend, Debtor Insolvency &amp; Court Decree</td>
+        <td>Q.12 (6.5), Q.13 (6.6)</td>
+        <td><strong>Proposed Dividend</strong> (post-31/3) = Non-adjusting, NO provision (disclose in Notes). Debtor hit by Mar earthquake bankrupt in May = <strong>Adjusting</strong> (100% prov.). Court decree before approval = <strong>Adjusting</strong> (top up prov.).</td>
+      </tr>
+      <tr>
+        <td>Cheques in Hand Split (Marketing Staff vs. Courier)</td>
+        <td>Q.19 (6.9–6.10)</td>
+        <td><span class="t">RTP Jan'26 Trap:</span> Cheques dated &le;<code>31/3</code> collected by <strong>company's staff</strong> on/before <code>31/3</code> = <strong>Adjusting</strong> (Cheques in Hand). Sent by <strong>courier</strong> &amp; received in Apr = <strong>Non-adjusting</strong> (book in Apr, no disclosure).</td>
+      </tr>
+
+      <!-- AS 1 -->
+      <tr class="grp grp-b"><td colspan="3">4. AS 1 — Disclosure of Accounting Policies (Green/Blue — 5 LDR Qs)</td></tr>
+      <tr>
+        <td>Fundamental Assumptions (GCA) &amp; Single-Place Rule</td>
+        <td>Q.6 (4.3)</td>
+        <td>Going Concern, Consistency, Accrual are assumed &rarr; disclose <strong>only if NOT followed</strong>. Disclose all significant policies at <strong>one place</strong> as part of FS. If change impact unascertainable, state that fact.</td>
+      </tr>
+      <tr>
+        <td>Policy Change vs. Estimate Change + Materiality</td>
+        <td>Q.8 (4.4), Q.14 (4.7)</td>
+        <td>Non-moving stock provision basis &amp; SLM&rarr;WDV = <strong>Estimate Change</strong> (AS 10/1 still requires disclosure if qualitatively material). FIFO&rarr;Weighted Avg &amp; stopping warranty prov. = <strong>Policy Change</strong>. Disclose Govt. Grant policy!</td>
+      </tr>
+      <tr>
+        <td>Disclosure &ne; Remedy + Substance Over Form + Directors' Report</td>
+        <td>Q.12 (4.6), Q.13 (4.6)</td>
+        <td>Disclosure <strong>never cures</strong> wrong accounting (AS 2 breach / capitalizing repairs). Buyer paid &amp; took possession (title pending) &rarr; book sale (Substance). Directors' Report &ne; FS. 25% suit loss probability &rarr; No provision.</td>
+      </tr>
+
+      <!-- INTRO, APPLICABILITY & FRAMEWORK -->
+      <tr class="grp grp-b"><td colspan="3">5. Intro to AS, Applicability &amp; Framework (Green/Blue — Rapid Skim)</td></tr>
+
+      <tr class="subgrp"><td colspan="3">A. Introduction to Accounting Standards</td></tr>
+      <tr>
+        <td>Ind AS Issuance, Carve-Outs/Ins &amp; IASB Cut-Off</td>
+        <td>Intro Q.2,4,6 (1.1–1.2)</td>
+        <td>Ind AS: ASB (ICAI) &rarr; NFRA recommends &rarr; MCA notifies. <strong>Carve-out</strong> = deviation from IFRS for Indian conditions; <strong>Carve-in</strong> = extra guidance. IASC issued IAS till <code>31.03.2001</code>; IASB issues IFRS from <code>01.04.2001</code>.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">B. Applicability of Accounting Standards (ICAI Aug 2024 MSME &amp; SMC)</td></tr>
+      <tr>
+        <td>ICAI Aug 2024 Non-Co. MSME &amp; Co. SMC Limits</td>
+        <td>App Q.2,6,8 (2.1–2.4)</td>
+        <td><strong>Only 2 Non-Co. tiers now:</strong> MSME vs Large (same 5 rules as SMC): Unlisted, non-Bank/FI/Ins., Turnover &le; <span class="n">₹250 Cr</span> (prev. FY), Borrowings &le; <span class="n">₹50 Cr</span> (any time prev. FY), not H/S of non-MSME/SMC. <strong>2-consecutive-year</strong> wait to avail exemptions! Charitable trust with even tiny business activity &rarr; <strong>AS applies to ALL activities</strong>.</td>
+      </tr>
+
+      <tr class="subgrp"><td colspan="3">C. Framework for Preparation &amp; Presentation of Financial Statements</td></tr>
+      <tr>
+        <td>Non-Going Concern, Capital Maint. &amp; Scrapped Machine</td>
+        <td>Frm Q.1,12,16,22 (3.1–3.14)</td>
+        <td><strong>Non-GC:</strong> PPE/Stock @ NRV, 100% write-off of deferred exp, book payable discount &amp; loan penalty. <strong>Capital Maint.:</strong> Hist. Cost vs CPP (<code>&times; Cl/Op Index</code>) vs Physical (<code>units &times; Cl. Repl. Price</code>). <strong>Scrapped machine binding contract (Q.16):</strong> Expense + Liability immediately. <strong>Sch. V Eff. Cap (Q.12):</strong> Excl. Reval. Reserve; less Investments &amp; P&amp;L (Dr).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    <span><strong>Repeated adjustments skipped on sight:</strong> Routine opening/closing balances, standard Cost&rarr;IP loading (<code>r/(100+r)</code>), normal Debtors/Cash balancing, standard FIFO/WAM tables (AS 2 Q.10, 21).</span>
+    <span>Print: A4 Portrait &middot; Zero-JS Static HTML</span>
+  </div>
+</main>
+</body>
+</html>
