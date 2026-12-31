@@ -7,12 +7,11 @@
   <meta name="description" content="4-subject clean read-along revision notebook matching your Voice Recorder note names." />
   <meta property="og:title" content="CA Inter Jan 2027 — Read-Along Notes" />
   <meta property="og:description" content="4-subject clean read-along revision notebook matching your Voice Recorder note names." />
-  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" id="themeColorMeta" content="#1e293b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CA Inter Notes" />
-  <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -205,7 +204,7 @@
   </header>
 
   <main id="app" class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-4 pb-10"></main>
-  <footer class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto px-4 pb-6 text-center text-[10px] font-mono text-slate-400/80 dark:text-slate-600 select-none">v46</footer>
+  <footer class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto px-4 pb-6 text-center text-[10px] font-mono text-slate-400/80 dark:text-slate-600 select-none">v47</footer>
   <div id="exitToast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 translate-y-2 transition-all duration-200 whitespace-nowrap">Press Back 4 more times to exit</div>
 
   <script src="./content/quizzes.js"></script>
@@ -1386,6 +1385,8 @@
     const themeBtn = document.getElementById('themeBtn');
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
+      const tcMeta = document.getElementById('themeColorMeta');
+      if (tcMeta) tcMeta.setAttribute('content', dark ? '#0f172a' : '#f5f5f4');
       themeBtn.innerHTML = dark
         ? '<svg class="w-4.5 h-4.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
         : '<svg class="w-4.5 h-4.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
