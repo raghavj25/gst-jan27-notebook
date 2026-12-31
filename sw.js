@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ca-inter-notebook-v33';
+const CACHE_NAME = 'ca-inter-notebook-v34';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   './content/quizzes.js',
   './content/strategies.js',
   './content/accounts_triage.js',
-  './manifest.json',
+  './manifest.json?v=2',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -73,6 +73,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/blocks.js') ||
     url.pathname.endsWith('/sync.js') ||
     url.pathname.endsWith('/firebase-applet-config.json') ||
+    url.pathname.endsWith('/manifest.json') ||
     url.pathname.includes('/content/')
   );
 
