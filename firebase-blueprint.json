@@ -108,6 +108,94 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SyncRoom": {
+      "title": "SyncRoom",
+      "description": "PIN-keyed cross-device sync snapshot accessed via a salted SHA-256 hash of a 6-character alphanumeric PIN (no raw PIN or PII stored).",
+      "type": "object",
+      "properties": {
+        "syncKey": {
+          "type": "string",
+          "description": "Salted SHA-256 hex digest matching the document ID.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID that created the room; immutable after creation.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completed": {
+          "type": "object",
+          "description": "Map of subject/topicId keys to boolean revised state (max 500 keys)."
+        },
+        "starred": {
+          "type": "object",
+          "description": "Map of subject/topicId keys to boolean starred state (max 500 keys)."
+        },
+        "checks": {
+          "type": "object",
+          "description": "Map of strategy/quiz/cheat-sheet checkbox keys to boolean state (max 2000 keys)."
+        },
+        "quizScores": {
+          "type": "object",
+          "description": "Map of quizId to latest score string (max 100 keys)."
+        },
+        "hitlist": {
+          "type": "object",
+          "description": "Map of hitlist storageKey to map of itemId -> boolean state (max 50 keys)."
+        },
+        "quizDrafts": {
+          "type": "object",
+          "description": "Map of quiz draft storageKey to user answer draft object (max 50 keys)."
+        },
+        "strategyEdits": {
+          "type": "object",
+          "description": "Map of strategyId to customized strategy override object (max 50 keys)."
+        },
+        "viewMode": {
+          "type": "string",
+          "enum": ["full", "short"],
+          "description": "Preferred transcript reading mode."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred color theme."
+        },
+        "clientUpdatedAt": {
+          "type": "integer",
+          "description": "Client epoch milliseconds timestamp used for conflict visibility."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on initial creation; immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on every update."
+        }
+      },
+      "required": [
+        "syncKey",
+        "ownerId",
+        "completed",
+        "starred",
+        "checks",
+        "quizScores",
+        "hitlist",
+        "quizDrafts",
+        "strategyEdits",
+        "viewMode",
+        "theme",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -118,6 +206,10 @@
     "/users/{userId}/syncState/{stateId}": {
       "schema": { "$ref": "#/entities/SyncState" },
       "description": "Single owner-only sync document (stateId == 'main') syncing all study progress across devices."
+    },
+    "/syncRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/SyncRoom" },
+      "description": "Non-enumerable sync room keyed by salted SHA-256 hash of a 6-character PIN, accessible only to signed-in clients possessing the exact hash."
     }
   }
 }

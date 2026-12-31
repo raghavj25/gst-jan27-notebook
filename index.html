@@ -150,7 +150,7 @@
 
   <!-- Simple Sticky Header -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-200 dark:border-slate-800">
-    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+    <div class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <button id="backBtn" type="button" class="hidden shrink-0 w-9 h-9 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Back">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -170,13 +170,13 @@
     <div id="syncPanel" class="hidden absolute right-4 top-14 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 shadow-lg p-3.5 z-40"></div>
   </header>
 
-  <main id="app" class="max-w-2xl mx-auto px-4 py-4 pb-16"></main>
+  <main id="app" class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-4 pb-16"></main>
 
   <script src="./content/quizzes.js"></script>
   <script src="./content/strategies.js"></script>
   <script src="./content/accounts_triage.js"></script>
   <script src="./blocks.js?v=25"></script>
-  <script type="module" src="./sync.js?v=2"></script>
+  <script type="module" src="./sync.js?v=3"></script>
   <script>
     // =========================================================================
     // DATA LAYER (exact voice-note filenames preserved; zero audio UI)

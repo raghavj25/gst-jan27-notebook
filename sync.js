@@ -3,6 +3,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInAnonymously,
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
@@ -38,6 +39,7 @@ let db = null;
 let googleProvider = null;
 let currentUser = null;
 let authReady = false;
+let initPromise = null;
 let unsubSnapshot = null;
 let pushTimer = null;
 let lastSyncedHash = '';
@@ -48,6 +50,16 @@ let panelOpen = false;
 let initialized = false;
 let isPushing = false;
 let hasCompletedInitialSync = false;
+let connectingPin = false;
+let switchingToGoogle = false;
+let activeSyncKey = '';
+
+// Active sync binding: 'pin' | 'google' | null
+let activeMode = null;
+let activePin = '';
+let activeRoomId = '';
+let pinVisible = false;
+let pinDraft = '';
 
 const SYNC_KEYS = new Set([
   'ca_inter_gst_readalong_v1_done',
@@ -60,6 +72,11 @@ const SYNC_KEYS = new Set([
 ]);
 const STORE_DIRTY = 'ca_inter_sync_dirty_v1';
 const STORE_BOOTSTRAP_PREFIX = 'ca_inter_sync_boot_v1_';
+const STORE_PIN = 'ca_inter_sync_pin_v1';
+const STORE_ROOM = 'ca_inter_sync_room_v1';
+const PIN_SALT = 'ca-inter-jan27-sync-v1:';
+const PIN_RE = /^[A-Z0-9]{6}$/;
+const HEX64_RE = /^[a-f0-9]{64}$/;
 const SYNC_DEBOUNCE_MS = 1200;
 
 function isSyncableKey(key) {
@@ -71,6 +88,90 @@ function isSyncableKey(key) {
   return false;
 }
 
+// =========================================================================
+// 6-Character PIN Helpers (Raw PIN is never sent to Firestore)
+// =========================================================================
+function normalizePin(raw) {
+  return String(raw || '').trim().toUpperCase();
+}
+
+function isValidPin(pin) {
+  return PIN_RE.test(pin);
+}
+
+function maskPin(pin) {
+  if (!pin || pin.length !== 6) return '••••••';
+  return '••••' + pin.slice(-2);
+}
+
+async function deriveSyncKey(pin) {
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    throw new Error('Secure hashing is not supported in this browser.');
+  }
+  const bytes = new TextEncoder().encode(PIN_SALT + pin);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function loadSavedRoom() {
+  try {
+    const roomId = localStorage.getItem(STORE_ROOM) || '';
+    const pin = normalizePin(localStorage.getItem(STORE_PIN) || '');
+    if (HEX64_RE.test(roomId)) {
+      return { roomId, pin: isValidPin(pin) ? pin : '' };
+    }
+  } catch {}
+  return null;
+}
+
+function saveRoom(pin, roomId) {
+  try {
+    if (isValidPin(pin)) localStorage.setItem(STORE_PIN, pin);
+    else localStorage.removeItem(STORE_PIN);
+    localStorage.setItem(STORE_ROOM, roomId);
+  } catch {}
+}
+
+function clearSavedRoom() {
+  try {
+    localStorage.removeItem(STORE_PIN);
+    localStorage.removeItem(STORE_ROOM);
+  } catch {}
+}
+
+function getActiveTarget() {
+  if (!db) return null;
+  if (activeMode === 'pin' && HEX64_RE.test(activeRoomId)) {
+    return {
+      mode: 'pin',
+      roomId: activeRoomId,
+      path: `syncRooms/${activeRoomId}`,
+      ref: doc(db, 'syncRooms', activeRoomId),
+      bootKey: `room_${activeRoomId}`
+    };
+  }
+  if (activeMode === 'google' && currentUser && !currentUser.isAnonymous) {
+    return {
+      mode: 'google',
+      user: currentUser,
+      path: `users/${currentUser.uid}/syncState/main`,
+      ref: doc(db, 'users', currentUser.uid, 'syncState', 'main'),
+      bootKey: currentUser.uid
+    };
+  }
+  return null;
+}
+
+function isConnected() {
+  return Boolean(activeMode === 'pin' && HEX64_RE.test(activeRoomId)) ||
+    Boolean(activeMode === 'google' && currentUser && !currentUser.isAnonymous);
+}
+
+// =========================================================================
+// Error Handling & Local Helpers
+// =========================================================================
 function handleFirestoreError(error, operationType, path) {
   const user = auth ? auth.currentUser : null;
   const errInfo = {
@@ -125,17 +226,17 @@ function setDirty(flag) {
   } catch {}
 }
 
-function isBootstrapped(uid) {
+function isBootstrapped(bootKey) {
   try {
-    return localStorage.getItem(STORE_BOOTSTRAP_PREFIX + uid) === '1';
+    return localStorage.getItem(STORE_BOOTSTRAP_PREFIX + bootKey) === '1';
   } catch {
     return false;
   }
 }
 
-function setBootstrapped(uid) {
+function setBootstrapped(bootKey) {
   try {
-    localStorage.setItem(STORE_BOOTSTRAP_PREFIX + uid, '1');
+    localStorage.setItem(STORE_BOOTSTRAP_PREFIX + bootKey, '1');
   } catch {}
 }
 
@@ -326,6 +427,7 @@ function renderSyncUI() {
   const panel = document.getElementById('syncPanel');
   if (!btn) return;
 
+  const connected = isConnected();
   const dotColor =
     syncStatus === 'synced' ? 'bg-emerald-500' :
     syncStatus === 'syncing' ? 'bg-indigo-500 animate-pulse' :
@@ -334,11 +436,11 @@ function renderSyncUI() {
     'bg-slate-400';
 
   const label =
-    currentUser
+    connected
       ? (syncStatus === 'syncing' ? 'Syncing' : syncStatus === 'offline' ? 'Offline' : syncStatus === 'error' ? 'Sync' : 'Synced')
       : 'Sync';
 
-  btn.setAttribute('aria-label', currentUser ? `Cloud sync: ${label}` : 'Sign in to sync across devices');
+  btn.setAttribute('aria-label', connected ? `Cloud sync: ${label}` : 'Enter a 6-character PIN to sync across devices');
   btn.innerHTML = `
     <span class="relative inline-flex items-center justify-center">
       <svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -356,24 +458,66 @@ function renderSyncUI() {
   }
   panel.classList.remove('hidden');
 
-  if (!currentUser) {
+  if (!connected) {
+    const busy = connectingPin || syncStatus === 'syncing';
     panel.innerHTML = `
-      <div class="space-y-3">
+      <form id="syncPinForm" class="space-y-3" novalidate>
         <div>
           <div class="text-xs font-extrabold text-slate-900 dark:text-white">Cross-Device Sync</div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-            Sign in with Google to sync checkboxes, stars, quiz scores, and edits between your phone and laptop. Still works completely offline.
+            Enter the same 6-character PIN on your phone and laptop to sync ticks, stars, quiz scores, and edits. Still works offline.
           </p>
         </div>
-        ${syncDetail ? `<p class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">${escapeText(syncDetail)}</p>` : ''}
-        <button id="syncSignInBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-2">
-          Sign in with Google
+        <div>
+          <label for="syncPinInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">6-character PIN</label>
+          <input
+            id="syncPinInput"
+            type="text"
+            value="${escapeText(pinDraft)}"
+            maxlength="6"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="done"
+            placeholder="K9X4M2"
+            class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-center font-mono text-sm font-extrabold tracking-[0.35em] text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium placeholder:tracking-[0.25em] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        ${syncDetail ? `<p class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 leading-snug">${escapeText(syncDetail)}</p>` : ''}
+        <button id="syncConnectBtn" type="submit" ${busy ? 'disabled' : ''} class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold transition">
+          ${busy ? 'Connecting…' : 'Connect & Sync'}
         </button>
-      </div>
+        <div class="pt-1 border-t border-stone-200 dark:border-slate-800 text-center space-y-1.5">
+          <button id="syncGoogleFallbackBtn" type="button" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+            Or sign in with Google
+          </button>
+          <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-snug">
+            Only a SHA-256 hash is stored in the cloud — never your raw PIN.
+          </p>
+        </div>
+      </form>
     `;
-    const signInBtn = document.getElementById('syncSignInBtn');
-    if (signInBtn) {
-      signInBtn.addEventListener('click', () => signInWithGoogle());
+
+    const pinInput = document.getElementById('syncPinInput');
+    if (pinInput) {
+      pinInput.addEventListener('input', () => {
+        const cleaned = pinInput.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
+        if (pinInput.value !== cleaned) pinInput.value = cleaned;
+        pinDraft = cleaned;
+      });
+    }
+    const form = document.getElementById('syncPinForm');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = pinInput ? pinInput.value : pinDraft;
+        connectWithPin(raw);
+      });
+    }
+    const googleBtn = document.getElementById('syncGoogleFallbackBtn');
+    if (googleBtn) {
+      googleBtn.addEventListener('click', () => signInWithGoogle());
     }
     return;
   }
@@ -384,18 +528,61 @@ function renderSyncUI() {
     syncStatus === 'error' ? (syncDetail || 'Could not sync right now') :
     'All changes synced across devices';
 
+  const statusColorClass =
+    syncStatus === 'synced' ? 'text-emerald-700 dark:text-emerald-300' :
+    syncStatus === 'offline' ? 'text-amber-700 dark:text-amber-300' :
+    syncStatus === 'error' ? 'text-rose-600 dark:text-rose-400' :
+    'text-indigo-700 dark:text-indigo-300';
+
+  if (activeMode === 'pin') {
+    const shownPin = activePin ? (pinVisible ? activePin : maskPin(activePin)) : 'Active';
+    panel.innerHTML = `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 dark:text-white">Synced via PIN</div>
+            <div class="text-xs font-mono font-bold tracking-[0.2em] text-slate-600 dark:text-slate-300 mt-0.5">${escapeText(shownPin)}</div>
+          </div>
+          ${activePin ? `<button id="syncTogglePinBtn" type="button" class="shrink-0 px-2 py-1 rounded-lg border border-stone-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">${pinVisible ? 'Hide' : 'Show'}</button>` : ''}
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-semibold ${statusColorClass}">
+          <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+          <span class="leading-snug">${escapeText(statusText)}</span>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="syncNowBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:border-indigo-400 text-xs font-bold text-slate-800 dark:text-slate-100 transition">Sync now</button>
+          <button id="syncDisconnectBtn" type="button" class="py-1.5 px-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-xs font-bold text-rose-700 dark:text-rose-300 transition">Disconnect</button>
+        </div>
+      </div>
+    `;
+
+    const togglePinBtn = document.getElementById('syncTogglePinBtn');
+    if (togglePinBtn) {
+      togglePinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pinVisible = !pinVisible;
+        renderSyncUI();
+      });
+    }
+    const syncNowBtn = document.getElementById('syncNowBtn');
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener('click', () => handleSyncNow());
+    }
+    const disconnectBtn = document.getElementById('syncDisconnectBtn');
+    if (disconnectBtn) {
+      disconnectBtn.addEventListener('click', () => handleSignOut());
+    }
+    return;
+  }
+
+  // Google account fallback connected view
   panel.innerHTML = `
     <div class="space-y-2.5">
       <div class="min-w-0">
-        <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeText(currentUser.displayName || 'Google Account')}</div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeText(currentUser.email || '')}</div>
+        <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeText((currentUser && currentUser.displayName) || 'Google Account')}</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeText((currentUser && currentUser.email) || '')}</div>
       </div>
-      <div class="flex items-center gap-2 text-[11px] font-semibold ${
-        syncStatus === 'synced' ? 'text-emerald-700 dark:text-emerald-300' :
-        syncStatus === 'offline' ? 'text-amber-700 dark:text-amber-300' :
-        syncStatus === 'error' ? 'text-rose-600 dark:text-rose-400' :
-        'text-indigo-700 dark:text-indigo-300'
-      }">
+      <div class="flex items-center gap-2 text-[11px] font-semibold ${statusColorClass}">
         <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
         <span class="leading-snug">${escapeText(statusText)}</span>
       </div>
@@ -408,13 +595,7 @@ function renderSyncUI() {
 
   const syncNowBtn = document.getElementById('syncNowBtn');
   if (syncNowBtn) {
-    syncNowBtn.addEventListener('click', () => {
-      if (navigator.onLine) {
-        pushLocalToCloud(true);
-      } else {
-        setStatus('offline', '');
-      }
-    });
+    syncNowBtn.addEventListener('click', () => handleSyncNow());
   }
   const signOutBtn = document.getElementById('syncSignOutBtn');
   if (signOutBtn) {
@@ -426,6 +607,18 @@ function setStatus(status, detail) {
   syncStatus = status;
   syncDetail = detail || '';
   renderSyncUI();
+}
+
+async function handleSyncNow() {
+  if (!navigator.onLine) {
+    setStatus('offline', '');
+    return;
+  }
+  if (activeMode === 'pin' && (!auth || !auth.currentUser)) {
+    await ensureAnonymousAndStart();
+    return;
+  }
+  pushLocalToCloud(true);
 }
 
 // =========================================================================
@@ -468,7 +661,8 @@ async function ensureUserAnchor(user) {
 }
 
 async function pushLocalToCloud(force) {
-  if (!currentUser || !db || !authReady) return;
+  const target = getActiveTarget();
+  if (!target || !currentUser || !db || !authReady) return;
   if (!navigator.onLine) {
     setDirty(true);
     setStatus('offline', '');
@@ -489,24 +683,34 @@ async function pushLocalToCloud(force) {
 
   isPushing = true;
   setStatus('syncing', '');
-  const statePath = `users/${currentUser.uid}/syncState/main`;
-  const stateRef = doc(db, 'users', currentUser.uid, 'syncState', 'main');
   const clientUpdatedAt = Math.floor(Date.now());
   lastLocalClientTs = clientUpdatedAt;
 
   try {
-    await ensureUserAnchor(currentUser);
-    const existing = await getDoc(stateRef);
+    if (target.mode === 'google') {
+      await ensureUserAnchor(target.user);
+    }
+    const existing = await getDoc(target.ref);
     if (!existing.exists()) {
-      await setDoc(stateRef, {
-        ownerId: currentUser.uid,
-        ...snap,
-        clientUpdatedAt,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+      const payload = target.mode === 'pin'
+        ? {
+            syncKey: target.roomId,
+            ownerId: currentUser.uid,
+            ...snap,
+            clientUpdatedAt,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }
+        : {
+            ownerId: currentUser.uid,
+            ...snap,
+            clientUpdatedAt,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          };
+      await setDoc(target.ref, payload);
     } else {
-      await updateDoc(stateRef, {
+      await updateDoc(target.ref, {
         ...snap,
         clientUpdatedAt,
         updatedAt: serverTimestamp()
@@ -514,7 +718,7 @@ async function pushLocalToCloud(force) {
     }
     lastSyncedHash = hash;
     setDirty(false);
-    setBootstrapped(currentUser.uid);
+    setBootstrapped(target.bootKey);
     setStatus('synced', '');
   } catch (error) {
     if (!navigator.onLine) {
@@ -524,7 +728,7 @@ async function pushLocalToCloud(force) {
       setDirty(true);
       setStatus('error', 'Sync failed — will retry when back online');
       try {
-        handleFirestoreError(error, OperationType.WRITE, statePath);
+        handleFirestoreError(error, OperationType.WRITE, target.path);
       } catch {}
     }
   } finally {
@@ -536,7 +740,8 @@ function schedulePush(key) {
   if (window.__caApplyingRemoteSync) return;
   if (key && !isSyncableKey(key)) return;
   setDirty(true);
-  if (!currentUser || !db || !authReady) return;
+  const target = getActiveTarget();
+  if (!target || !currentUser || !db || !authReady) return;
   if (!navigator.onLine) {
     setStatus('offline', '');
     return;
@@ -556,25 +761,25 @@ function stopSnapshot() {
   }
 }
 
-async function startUserSync(user) {
+async function startActiveSync() {
+  const target = getActiveTarget();
+  if (!target || !currentUser) return;
+  const key = `${target.mode}:${target.path}:${currentUser.uid}`;
+  if (activeSyncKey === key && unsubSnapshot) return;
+
   stopSnapshot();
   hasCompletedInitialSync = false;
-  if (!user || !db) return;
+  activeSyncKey = key;
 
-  if (!navigator.onLine) {
-    setStatus('offline', '');
-  } else {
-    setStatus('syncing', '');
-  }
-
-  const statePath = `users/${user.uid}/syncState/main`;
-  const stateRef = doc(db, 'users', user.uid, 'syncState', 'main');
+  setStatus(navigator.onLine ? 'syncing' : 'offline', '');
 
   try {
-    await ensureUserAnchor(user);
-    const remoteSnap = await getDoc(stateRef);
+    if (target.mode === 'google') {
+      await ensureUserAnchor(target.user);
+    }
+    const remoteSnap = await getDoc(target.ref);
     const local = readLocalSnapshot();
-    const firstForDevice = !isBootstrapped(user.uid);
+    const firstForDevice = !isBootstrapped(target.bootKey);
 
     if (!remoteSnap.exists()) {
       await pushLocalToCloud(true);
@@ -591,25 +796,26 @@ async function startUserSync(user) {
         applySnapshotToLocal(remoteData);
         lastSyncedHash = payloadHash(readLocalSnapshot());
         setDirty(false);
-        setBootstrapped(user.uid);
+        setBootstrapped(target.bootKey);
         setStatus(navigator.onLine ? 'synced' : 'offline', '');
       }
     }
     hasCompletedInitialSync = true;
   } catch (error) {
+    activeSyncKey = '';
     if (!navigator.onLine) {
       setStatus('offline', '');
     } else {
       setStatus('error', 'Initial sync failed — using local copy');
       try {
-        handleFirestoreError(error, OperationType.GET, statePath);
+        handleFirestoreError(error, OperationType.GET, target.path);
       } catch {}
     }
   }
 
   // Subscribe to live single-doc updates from other devices (never write inside onSnapshot).
   unsubSnapshot = onSnapshot(
-    stateRef,
+    target.ref,
     (snapshot) => {
       if (!hasCompletedInitialSync || !snapshot.exists()) return;
       if (snapshot.metadata.hasPendingWrites) return;
@@ -628,16 +834,22 @@ async function startUserSync(user) {
       } else {
         setStatus('error', 'Live sync paused');
         try {
-          handleFirestoreError(error, OperationType.GET, statePath);
+          handleFirestoreError(error, OperationType.GET, target.path);
         } catch {}
       }
     }
   );
 }
 
+// =========================================================================
+// Auth Flows (6-Char PIN via Anonymous Auth + Optional Google Fallback)
+// =========================================================================
 function describeAuthError(err) {
   const code = err && err.code ? String(err.code) : '';
   const host = (typeof location !== 'undefined' && location.hostname) ? location.hostname : 'this domain';
+  if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+    return 'Enable Anonymous sign-in in Firebase Console (Authentication → Sign-in method → Anonymous) and try again.';
+  }
   if (code === 'auth/unauthorized-domain') {
     return `Domain not authorized for sign-in (${host}). Add it in Firebase Authentication settings.`;
   }
@@ -645,15 +857,86 @@ function describeAuthError(err) {
     return 'Popup blocked — allow popups for this site and try again.';
   }
   if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
-    return 'This browser mode blocked Google sign-in. Open in Chrome or Safari and try again.';
+    return 'This browser mode blocked sign-in. Open in Chrome or Safari and try again.';
   }
   if (code === 'auth/network-request-failed') {
-    return 'Network error while contacting Google. Check your connection and try again.';
+    return 'Network error while connecting. Check your internet and try again.';
   }
-  return code ? `Sign-in failed (${code}).` : 'Sign-in failed. Please try again.';
+  return code ? `Connection failed (${code}).` : 'Could not connect. Please try again.';
+}
+
+async function ensureAnonymousAndStart() {
+  if (!auth || activeMode !== 'pin' || !HEX64_RE.test(activeRoomId)) return;
+  if (!navigator.onLine) {
+    setStatus('offline', '');
+    return;
+  }
+  try {
+    setStatus('syncing', '');
+    if (!auth.currentUser) {
+      connectingPin = true;
+      const cred = await signInAnonymously(auth);
+      currentUser = cred.user;
+      authReady = true;
+      connectingPin = false;
+    }
+    await startActiveSync();
+  } catch (err) {
+    connectingPin = false;
+    console.error('Anonymous sign-in error:', err);
+    setStatus('error', describeAuthError(err));
+  }
+}
+
+async function connectWithPin(rawPin) {
+  const pin = normalizePin(rawPin);
+  pinDraft = pin;
+  if (!isValidPin(pin)) {
+    setStatus('error', 'Enter exactly 6 letters or numbers (e.g. K9X4M2).');
+    return;
+  }
+  if (!navigator.onLine) {
+    setStatus('error', 'Connect to the internet once to link this PIN.');
+    return;
+  }
+
+  connectingPin = true;
+  setStatus('syncing', '');
+
+  try {
+    if (initPromise) await initPromise;
+    if (!auth || !db) {
+      throw new Error('Cloud sync is unavailable right now.');
+    }
+
+    const roomId = await deriveSyncKey(pin);
+    if (!auth.currentUser) {
+      const cred = await signInAnonymously(auth);
+      currentUser = cred.user;
+      authReady = true;
+    }
+
+    activeMode = 'pin';
+    activePin = pin;
+    activeRoomId = roomId;
+    activeSyncKey = '';
+    lastSyncedHash = '';
+    pinVisible = false;
+    pinDraft = '';
+    saveRoom(pin, roomId);
+
+    connectingPin = false;
+    panelOpen = false;
+    await startActiveSync();
+  } catch (err) {
+    connectingPin = false;
+    console.error('PIN connect error:', err);
+    setStatus('error', err && err.code ? describeAuthError(err) : (err && err.message ? err.message : 'Could not connect. Please try again.'));
+  }
 }
 
 async function signInWithGoogle() {
+  if (initPromise) await initPromise;
   if (!auth || !googleProvider) {
     setStatus('error', 'Connect to the internet first to sign in.');
     return;
@@ -663,11 +946,22 @@ async function signInWithGoogle() {
     return;
   }
   try {
+    switchingToGoogle = true;
     setStatus('syncing', '');
-    await signInWithPopup(auth, googleProvider);
+    const cred = await signInWithPopup(auth, googleProvider);
+    currentUser = cred.user;
+    authReady = true;
+    clearSavedRoom();
+    activePin = '';
+    activeRoomId = '';
+    activeMode = 'google';
+    activeSyncKey = '';
+    lastSyncedHash = '';
+    switchingToGoogle = false;
     panelOpen = false;
-    renderSyncUI();
+    await startActiveSync();
   } catch (err) {
+    switchingToGoogle = false;
     const code = err && err.code ? String(err.code) : '';
     console.error('Google sign-in popup error:', code, err);
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
@@ -681,6 +975,7 @@ async function signInWithGoogle() {
       code === 'auth/web-storage-unsupported';
     if (shouldTryRedirect) {
       try {
+        clearSavedRoom();
         await signInWithRedirect(auth, googleProvider);
         return;
       } catch (redirectErr) {
@@ -701,16 +996,124 @@ async function handleSignOut() {
   }
   hasCompletedInitialSync = false;
   lastSyncedHash = '';
+  activeSyncKey = '';
+  activeMode = null;
+  activePin = '';
+  activeRoomId = '';
+  pinVisible = false;
+  pinDraft = '';
+  clearSavedRoom();
   try {
-    if (auth) await signOut(auth);
+    if (auth && auth.currentUser) await signOut(auth);
   } catch {}
   panelOpen = false;
   setStatus('signed-out', '');
 }
 
+async function bootstrapFirebase() {
+  const cfg = await fetch('./firebase-applet-config.json', { cache: 'no-cache' }).then((r) => r.json());
+  const app = getApps().length ? getApp() : initializeApp(cfg);
+  // CRITICAL: Always pass cfg.firestoreDatabaseId explicitly.
+  try {
+    db = initializeFirestore(
+      app,
+      {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      },
+      cfg.firestoreDatabaseId
+    );
+  } catch {
+    // Fallback if already initialized in another frame/script context
+    const { getFirestore } = await import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js');
+    db = getFirestore(app, cfg.firestoreDatabaseId);
+  }
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+  if (typeof window !== 'undefined') {
+    testConnection();
+  }
+
+  // Complete mobile redirect sign-in if returning from Google OAuth fallback.
+  getRedirectResult(auth)
+    .then((res) => {
+      if (res && res.user && !res.user.isAnonymous) {
+        clearSavedRoom();
+        activePin = '';
+        activeRoomId = '';
+        activeMode = 'google';
+        panelOpen = false;
+        renderSyncUI();
+      }
+    })
+    .catch((err) => {
+      const code = err && err.code ? String(err.code) : '';
+      if (code && code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        console.error('Redirect sign-in result error:', code, err);
+        setStatus('error', describeAuthError(err));
+      }
+    });
+
+  onAuthStateChanged(auth, (user) => {
+    authReady = true;
+    currentUser = user;
+    if (connectingPin || switchingToGoogle) return;
+
+    const saved = loadSavedRoom();
+    if (user) {
+      if (saved) {
+        activeMode = 'pin';
+        activePin = saved.pin;
+        activeRoomId = saved.roomId;
+        startActiveSync();
+      } else if (!user.isAnonymous) {
+        activeMode = 'google';
+        startActiveSync();
+      } else {
+        stopSnapshot();
+        hasCompletedInitialSync = false;
+        activeSyncKey = '';
+        activeMode = null;
+        if (syncStatus !== 'error' || !syncDetail) {
+          setStatus('signed-out', '');
+        }
+      }
+    } else if (saved) {
+      activeMode = 'pin';
+      activePin = saved.pin;
+      activeRoomId = saved.roomId;
+      if (navigator.onLine) {
+        ensureAnonymousAndStart();
+      } else {
+        setStatus('offline', '');
+      }
+    } else {
+      stopSnapshot();
+      hasCompletedInitialSync = false;
+      activeSyncKey = '';
+      activeMode = null;
+      if (syncStatus !== 'error' || !syncDetail) {
+        setStatus('signed-out', '');
+      }
+    }
+  });
+}
+
 async function initSync() {
   if (initialized) return;
   initialized = true;
+
+  // Restore saved PIN state immediately so offline launches never flash "Sign in".
+  const saved = loadSavedRoom();
+  if (saved) {
+    activeMode = 'pin';
+    activePin = saved.pin;
+    activeRoomId = saved.roomId;
+    syncStatus = navigator.onLine ? 'syncing' : 'offline';
+  }
 
   const syncBtn = document.getElementById('syncBtn');
   const syncPanel = document.getElementById('syncPanel');
@@ -719,6 +1122,10 @@ async function initSync() {
       e.stopPropagation();
       panelOpen = !panelOpen;
       renderSyncUI();
+      if (panelOpen && !isConnected()) {
+        const input = document.getElementById('syncPinInput');
+        if (input) input.focus();
+      }
     });
   }
   document.addEventListener('click', (e) => {
@@ -729,83 +1136,35 @@ async function initSync() {
     }
   });
   window.addEventListener('online', () => {
-    if (currentUser) {
+    if (activeMode === 'pin') {
+      if (!auth || !auth.currentUser) {
+        ensureAnonymousAndStart();
+      } else if (isDirty()) {
+        pushLocalToCloud(true);
+      } else {
+        setStatus('synced', '');
+      }
+    } else if (activeMode === 'google' && currentUser) {
       if (isDirty()) pushLocalToCloud(true);
       else setStatus('synced', '');
     }
   });
   window.addEventListener('offline', () => {
-    if (currentUser) setStatus('offline', '');
+    if (isConnected()) setStatus('offline', '');
   });
 
   renderSyncUI();
 
-  try {
-    const cfg = await fetch('./firebase-applet-config.json', { cache: 'no-cache' }).then((r) => r.json());
-    const app = getApps().length ? getApp() : initializeApp(cfg);
-    // CRITICAL: Always pass cfg.firestoreDatabaseId explicitly.
-    try {
-      db = initializeFirestore(
-        app,
-        {
-          localCache: persistentLocalCache({
-            tabManager: persistentMultipleTabManager()
-          })
-        },
-        cfg.firestoreDatabaseId
-      );
-    } catch {
-      // Fallback if already initialized in another frame/script context
-      const { getFirestore } = await import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js');
-      db = getFirestore(app, cfg.firestoreDatabaseId);
-    }
-    auth = getAuth(app);
-    googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-    if (typeof window !== 'undefined') {
-      testConnection();
-    }
-
-    // Complete mobile redirect sign-in if returning from Google OAuth.
-    getRedirectResult(auth)
-      .then((res) => {
-        if (res && res.user) {
-          panelOpen = false;
-          renderSyncUI();
-        }
-      })
-      .catch((err) => {
-        const code = err && err.code ? String(err.code) : '';
-        if (code && code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-          console.error('Redirect sign-in result error:', code, err);
-          setStatus('error', describeAuthError(err));
-        }
-      });
-
-    onAuthStateChanged(auth, (user) => {
-      authReady = true;
-      currentUser = user;
-      if (user) {
-        startUserSync(user);
-      } else {
-        stopSnapshot();
-        hasCompletedInitialSync = false;
-        if (syncStatus !== 'error' || !syncDetail) {
-          setStatus('signed-out', '');
-        }
-      }
-    });
-  } catch (err) {
+  initPromise = bootstrapFirebase().catch((err) => {
     console.warn('Cloud sync unavailable (offline mode active):', err);
-    setStatus(navigator.onLine ? 'signed-out' : 'offline', '');
-  }
+    setStatus(isConnected() ? 'offline' : (navigator.onLine ? 'signed-out' : 'offline'), '');
+  });
 }
 
 window.__CA_SYNC__ = {
   schedulePush,
-  syncNow: () => pushLocalToCloud(true),
-  isSignedIn: () => Boolean(currentUser)
+  syncNow: () => handleSyncNow(),
+  isSignedIn: () => isConnected()
 };
 
 if (document.readyState === 'loading') {
