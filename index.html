@@ -1402,24 +1402,47 @@
     applyTheme(localStorage.getItem(STORE_THEME) === 'dark');
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
-    // Routing
+    // Routing (unified history stack for both top Back arrow and Android phone Back button)
+    if (window.history && window.history.replaceState && (!window.history.state || typeof window.history.state.caDepth !== 'number')) {
+      try {
+        window.history.replaceState({ caDepth: 0 }, '', window.location.href);
+      } catch {}
+    }
+    function currentDepth() {
+      const st = window.history && window.history.state;
+      return st && typeof st.caDepth === 'number' ? st.caDepth : 0;
+    }
     function go(hash, replace) {
       if (location.hash === hash) {
         render();
-      } else if (replace && window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', hash);
-        render();
-      } else {
-        location.hash = hash;
+        return;
       }
+      if (window.history && window.history.pushState) {
+        try {
+          if (replace) {
+            window.history.replaceState({ caDepth: currentDepth() }, '', hash);
+          } else {
+            window.history.pushState({ caDepth: currentDepth() + 1 }, '', hash);
+          }
+          render();
+          return;
+        } catch {}
+      }
+      location.hash = hash;
+    }
+    function getParentHash(route) {
+      if (route.page === 'chapter') return `#/${route.subjectId}`;
+      if (route.page === 'subject' || route.page === 'starred') return '#/transcripts';
+      if (route.page === 'block' && route.itemId) return `#/${route.key}/${route.subjectId}`;
+      if (route.page === 'block' && route.subjectId) return `#/${route.key}`;
+      return '#/';
     }
     document.getElementById('backBtn').addEventListener('click', () => {
-      const route = parseHash();
-      if (route.page === 'chapter') go(`#/${route.subjectId}`, true);
-      else if (route.page === 'subject' || route.page === 'starred') go('#/transcripts', true);
-      else if (route.page === 'block' && route.itemId) go(`#/${route.key}/${route.subjectId}`, true);
-      else if (route.page === 'block' && route.subjectId) go(`#/${route.key}`, true);
-      else go('#/', true);
+      if (currentDepth() > 0) {
+        window.history.back();
+        return;
+      }
+      go(getParentHash(parseHash()), true);
     });
     function setHeader(title, sub, showBack) {
       document.getElementById('headerTitle').textContent = title;
@@ -1948,6 +1971,7 @@
       }));
     }
 
+    window.addEventListener('popstate', render);
     window.addEventListener('hashchange', render);
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) render();
