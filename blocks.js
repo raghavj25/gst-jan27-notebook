@@ -153,20 +153,33 @@ function renderBlock(app, key, subjectId, itemId) {
       key === 'quiz' ? 'Send Claude a chapter quiz and it will appear here.' : 'Send Claude your study plan and resources for a subject or chapter.');
     return;
   }
-  const doneCount = items.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length;
-  const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+  const isAcToned = key === 'strategies' && sub.id === 'accounts' && items.length > 0 && items.every(i => Boolean(i.tone && CHAPTER_TONES[i.tone]));
+  const acMode = isAcToned ? getAcStratMode() : 'cheatsheet';
+  const triageMap = window.ACCOUNTS_TRIAGE || {};
+  const trackableItems = acMode === 'triage' ? items.filter(i => Boolean(triageMap[i.id])) : items;
+  const doneCount = acMode === 'triage'
+    ? trackableItems.filter(i => isTriageDone(i.id)).length
+    : items.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length;
+  const totalCount = trackableItems.length;
+  const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
   const allToned = key === 'strategies' && items.length > 0 && items.every(i => Boolean(i.tone && CHAPTER_TONES[i.tone]));
   const chapters = [...new Set(items.map(i => i.chapter || 'Whole subject'))];
   const bodyHtml = allToned
-    ? `<div class="space-y-1.5">${items.map(i => tintedStrategyRow(sub, i)).join('')}</div>`
+    ? `<div class="space-y-1.5">${items.map(i => tintedStrategyRow(sub, i, acMode)).join('')}</div>`
     : `<div class="space-y-5">${chapters.map(ch => `<section class="space-y-2.5">
       <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ch)}</h2>
       ${items.filter(i => (i.chapter || 'Whole subject') === ch).map(i => key === 'quiz' ? quizRow(sub, i) : strategyRow(sub, i)).join('')}
     </section>`).join('')}</div>`;
+  const switcherHtml = isAcToned ? `
+    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-slate-800/90 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Accounts strategy view">
+      <button type="button" data-ac-mode="cheatsheet" role="tab" aria-selected="${acMode === 'cheatsheet' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${acMode === 'cheatsheet' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">Cheat Sheets</button>
+      <button type="button" data-ac-mode="triage" role="tab" aria-selected="${acMode === 'triage' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${acMode === 'triage' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">LDR Triage</button>
+    </div>` : '';
   app.innerHTML = `<div class="space-y-4">
+    ${switcherHtml}
     <div class="${CARD} p-3.5 space-y-2">
       <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
-        <span class="text-slate-900 dark:text-white">${doneCount} / ${items.length} ${key === 'quiz' ? 'done' : 'read'}</span>
+        <span class="text-slate-900 dark:text-white">${doneCount} / ${totalCount} ${key === 'quiz' ? 'done' : (acMode === 'triage' ? 'triaged' : 'read')}</span>
         <span class="${MUTED}">${pct}%</span>
       </div>
       <div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
@@ -176,9 +189,14 @@ function renderBlock(app, key, subjectId, itemId) {
     ${bodyHtml}
   </div>`;
   bindGo(app);
+  app.querySelectorAll('[data-ac-mode]').forEach(btn => btn.addEventListener('click', () => {
+    setAcStratMode(btn.dataset.acMode);
+    renderBlock(app, key, subjectId, null);
+  }));
   app.querySelectorAll('[data-row-check-strat]').forEach(btn => btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    toggleCheck(`strat:${btn.dataset.rowCheckStrat}:_done`);
+    const id = btn.dataset.rowCheckStrat;
+    toggleCheck(acMode === 'triage' ? `triage:${id}:_done` : `strat:${id}:_done`);
     renderBlock(app, key, subjectId, null);
   }));
   app.querySelectorAll('[data-row-check-quiz]').forEach(btn => btn.addEventListener('click', (e) => {
@@ -282,19 +300,57 @@ const CHAPTER_TONES = {
   }
 };
 
-function tintedStrategyRow(sub, s) {
+const AC_STRAT_MODE_KEY = 'ca_inter_ac_strat_mode';
+function getAcStratMode() {
+  try {
+    return localStorage.getItem(AC_STRAT_MODE_KEY) === 'triage' ? 'triage' : 'cheatsheet';
+  } catch {
+    return 'cheatsheet';
+  }
+}
+function setAcStratMode(mode) {
+  try {
+    localStorage.setItem(AC_STRAT_MODE_KEY, mode === 'triage' ? 'triage' : 'cheatsheet');
+  } catch {}
+}
+function getTriageData(id) {
+  const map = window.ACCOUNTS_TRIAGE || {};
+  return map[id] || null;
+}
+function getTriageCheckKeys(id) {
+  const t = getTriageData(id);
+  if (!t || !Array.isArray(t.groups)) return [];
+  const keys = [];
+  t.groups.forEach((g, gIdx) => {
+    if (g.tier === 'skip') return;
+    (g.items || []).forEach((_, iIdx) => keys.push(`triage:${id}:g:${gIdx}:${iIdx}`));
+  });
+  return keys;
+}
+function isTriageDone(id) {
+  return isChecked(`triage:${id}:_done`);
+}
+
+function tintedStrategyRow(sub, s, mode = 'cheatsheet') {
   const tone = CHAPTER_TONES[s.tone];
-  const checked = isStrategyDone(s);
-  const innerKeys = getStrategyCheckKeys(s);
+  const isTriage = mode === 'triage';
+  const triageData = isTriage ? getTriageData(s.id) : null;
+  const hasTriage = !isTriage || Boolean(triageData);
+  const checked = isTriage ? isTriageDone(s.id) : isStrategyDone(s);
+  const innerKeys = isTriage ? getTriageCheckKeys(s.id) : getStrategyCheckKeys(s);
   const checks = getChecks();
   const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
   const label = s.label || s.chapter || s.title;
-  const metaText = innerKeys.length ? `${innerDone}/${innerKeys.length}` : '';
+  const metaText = isTriage
+    ? (triageData ? (innerKeys.length ? `${innerDone}/${innerKeys.length}` : 'View') : '—')
+    : (innerKeys.length ? `${innerDone}/${innerKeys.length}` : '');
   const chkCls = checked
     ? 'bg-emerald-600 border-emerald-700 text-white'
     : tone.chkOff;
-  return `<div class="rounded-xl border px-3 py-2.5 flex items-center gap-3 transition ${tone.block} ${checked ? 'opacity-70' : ''}">
-    <button type="button" data-row-check-strat="${esc(s.id)}" aria-label="${esc(checked ? 'Mark unread' : 'Mark done')}" aria-pressed="${checked ? 'true' : 'false'}" class="shrink-0 w-5 h-5 rounded-md border-2 inline-flex items-center justify-center transition cursor-pointer ${chkCls}">${checked ? checkSvg() : ''}</button>
+  return `<div class="rounded-xl border px-3 py-2.5 flex items-center gap-3 transition ${tone.block} ${checked ? 'opacity-70' : (!hasTriage ? 'opacity-45' : '')}">
+    ${hasTriage
+      ? `<button type="button" data-row-check-strat="${esc(s.id)}" aria-label="${esc(checked ? 'Mark unread' : 'Mark done')}" aria-pressed="${checked ? 'true' : 'false'}" class="shrink-0 w-5 h-5 rounded-md border-2 inline-flex items-center justify-center transition cursor-pointer ${chkCls}">${checked ? checkSvg() : ''}</button>`
+      : `<span class="shrink-0 w-5 h-5 rounded-md border border-dashed border-current opacity-35 inline-flex items-center justify-center"></span>`}
     <button type="button" data-go="#/strategies/${esc(sub.id)}/${esc(s.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
       <span class="text-[15px] font-bold tracking-tight leading-snug truncate ${checked ? 'line-through' : ''}">${esc(label)}</span>
       <span class="flex items-center gap-1.5 shrink-0">
@@ -395,16 +451,34 @@ function renderStrategy(app, sub, initial) {
     }
     setHeader(current.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
 
+    const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
+    const isAcChapter = sub.id === 'accounts' && hasTone;
+    const activeTab = isAcChapter ? getAcStratMode() : 'cheatsheet';
+    const triageData = isAcChapter ? getTriageData(current.id) : null;
+
     if (!editing) {
-      const innerKeys = getStrategyCheckKeys(current);
       const checks = getChecks();
+      const innerKeys = activeTab === 'triage' ? getTriageCheckKeys(current.id) : getStrategyCheckKeys(current);
       const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
       const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : 0;
       const hasAnyChecks = innerDone > 0;
-      const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
       const trackerCardCls = hasTone ? `${CARD} tone-surface` : CARD;
+      const tabSwitcherHtml = isAcChapter ? `
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl tone-surface bg-stone-100/80 dark:bg-slate-900/75 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Chapter view">
+          <button type="button" data-ac-tab="cheatsheet" role="tab" aria-selected="${activeTab === 'cheatsheet' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${activeTab === 'cheatsheet' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Cheat Sheet</button>
+          <button type="button" data-ac-tab="triage" role="tab" aria-selected="${activeTab === 'triage' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${activeTab === 'triage' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">LDR Triage</button>
+        </div>` : '';
+      const clearPrefix = activeTab === 'triage' ? `triage:${current.id}:` : `strat:${current.id}:`;
+      const bodyView = activeTab === 'triage'
+        ? triageCard(current, triageData, checks)
+        : strategyCard(current, checks);
+
+      if (activeTab === 'triage' && triageData) {
+        setHeader(triageData.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
+      }
 
       app.innerHTML = `<div class="space-y-3">
+        ${tabSwitcherHtml}
         ${innerKeys.length ? `
         <div class="${trackerCardCls} px-3.5 py-2.5 space-y-2">
           <div class="flex items-center justify-between gap-2.5">
@@ -417,7 +491,7 @@ function renderStrategy(app, sub, initial) {
           <div class="h-1.5 w-full rounded-full ${hasTone ? 'tone-track ' : ''}bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>
         </div>` : ''}
 
-        ${(current.roadmap || current.sections || current.resourceOverview || current.plan || current.resources || current.examDay || typeof current.principle === 'string') ? `
+        ${activeTab === 'cheatsheet' && (current.roadmap || current.sections || current.resourceOverview || current.plan || current.resources || current.examDay || typeof current.principle === 'string') ? `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             ${edited ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Customized</span>' : `<span class="${MUTED}">Tap Edit to modify cells directly</span>`}
@@ -432,9 +506,14 @@ function renderStrategy(app, sub, initial) {
           </div>
         </div>` : ''}
         ${notice ? `<div class="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">${esc(notice)}</div>` : ''}
-        ${strategyCard(current, checks)}
+        ${bodyView}
       </div>`;
 
+      app.querySelectorAll('[data-ac-tab]').forEach(btn => btn.addEventListener('click', () => {
+        setAcStratMode(btn.dataset.acTab);
+        confirmingClearChecks = false;
+        draw();
+      }));
       app.querySelectorAll('[data-strat-check]').forEach(btn => btn.addEventListener('click', () => {
         const y = window.scrollY;
         toggleCheck(btn.dataset.stratCheck);
@@ -449,7 +528,7 @@ function renderStrategy(app, sub, initial) {
       const clearYes = document.getElementById('stratClearChecksYes');
       if (clearYes) clearYes.addEventListener('click', () => {
         const y = window.scrollY;
-        clearCheckPrefix(`strat:${current.id}:`);
+        clearCheckPrefix(clearPrefix);
         confirmingClearChecks = false;
         draw();
         window.scrollTo({ top: y, behavior: 'instant' });
@@ -846,6 +925,92 @@ function strategyCard(s, checks = getChecks()) {
     </div>
     ${roadmap}${cheatSheet}${overview}${principle}${sections}${footnote}
     ${part('plan', 'How I will study', s.plan)}${part('resources', 'Resources', s.resources)}${part('examDay', 'Exam day', s.examDay)}
+  </article>`;
+}
+
+const TRIAGE_TIER_STYLES = {
+  write: {
+    badge: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/25',
+    tag: 'WRITE',
+    box: 'border-rose-200/80 dark:border-rose-500/20 bg-rose-50/45 dark:bg-rose-500/[0.05]'
+  },
+  drill: {
+    badge: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/25',
+    tag: 'WN DRILL',
+    box: 'border-amber-200/80 dark:border-amber-500/20 bg-amber-50/45 dark:bg-amber-500/[0.05]'
+  },
+  audit: {
+    badge: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25',
+    tag: 'AUDIT',
+    box: 'border-sky-200/80 dark:border-sky-500/20 bg-sky-50/40 dark:bg-sky-500/[0.04]'
+  },
+  skip: {
+    badge: 'bg-stone-200/80 text-slate-600 border-stone-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
+    tag: 'SKIP',
+    box: 'border-stone-200/80 dark:border-slate-800 bg-stone-100/60 dark:bg-slate-900/40'
+  }
+};
+
+function triageCard(s, triage, checks) {
+  const toneObj = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone] : null;
+  const articleCls = toneObj
+    ? `rounded-2xl border p-4 space-y-4 ${toneObj.pageBg}`
+    : `${CARD} p-4 space-y-4`;
+  if (!triage) {
+    return `<article class="${articleCls}">
+      <div class="text-center py-8 space-y-1.5">
+        <div class="text-sm font-extrabold text-slate-900 dark:text-white">No LDR triage added for ${esc(s.label || s.chapter || s.title)} yet</div>
+        <p class="${MUTED}">Switch to Cheat Sheet above to review this chapter.</p>
+      </div>
+    </article>`;
+  }
+  const rowBg = toneObj ? toneObj.rowBg : 'bg-white/80 dark:bg-slate-950/55';
+  const rowBorder = toneObj ? toneObj.rowBorder : 'border-stone-200/80 dark:border-slate-800';
+  const groupsHtml = (triage.groups || []).map((grp, gIdx) => {
+    const st = TRIAGE_TIER_STYLES[grp.tier] || TRIAGE_TIER_STYLES.audit;
+    const isSkip = grp.tier === 'skip';
+    return `<section class="rounded-xl border p-3 space-y-2.5 ${st.box}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wider border ${st.badge}">${st.tag}</span>
+          <h4 class="text-xs sm:text-[13px] font-extrabold text-slate-900 dark:text-white">${esc(grp.title)}</h4>
+        </div>
+        ${grp.subtitle ? `<span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${esc(grp.subtitle)}</span>` : ''}
+      </div>
+      <div class="space-y-2">
+        ${(grp.items || []).map((item, iIdx) => {
+          const ck = `triage:${s.id}:g:${gIdx}:${iIdx}`;
+          const done = !isSkip && Boolean(checks[ck]);
+          return `<div class="rounded-lg border px-3 py-2.5 flex items-start gap-2.5 transition ${done ? 'border-emerald-300/70 dark:border-emerald-700/60 bg-emerald-50/45 dark:bg-emerald-950/20' : `${rowBorder} ${rowBg}`}">
+            ${isSkip ? '' : `<span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${item.q || 'item'} unread` : `Mark ${item.q || 'item'} done`)}</span>`}
+            <div class="min-w-0 flex-1 space-y-1">
+              ${(item.q || item.ref || item.label) ? `
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  ${item.q ? `<span class="text-[13px] font-extrabold ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(item.q)}</span>` : ''}
+                  ${item.ref ? `<span class="font-mono text-[11px] font-semibold ${done ? 'text-slate-400 dark:text-slate-500' : 'text-indigo-700 dark:text-indigo-300'}">${esc(item.ref)}</span>` : ''}
+                  ${item.label ? `<span class="text-[11px] font-bold ${done ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">— ${esc(item.label)}</span>` : ''}
+                </div>` : ''}
+              <p class="text-[13px] leading-relaxed ${done ? 'line-through text-slate-400 dark:text-slate-500' : (isSkip ? 'text-slate-600 dark:text-slate-300' : 'text-slate-700 dark:text-slate-200')}">${esc(item.text)}</p>
+              ${item.checkpoints ? `
+                <div class="mt-1 rounded-md border border-stone-200/80 dark:border-slate-700/80 bg-stone-50/90 dark:bg-slate-900/80 px-2.5 py-1.5 text-[11.5px] font-mono leading-snug ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                  <span class="font-sans text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1.5">Checkpoints:</span>${esc(item.checkpoints)}
+                </div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${grp.note ? `<div class="rounded-lg border border-dashed border-stone-300 dark:border-slate-700 px-3 py-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">${esc(grp.note)}</div>` : ''}
+    </section>`;
+  }).join('');
+  const bonus = triage.bonusNote ? `
+    <div class="rounded-xl border border-amber-200/90 dark:border-amber-500/25 bg-amber-50/75 dark:bg-amber-950/25 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950 dark:text-amber-200">${esc(triage.bonusNote)}</div>` : '';
+  return `<article class="${articleCls}">
+    <div>
+      <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(triage.title)}</h3>
+      ${triage.meta ? `<p class="${MUTED} mt-0.5">${esc(triage.meta)}</p>` : ''}
+    </div>
+    ${groupsHtml}
+    ${bonus}
   </article>`;
 }
 

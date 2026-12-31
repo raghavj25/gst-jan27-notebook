@@ -4,6 +4,8 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 import {
@@ -633,6 +635,24 @@ async function startUserSync(user) {
   );
 }
 
+function describeAuthError(err) {
+  const code = err && err.code ? String(err.code) : '';
+  const host = (typeof location !== 'undefined' && location.hostname) ? location.hostname : 'this domain';
+  if (code === 'auth/unauthorized-domain') {
+    return `Domain not authorized for sign-in (${host}). Add it in Firebase Authentication settings.`;
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Popup blocked — allow popups for this site and try again.';
+  }
+  if (code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported') {
+    return 'This browser mode blocked Google sign-in. Open in Chrome or Safari and try again.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error while contacting Google. Check your connection and try again.';
+  }
+  return code ? `Sign-in failed (${code}).` : 'Sign-in failed. Please try again.';
+}
+
 async function signInWithGoogle() {
   if (!auth || !googleProvider) {
     setStatus('error', 'Connect to the internet first to sign in.');
@@ -648,14 +668,28 @@ async function signInWithGoogle() {
     panelOpen = false;
     renderSyncUI();
   } catch (err) {
-    const code = err && err.code ? err.code : '';
+    const code = err && err.code ? String(err.code) : '';
+    console.error('Google sign-in popup error:', code, err);
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
       setStatus('signed-out', '');
-    } else if (code === 'auth/popup-blocked') {
-      setStatus('error', 'Popup blocked — allow popups for this site and try again.');
-    } else {
-      setStatus('error', 'Sign-in failed. Please try again.');
+      return;
     }
+    const shouldTryRedirect =
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment' ||
+      code === 'auth/internal-error' ||
+      code === 'auth/web-storage-unsupported';
+    if (shouldTryRedirect) {
+      try {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } catch (redirectErr) {
+        console.error('Google sign-in redirect error:', redirectErr);
+        setStatus('error', describeAuthError(redirectErr));
+        return;
+      }
+    }
+    setStatus('error', describeAuthError(err));
   }
 }
 
@@ -733,6 +767,22 @@ async function initSync() {
       testConnection();
     }
 
+    // Complete mobile redirect sign-in if returning from Google OAuth.
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res && res.user) {
+          panelOpen = false;
+          renderSyncUI();
+        }
+      })
+      .catch((err) => {
+        const code = err && err.code ? String(err.code) : '';
+        if (code && code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          console.error('Redirect sign-in result error:', code, err);
+          setStatus('error', describeAuthError(err));
+        }
+      });
+
     onAuthStateChanged(auth, (user) => {
       authReady = true;
       currentUser = user;
@@ -741,7 +791,9 @@ async function initSync() {
       } else {
         stopSnapshot();
         hasCompletedInitialSync = false;
-        setStatus('signed-out', '');
+        if (syncStatus !== 'error' || !syncDetail) {
+          setStatus('signed-out', '');
+        }
       }
     });
   } catch (err) {
