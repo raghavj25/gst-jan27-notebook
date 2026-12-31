@@ -191,7 +191,7 @@
         <div class="min-w-0">
           <div class="flex items-baseline gap-1.5 min-w-0">
             <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">CA Inter · Jan 2027</h1>
-            <span id="appVersion" class="shrink-0 text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 select-none">v49</span>
+            <span id="appVersion" class="shrink-0 text-[10px] font-mono font-semibold text-slate-400 dark:text-slate-500 select-none">v50</span>
           </div>
           <p id="headerSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">4 Subjects · Read-Along Notes</p>
         </div>
@@ -210,7 +210,7 @@
   </header>
 
   <main id="app" class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-4 pb-10"></main>
-  <div id="exitToast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 translate-y-2 transition-all duration-200 whitespace-nowrap">Press Back 4 more times to exit</div>
+  <div id="exitToast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 translate-y-2 transition-all duration-200 whitespace-nowrap">Press Back again to exit</div>
 
   <script src="./content/quizzes.js"></script>
   <script src="./content/strategies.js"></script>
@@ -1412,17 +1412,15 @@
     applyTheme(localStorage.getItem(STORE_THEME) === 'dark');
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
-    // Routing (unified history stack + 5-tap Back to exit guard at Home)
-    const EXIT_BACK_TAPS_REQUIRED = 5;
-    let exitBackCount = 0;
-    let lastExitBackAt = 0;
+    // Routing (unified history stack + honest double-back to exit guard at Home)
+    // Note: Chromium ignores extra pushState() entries made inside popstate without a screen tap,
+    // so forcing 4–5 consecutive hardware Back presses is blocked by the browser itself.
+    let needsHomeGuard = false;
     let exitToastTimer = null;
-    function showExitToast(remaining) {
+    function showExitToast() {
       const el = document.getElementById('exitToast');
       if (!el) return;
-      el.textContent = remaining === 1
-        ? 'Press Back 1 more time to exit'
-        : `Press Back ${remaining} more times to exit`;
+      el.textContent = 'Press Back again to exit';
       el.classList.remove('opacity-0', 'translate-y-2');
       el.classList.add('opacity-100', 'translate-y-0');
       if (exitToastTimer) clearTimeout(exitToastTimer);
@@ -1459,14 +1457,22 @@
         } catch {}
       }
     }
+    function armHomeGuard() {
+      if (!isHomeHash()) return;
+      const st = window.history && window.history.state;
+      if (st && st.caRoot) {
+        try {
+          window.history.pushState({ caDepth: 0, caGuard: true }, '', '#/');
+          needsHomeGuard = false;
+        } catch {}
+      }
+    }
     function currentDepth() {
       const st = window.history && window.history.state;
       return st && typeof st.caDepth === 'number' ? st.caDepth : 0;
     }
     function go(hash, replace) {
       hideExitToast();
-      exitBackCount = 0;
-      lastExitBackAt = 0;
       if (location.hash === hash) {
         render();
         return;
@@ -1476,6 +1482,11 @@
           if (replace) {
             window.history.replaceState({ caDepth: Math.max(0, currentDepth()) }, '', hash);
           } else {
+            // If we were sitting on caRoot after 1 Back press, advance past caGuard cleanly
+            if (isHomeHash() && window.history.state && window.history.state.caRoot) {
+              window.history.pushState({ caDepth: 0, caGuard: true }, '', '#/');
+              needsHomeGuard = false;
+            }
             window.history.pushState({ caDepth: Math.max(0, currentDepth()) + 1 }, '', hash);
           }
           render();
@@ -2025,32 +2036,20 @@
       }));
     }
 
+    // Re-arm the Home guard only during a real user tap so Chrome marks it non-skippable.
+    document.addEventListener('pointerdown', () => {
+      if (needsHomeGuard && isHomeHash()) armHomeGuard();
+    }, { passive: true });
+
     window.addEventListener('popstate', (e) => {
       const st = e.state;
       if (st && st.caRoot && isHomeHash()) {
-        const now = Date.now();
-        if (lastExitBackAt && now - lastExitBackAt <= 2500) {
-          exitBackCount += 1;
-        } else {
-          exitBackCount = 1;
-        }
-        lastExitBackAt = now;
-        if (exitBackCount >= EXIT_BACK_TAPS_REQUIRED) {
-          hideExitToast();
-          exitBackCount = 0;
-          lastExitBackAt = 0;
-          window.history.back();
-          return;
-        }
-        try {
-          window.history.pushState({ caDepth: 0, caGuard: true }, '', '#/');
-        } catch {}
-        showExitToast(EXIT_BACK_TAPS_REQUIRED - exitBackCount);
+        needsHomeGuard = true;
+        showExitToast();
         render();
         return;
       }
-      exitBackCount = 0;
-      lastExitBackAt = 0;
+      needsHomeGuard = false;
       hideExitToast();
       render();
     });
