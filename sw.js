@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ca-inter-notebook-v32';
+const CACHE_NAME = 'ca-inter-notebook-v33';
 const CORE_ASSETS = [
   './',
   './index.html',
   './blocks.js?v=25',
-  './sync.js?v=3',
+  './sync.js?v=4',
   './firebase-applet-config.json',
   './content/quizzes.js',
   './content/strategies.js',

@@ -590,6 +590,11 @@ function renderSyncUI() {
         <button id="syncNowBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:border-indigo-400 text-xs font-bold text-slate-800 dark:text-slate-100 transition">Sync now</button>
         <button id="syncSignOutBtn" type="button" class="py-1.5 px-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-xs font-bold text-rose-700 dark:text-rose-300 transition">Sign out</button>
       </div>
+      <div class="pt-1 border-t border-stone-200 dark:border-slate-800 text-center">
+        <button id="syncSwitchToPinBtn" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition">
+          Switch to 6-character PIN
+        </button>
+      </div>
     </div>
   `;
 
@@ -600,6 +605,13 @@ function renderSyncUI() {
   const signOutBtn = document.getElementById('syncSignOutBtn');
   if (signOutBtn) {
     signOutBtn.addEventListener('click', () => handleSignOut());
+  }
+  const switchToPinBtn = document.getElementById('syncSwitchToPinBtn');
+  if (switchToPinBtn) {
+    switchToPinBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleSignOut({ keepOpen: true });
+    });
   }
 }
 
@@ -988,7 +1000,8 @@ async function signInWithGoogle() {
   }
 }
 
-async function handleSignOut() {
+async function handleSignOut(opts) {
+  const keepOpen = Boolean(opts && opts.keepOpen);
   stopSnapshot();
   if (pushTimer) {
     clearTimeout(pushTimer);
@@ -1006,8 +1019,12 @@ async function handleSignOut() {
   try {
     if (auth && auth.currentUser) await signOut(auth);
   } catch {}
-  panelOpen = false;
+  panelOpen = keepOpen;
   setStatus('signed-out', '');
+  if (keepOpen) {
+    const input = document.getElementById('syncPinInput');
+    if (input) input.focus();
+  }
 }
 
 async function bootstrapFirebase() {
