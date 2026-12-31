@@ -301,21 +301,92 @@ const CHAPTER_TONES = {
 };
 
 const AC_STRAT_MODE_KEY = 'ca_inter_ac_strat_mode';
+const MY_ADJS_CHAPTERS = new Set(['ac-reconstruction-cheatsheet']);
+const MY_ADJS_SEED = {
+  'ac-reconstruction-cheatsheet': [
+    {
+      id: 'seed-q26-10',
+      qRef: 'Q. 26',
+      adj: '10',
+      note: ''
+    }
+  ]
+};
+function normQKey(val) {
+  return String(val || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function hasMyAdjsTabFor(id) {
+  return MY_ADJS_CHAPTERS.has(id);
+}
 function getAcStratMode() {
   try {
-    return localStorage.getItem(AC_STRAT_MODE_KEY) === 'triage' ? 'triage' : 'cheatsheet';
+    const v = localStorage.getItem(AC_STRAT_MODE_KEY);
+    if (v === 'triage' || v === 'myadjs') return v;
+    return 'cheatsheet';
   } catch {
     return 'cheatsheet';
   }
 }
 function setAcStratMode(mode) {
   try {
-    localStorage.setItem(AC_STRAT_MODE_KEY, mode === 'triage' ? 'triage' : 'cheatsheet');
+    const clean = (mode === 'triage' || mode === 'myadjs') ? mode : 'cheatsheet';
+    localStorage.setItem(AC_STRAT_MODE_KEY, clean);
   } catch {}
+}
+function getMyAdjs(id) {
+  const key = `__myadjs__:${id}`;
+  const edits = getStrategyEdits();
+  if (Object.prototype.hasOwnProperty.call(edits, key) && Array.isArray(edits[key])) {
+    return cloneData(edits[key]);
+  }
+  return cloneData(MY_ADJS_SEED[id] || []);
+}
+function saveMyAdjs(id, list) {
+  const key = `__myadjs__:${id}`;
+  const edits = getStrategyEdits();
+  edits[key] = cloneData(Array.isArray(list) ? list : []);
+  saveJSON(STORE_STRAT_EDITS, edits);
+}
+function getMyAdjsCheckKeys(id) {
+  return getMyAdjs(id).map(item => `myadj:${id}:${item.id}`);
 }
 function getTriageData(id) {
   const map = window.ACCOUNTS_TRIAGE || {};
   return map[id] || null;
+}
+function getTriageQuestions(id) {
+  const t = getTriageData(id);
+  if (!t || !Array.isArray(t.groups)) return [];
+  const list = [];
+  t.groups.forEach((g, gIdx) => {
+    if (g.tier === 'skip') return;
+    (g.items || []).forEach((item, iIdx) => {
+      if (item && item.q) {
+        list.push({
+          q: item.q,
+          key: normQKey(item.q),
+          ref: item.ref || '',
+          tier: g.tier,
+          groupTitle: g.title || '',
+          gIdx,
+          iIdx,
+          text: item.text || '',
+          checkpoints: item.checkpoints || ''
+        });
+      }
+    });
+  });
+  return list;
+}
+function findTriageQuestion(id, qRef) {
+  const k = normQKey(qRef);
+  if (!k) return null;
+  return getTriageQuestions(id).find(item => item.key === k) || null;
+}
+function formatAdjHeading(adj) {
+  const raw = String(adj || '').trim();
+  if (!raw) return '';
+  return /^\d+[a-z]?$/i.test(raw) ? `Adj ${raw}` : raw;
 }
 function getTriageCheckKeys(id) {
   const t = getTriageData(id);
@@ -385,6 +456,10 @@ function renderStrategy(app, sub, initial) {
   let confirmingClearChecks = false;
   let notice = '';
   let draft = null;
+  let myAdjEditingId = null; // null | 'new' | entry.id
+  let myAdjConfirmDelId = null;
+  let myAdjDraft = null;
+  let highlightTriageKey = null;
 
   const getCurrent = () => {
     const base = (window.STRATEGIES || []).find(x => x.id === initial.id) || initial;
@@ -453,28 +528,44 @@ function renderStrategy(app, sub, initial) {
 
     const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
     const isAcChapter = sub.id === 'accounts' && hasTone;
-    const activeTab = isAcChapter ? getAcStratMode() : 'cheatsheet';
+    const hasMyAdjs = isAcChapter && hasMyAdjsTabFor(current.id);
+    const rawMode = isAcChapter ? getAcStratMode() : 'cheatsheet';
+    const activeTab = (rawMode === 'myadjs' && !hasMyAdjs) ? 'cheatsheet' : rawMode;
     const triageData = isAcChapter ? getTriageData(current.id) : null;
 
     if (!editing) {
       const checks = getChecks();
-      const innerKeys = activeTab === 'triage' ? getTriageCheckKeys(current.id) : getStrategyCheckKeys(current);
+      const innerKeys = activeTab === 'triage'
+        ? getTriageCheckKeys(current.id)
+        : (activeTab === 'myadjs' ? getMyAdjsCheckKeys(current.id) : getStrategyCheckKeys(current));
       const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
       const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : 0;
       const hasAnyChecks = innerDone > 0;
       const trackerCardCls = hasTone ? `${CARD} tone-surface` : CARD;
+      const tabBtnCls = (on) => `px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer truncate ${on ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`;
       const tabSwitcherHtml = isAcChapter ? `
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl tone-surface bg-stone-100/80 dark:bg-slate-900/75 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Chapter view">
-          <button type="button" data-ac-tab="cheatsheet" role="tab" aria-selected="${activeTab === 'cheatsheet' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${activeTab === 'cheatsheet' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">Cheat Sheet</button>
-          <button type="button" data-ac-tab="triage" role="tab" aria-selected="${activeTab === 'triage' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${activeTab === 'triage' ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">LDR Triage</button>
+        <div class="grid ${hasMyAdjs ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl tone-surface bg-stone-100/80 dark:bg-slate-900/75 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Chapter view">
+          <button type="button" data-ac-tab="cheatsheet" role="tab" aria-selected="${activeTab === 'cheatsheet' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'cheatsheet')}">Cheat Sheet</button>
+          <button type="button" data-ac-tab="triage" role="tab" aria-selected="${activeTab === 'triage' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'triage')}">LDR Triage</button>
+          ${hasMyAdjs ? `<button type="button" data-ac-tab="myadjs" role="tab" aria-selected="${activeTab === 'myadjs' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'myadjs')}">My Adjs</button>` : ''}
         </div>` : '';
-      const clearPrefix = activeTab === 'triage' ? `triage:${current.id}:` : `strat:${current.id}:`;
+      const clearPrefix = activeTab === 'triage'
+        ? `triage:${current.id}:`
+        : (activeTab === 'myadjs' ? `myadj:${current.id}:` : `strat:${current.id}:`);
       const bodyView = activeTab === 'triage'
         ? triageCard(current, triageData, checks)
-        : strategyCard(current, checks);
+        : (activeTab === 'myadjs'
+          ? myAdjsCard(current, checks, {
+              editingId: myAdjEditingId,
+              confirmDelId: myAdjConfirmDelId,
+              draft: myAdjDraft
+            })
+          : strategyCard(current, checks));
 
       if (activeTab === 'triage' && triageData) {
         setHeader(triageData.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
+      } else if (activeTab === 'myadjs') {
+        setHeader(`${current.title} — My Adjs`, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
       }
 
       app.innerHTML = `<div class="space-y-3">
@@ -512,8 +603,196 @@ function renderStrategy(app, sub, initial) {
       app.querySelectorAll('[data-ac-tab]').forEach(btn => btn.addEventListener('click', () => {
         setAcStratMode(btn.dataset.acTab);
         confirmingClearChecks = false;
+        myAdjEditingId = null;
+        myAdjConfirmDelId = null;
+        myAdjDraft = null;
+        notice = '';
         draw();
       }));
+
+      if (activeTab === 'triage' && highlightTriageKey) {
+        const keyToFocus = highlightTriageKey;
+        highlightTriageKey = null;
+        requestAnimationFrame(() => {
+          const target = app.querySelector(`[data-triage-q="${CSS && CSS.escape ? CSS.escape(keyToFocus) : keyToFocus}"]`);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-2', 'dark:ring-offset-slate-900');
+            setTimeout(() => {
+              target.classList.remove('ring-2', 'ring-indigo-500', 'ring-offset-2', 'dark:ring-offset-slate-900');
+            }, 2200);
+          }
+        });
+      }
+
+      if (activeTab === 'myadjs') {
+        const syncMyAdjForm = () => {
+          const form = app.querySelector('[data-myadj-form]');
+          if (!form || !myAdjDraft) return;
+          const qSel = form.querySelector('#myAdjQSelect');
+          const qCustom = form.querySelector('#myAdjQCustom');
+          const adjEl = form.querySelector('#myAdjNum');
+          const noteEl = form.querySelector('#myAdjNote');
+          if (qSel) myAdjDraft.qMode = qSel.value;
+          if (qCustom) myAdjDraft.qCustom = qCustom.value;
+          if (adjEl) myAdjDraft.adj = adjEl.value;
+          if (noteEl) myAdjDraft.note = noteEl.value;
+        };
+        const focusNoteArea = () => {
+          const noteEl = app.querySelector('#myAdjNote');
+          if (noteEl) {
+            autoResize(noteEl);
+            noteEl.addEventListener('input', () => autoResize(noteEl));
+          }
+        };
+        focusNoteArea();
+
+        const qSel = app.querySelector('#myAdjQSelect');
+        const qCustomWrap = app.querySelector('#myAdjQCustomWrap');
+        if (qSel && qCustomWrap) {
+          qSel.addEventListener('change', () => {
+            const isCustom = qSel.value === '__custom__';
+            qCustomWrap.classList.toggle('hidden', !isCustom);
+            if (isCustom) {
+              const inp = qCustomWrap.querySelector('#myAdjQCustom');
+              if (inp) inp.focus();
+            }
+          });
+        }
+
+        const openNew = () => {
+          const tQs = getTriageQuestions(current.id);
+          myAdjEditingId = 'new';
+          myAdjConfirmDelId = null;
+          myAdjDraft = {
+            qMode: tQs[0] ? tQs[0].q : '__custom__',
+            qCustom: '',
+            adj: '',
+            note: ''
+          };
+          notice = '';
+          draw();
+          const adjInp = app.querySelector('#myAdjNum');
+          if (adjInp) adjInp.focus();
+        };
+        app.querySelectorAll('[data-myadj-add]').forEach(btn => btn.addEventListener('click', openNew));
+
+        app.querySelectorAll('[data-myadj-jump]').forEach(btn => btn.addEventListener('click', () => {
+          highlightTriageKey = normQKey(btn.dataset.myadjJump);
+          setAcStratMode('triage');
+          confirmingClearChecks = false;
+          myAdjEditingId = null;
+          myAdjConfirmDelId = null;
+          myAdjDraft = null;
+          draw();
+        }));
+
+        app.querySelectorAll('[data-myadj-edit]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.myadjEdit;
+          const item = getMyAdjs(current.id).find(x => x.id === id);
+          if (!item) return;
+          const matched = findTriageQuestion(current.id, item.qRef);
+          myAdjEditingId = id;
+          myAdjConfirmDelId = null;
+          myAdjDraft = {
+            qMode: matched ? matched.q : '__custom__',
+            qCustom: matched ? '' : (item.qRef || ''),
+            adj: item.adj || '',
+            note: item.note || ''
+          };
+          notice = '';
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+          const noteEl = app.querySelector('#myAdjNote');
+          if (noteEl) noteEl.focus();
+        }));
+
+        const cancelBtn = app.querySelector('#myAdjCancelBtn');
+        if (cancelBtn) cancelBtn.addEventListener('click', () => {
+          myAdjEditingId = null;
+          myAdjDraft = null;
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+        });
+
+        const form = app.querySelector('[data-myadj-form]');
+        if (form) form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          syncMyAdjForm();
+          const qRef = (myAdjDraft.qMode === '__custom__' ? myAdjDraft.qCustom : myAdjDraft.qMode).trim();
+          const adj = String(myAdjDraft.adj || '').trim();
+          const note = String(myAdjDraft.note || '').trim();
+          if (!qRef && !adj && !note) {
+            const adjInp = app.querySelector('#myAdjNum');
+            if (adjInp) adjInp.focus();
+            return;
+          }
+          const list = getMyAdjs(current.id);
+          if (myAdjEditingId === 'new') {
+            list.push({
+              id: `ma-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+              qRef,
+              adj,
+              note
+            });
+          } else {
+            const idx = list.findIndex(x => x.id === myAdjEditingId);
+            if (idx !== -1) list[idx] = { ...list[idx], qRef, adj, note };
+          }
+          saveMyAdjs(current.id, list);
+          myAdjEditingId = null;
+          myAdjDraft = null;
+          notice = '';
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+        });
+
+        app.querySelectorAll('[data-myadj-move]').forEach(btn => btn.addEventListener('click', () => {
+          const [dir, id] = btn.dataset.myadjMove.split(':');
+          const list = getMyAdjs(current.id);
+          const idx = list.findIndex(x => x.id === id);
+          if (idx === -1) return;
+          const target = dir === 'up' ? idx - 1 : idx + 1;
+          if (target < 0 || target >= list.length) return;
+          [list[idx], list[target]] = [list[target], list[idx]];
+          saveMyAdjs(current.id, list);
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+        }));
+
+        app.querySelectorAll('[data-myadj-del]').forEach(btn => btn.addEventListener('click', () => {
+          myAdjConfirmDelId = btn.dataset.myadjDel;
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+        }));
+        app.querySelectorAll('[data-myadj-del-no]').forEach(btn => btn.addEventListener('click', () => {
+          myAdjConfirmDelId = null;
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+        }));
+        app.querySelectorAll('[data-myadj-del-yes]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.myadjDelYes;
+          const list = getMyAdjs(current.id).filter(x => x.id !== id);
+          saveMyAdjs(current.id, list);
+          const checksMap = getChecks();
+          const ck = `myadj:${current.id}:${id}`;
+          if (checksMap[ck]) {
+            delete checksMap[ck];
+            saveJSON(STORE_CHECKS, checksMap);
+          }
+          myAdjConfirmDelId = null;
+          const y = window.scrollY;
+          draw();
+          window.scrollTo({ top: y, behavior: 'instant' });
+        }));
+      }
+
       app.querySelectorAll('details[data-pdf-preview]').forEach(det => det.addEventListener('toggle', () => {
         if (!det.open) return;
         const slot = det.querySelector('[data-pdf-slot]');
@@ -1065,7 +1344,7 @@ function triageCard(s, triage, checks) {
         ${(grp.items || []).map((item, iIdx) => {
           const ck = `triage:${s.id}:g:${gIdx}:${iIdx}`;
           const done = !isSkip && Boolean(checks[ck]);
-          return `<div class="rounded-lg border px-3 py-2.5 flex items-start gap-2.5 transition ${done ? 'border-emerald-300/70 dark:border-emerald-700/60 bg-emerald-50/45 dark:bg-emerald-950/20' : `${rowBorder} ${rowBg}`}">
+          return `<div ${item.q ? `data-triage-q="${esc(normQKey(item.q))}"` : ''} class="rounded-lg border px-3 py-2.5 flex items-start gap-2.5 transition ${done ? 'border-emerald-300/70 dark:border-emerald-700/60 bg-emerald-50/45 dark:bg-emerald-950/20' : `${rowBorder} ${rowBg}`}">
             ${isSkip ? '' : `<span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? `Mark ${item.q || 'item'} unread` : `Mark ${item.q || 'item'} done`)}</span>`}
             <div class="min-w-0 flex-1 space-y-1">
               ${(item.q || item.ref || item.label) ? `
@@ -1096,6 +1375,116 @@ function triageCard(s, triage, checks) {
     </div>
     ${pdfCards}${groupsHtml}
     ${bonus}
+  </article>`;
+}
+
+function myAdjsEditorForm(s, draft, triageQuestions, isNew) {
+  const rowBorder = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone].rowBorder : 'border-stone-200 dark:border-slate-700';
+  const isCustom = !triageQuestions.length || draft.qMode === '__custom__';
+  return `<form data-myadj-form class="rounded-xl border-2 border-indigo-400/70 dark:border-indigo-500/60 bg-white dark:bg-slate-900 p-3.5 space-y-3">
+    <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">${isNew ? 'Add adjustment to watch before exam' : 'Edit adjustment'}</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="space-y-1">
+        <label for="myAdjQSelect" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Question (links to LDR Triage)</label>
+        <select id="myAdjQSelect" class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          ${triageQuestions.map(tq => `<option value="${esc(tq.q)}" ${draft.qMode === tq.q ? 'selected' : ''}>${esc(tq.q)}${tq.ref ? ` — ${esc(tq.ref)}` : ''}</option>`).join('')}
+          <option value="__custom__" ${isCustom ? 'selected' : ''}>Other / Custom question</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label for="myAdjNum" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Adj # or short tag</label>
+        <input id="myAdjNum" type="text" value="${esc(draft.adj || '')}" placeholder="e.g. 10 or Director loan" class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+    </div>
+    <div id="myAdjQCustomWrap" class="${isCustom ? '' : 'hidden'} space-y-1">
+      <label for="myAdjQCustom" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Custom question label</label>
+      <input id="myAdjQCustom" type="text" value="${esc(draft.qCustom || '')}" placeholder="e.g. Q. 14 or RTP Jan'27" class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    </div>
+    <div class="space-y-1">
+      <label for="myAdjNote" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">What to check before exam (optional)</label>
+      <textarea id="myAdjNote" rows="3" placeholder="Journal entry, trap, figure, or mistake to avoid..." class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none overflow-hidden">${esc(draft.note || '')}</textarea>
+    </div>
+    <div class="flex items-center justify-end gap-2 pt-0.5">
+      <button type="button" id="myAdjCancelBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800 transition">Cancel</button>
+      <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">Save</button>
+    </div>
+  </form>`;
+}
+
+function myAdjsCard(s, checks, ui) {
+  const toneObj = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone] : null;
+  const articleCls = toneObj
+    ? `rounded-2xl border p-4 space-y-4 ${toneObj.pageBg}`
+    : `${CARD} p-4 space-y-4`;
+  const rowBg = toneObj ? toneObj.rowBg : 'bg-white/80 dark:bg-slate-950/55';
+  const rowBorder = toneObj ? toneObj.rowBorder : 'border-stone-200/80 dark:border-slate-800';
+  const list = getMyAdjs(s.id);
+  const triageQuestions = getTriageQuestions(s.id);
+  const editingId = ui && ui.editingId;
+  const confirmDelId = ui && ui.confirmDelId;
+  const draft = ui && ui.draft;
+
+  const listHtml = list.map((item, idx) => {
+    if (editingId === item.id && draft) {
+      return myAdjsEditorForm(s, draft, triageQuestions, false);
+    }
+    const ck = `myadj:${s.id}:${item.id}`;
+    const done = Boolean(checks[ck]);
+    const linked = findTriageQuestion(s.id, item.qRef);
+    const tierStyle = linked ? (TRIAGE_TIER_STYLES[linked.tier] || TRIAGE_TIER_STYLES.audit) : null;
+    const adjHeading = formatAdjHeading(item.adj);
+    const isConfirmDel = confirmDelId === item.id;
+    return `<div class="rounded-xl border px-3 py-3 transition space-y-2 ${done ? 'border-emerald-300/70 dark:border-emerald-700/60 bg-emerald-50/45 dark:bg-emerald-950/20' : `${rowBorder} ${rowBg}`}">
+      <div class="flex items-start gap-2.5">
+        <span class="pt-0.5 shrink-0">${checkBtnHtml('data-strat-check', ck, done, done ? 'Mark unread' : 'Mark revised')}</span>
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            ${item.qRef ? `<span class="text-sm font-extrabold ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${esc(item.qRef)}</span>` : ''}
+            ${adjHeading ? `<span class="text-xs font-bold px-2 py-0.5 rounded-md border ${done ? 'border-stone-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 line-through' : 'border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'}">${esc(adjHeading)}</span>` : ''}
+            ${tierStyle ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wider border ${tierStyle.badge}">${tierStyle.tag}</span>` : ''}
+          </div>
+          ${linked ? `
+            <button type="button" data-myadj-jump="${esc(linked.q)}" class="inline-flex items-center gap-1 text-left text-[11.5px] font-mono font-semibold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer">
+              <span>${esc(linked.q)}${linked.ref ? ` · ${esc(linked.ref)}` : ''}</span>
+              <span class="font-sans text-[10.5px] font-bold opacity-85">↗ Triage</span>
+            </button>` : ''}
+          ${item.note
+            ? `<p class="text-[13px] leading-relaxed whitespace-pre-line ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${esc(item.note)}</p>`
+            : `<p class="text-xs italic text-slate-400 dark:text-slate-500">Tap Edit to write what you want to remember for this adjustment.</p>`}
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-1 pt-1 border-t border-stone-200/60 dark:border-slate-800/70">
+        ${isConfirmDel ? `
+          <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 mr-1">Remove?</span>
+          <button type="button" data-myadj-del-yes="${esc(item.id)}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button>
+          <button type="button" data-myadj-del-no class="px-2 py-1 rounded-lg text-[11px] font-bold bg-stone-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition">No</button>
+        ` : `
+          <button type="button" data-myadj-move="up:${esc(item.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up" class="w-7 h-7 rounded-lg text-xs font-bold border ${rowBorder} bg-white/70 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 transition">↑</button>
+          <button type="button" data-myadj-move="down:${esc(item.id)}" ${idx === list.length - 1 ? 'disabled' : ''} aria-label="Move down" class="w-7 h-7 rounded-lg text-xs font-bold border ${rowBorder} bg-white/70 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 transition">↓</button>
+          <button type="button" data-myadj-edit="${esc(item.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${rowBorder} bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition">Edit</button>
+          <button type="button" data-myadj-del="${esc(item.id)}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition">Delete</button>
+        `}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<article class="${articleCls}">
+    <div class="flex flex-wrap items-start justify-between gap-2.5">
+      <div class="min-w-0">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">My Exam-Eve Adjustments</h3>
+        <p class="${MUTED} mt-0.5">Your personal shortlist · Linked to LDR Triage &amp; synced with your PIN</p>
+      </div>
+      ${editingId === 'new' ? '' : `<button type="button" data-myadj-add class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">+ Add adj</button>`}
+    </div>
+    ${editingId === 'new' && draft ? myAdjsEditorForm(s, draft, triageQuestions, true) : ''}
+    ${list.length
+      ? `<div class="space-y-2.5">${listHtml}</div>`
+      : (editingId === 'new' ? '' : `<div class="rounded-xl border border-dashed ${rowBorder} py-8 px-4 text-center space-y-2">
+          <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No adjustments saved yet</p>
+          <p class="${MUTED}">Tap <strong>+ Add adj</strong> above to save tricky adjustments from your solved questions.</p>
+        </div>`)}
+    ${list.length && editingId !== 'new' ? `
+      <button type="button" data-myadj-add class="w-full py-2.5 rounded-xl border border-dashed ${rowBorder} text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 hover:bg-white/60 dark:hover:bg-slate-900/50 transition cursor-pointer">+ Add another adjustment</button>` : ''}
   </article>`;
 }
 
