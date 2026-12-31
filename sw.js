@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ca-inter-notebook-v47';
+const CACHE_NAME = 'ca-inter-notebook-v49';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   './content/quizzes.js',
   './content/strategies.js',
   './content/accounts_triage.js',
-  './manifest.json?v=3',
+  './manifest.json?v=4',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -49,8 +49,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   const isSameOrigin = url.origin === self.location.origin;
 
-  // Never intercept AI Studio auth token handshakes, sw.js, or live Firebase Auth/Firestore API traffic.
-  if (isSameOrigin && (url.searchParams.has('__aistudio_auth_token') || url.pathname.endsWith('/sw.js'))) {
+  // Never intercept AI Studio auth token handshakes, reload probes, sw.js, or live Firebase Auth/Firestore API traffic.
+  if (isSameOrigin && (url.searchParams.has('__aistudio_auth_token') || url.searchParams.has('chk') || url.pathname.endsWith('/sw.js'))) {
     return;
   }
   if (
@@ -81,25 +81,36 @@ self.addEventListener('fetch', (event) => {
   // so Android standalone PWAs never hang on the white splash screen during slow wakes.
   if (isDynamicAppFile) {
     event.respondWith((async () => {
-      const timeoutMs = isNavigate ? 2500 : 6000;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const cachedExact = await caches.match(event.request, { ignoreSearch: isNavigate });
+      const cachedShell = isNavigate
+        ? (cachedExact || (await caches.match('./index.html', { ignoreSearch: true })) || (await caches.match('./', { ignoreSearch: true })))
+        : cachedExact;
+
+      // Only abort early if we actually have a cached fallback ready; otherwise wait for the network
+      // so we never artificially return Response.error() on a slow wake or fresh load.
+      const hasFallback = Boolean(cachedShell);
+      const timeoutMs = isNavigate ? 3500 : 6000;
+      const controller = hasFallback ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
       try {
-        const response = await fetch(event.request, { signal: controller.signal });
-        clearTimeout(timer);
+        const response = await fetch(
+          event.request,
+          controller ? { signal: controller.signal } : undefined
+        );
+        if (timer) clearTimeout(timer);
         if (response && response.ok && response.status === 200 && !response.redirected) {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, clone.clone()).catch(() => {});
+            if (isNavigate && (url.pathname === '/' || url.pathname.endsWith('/index.html'))) {
+              cache.put('./index.html', clone).catch(() => {});
+            }
+          }).catch(() => {});
         }
         return response;
       } catch {
-        clearTimeout(timer);
-        const cached = await caches.match(event.request);
-        if (cached) return cached;
-        if (isNavigate) {
-          const shell = (await caches.match('./index.html')) || (await caches.match('./'));
-          if (shell) return shell;
-        }
+        if (timer) clearTimeout(timer);
+        if (cachedShell) return cachedShell;
         return Response.error();
       }
     })());
