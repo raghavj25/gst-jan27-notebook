@@ -154,7 +154,7 @@ function renderBlock(app, key, subjectId, itemId) {
     return;
   }
   const isAcToned = key === 'strategies' && sub.id === 'accounts' && items.length > 0 && items.every(i => Boolean(i.tone && CHAPTER_TONES[i.tone]));
-  const acMode = isAcToned ? getAcStratMode() : 'cheatsheet';
+  const acMode = isAcToned ? (getAcStratMode() === 'triage' ? 'triage' : 'cheatsheet') : 'cheatsheet';
   const triageMap = window.ACCOUNTS_TRIAGE || {};
   const trackableItems = acMode === 'triage' ? items.filter(i => Boolean(triageMap[i.id])) : items;
   const doneCount = acMode === 'triage'
@@ -175,6 +175,283 @@ function renderBlock(app, key, subjectId, itemId) {
       <button type="button" data-ac-mode="cheatsheet" role="tab" aria-selected="${acMode === 'cheatsheet' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${acMode === 'cheatsheet' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">Cheat Sheets</button>
       <button type="button" data-ac-mode="triage" role="tab" aria-selected="${acMode === 'triage' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${acMode === 'triage' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">LDR Triage</button>
     </div>` : '';
+  const asGuideHtml = isAcToned ? `
+    <details class="${CARD} group/outer overflow-hidden">
+      <summary class="cursor-pointer select-none px-3.5 py-2.5 flex items-center justify-between gap-2.5 list-none">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-slate-900 dark:text-white">Suggestions from Gemini</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">4 saved notes · Rule vs Numerical · Autopilot · Battle Plan · Zero-Lecture Cards</div>
+        </div>
+        <svg class="w-4 h-4 shrink-0 text-slate-400 transition-transform group-open/outer:rotate-180" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </summary>
+      <div class="px-3 pb-3 pt-2 border-t border-stone-200/80 dark:border-slate-800 space-y-2">
+
+        <details class="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-950/50 group/s1 overflow-hidden">
+          <summary class="cursor-pointer select-none px-3 py-2 flex items-center justify-between gap-2 list-none">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">1. How to revise each AS (Rule vs Numerical)</div>
+              <div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Rule AS: Cheat sheet → book if foggy · Numerical AS: Skip book → Q&amp;A</div>
+            </div>
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform group-open/s1:rotate-180" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="px-3 pb-3 pt-2 border-t border-stone-200/70 dark:border-slate-800/80 space-y-2 text-[12.5px] leading-relaxed">
+            <div class="rounded-xl border border-sky-200/80 dark:border-sky-500/20 bg-sky-50/55 dark:bg-sky-500/[0.06] p-3 space-y-1">
+              <div class="text-[11px] font-extrabold uppercase tracking-wide text-sky-800 dark:text-sky-300">Concept / rule-based AS</div>
+              <div class="font-mono text-[11px] font-semibold text-sky-900/90 dark:text-sky-200/90">AS 1, 4, 5, 9, 11, 12, 15, 17, 18, 24, 25, 26, 27</div>
+              <p class="text-slate-700 dark:text-slate-200">Read your HTML cheat sheet first (2–3 min) — it already covers every threshold and trap (e.g., AS 17's 10%/75%/DTA rule, AS 18's non-RP exclusions). Open Abhishek Sir's concept book only for a specific rule that feels foggy (2 min max), then eye-skim the flagged Q&amp;A.</p>
+            </div>
+            <div class="rounded-xl border border-amber-200/80 dark:border-amber-500/20 bg-amber-50/55 dark:bg-amber-500/[0.06] p-3 space-y-1">
+              <div class="text-[11px] font-extrabold uppercase tracking-wide text-amber-800 dark:text-amber-300">Numerical AS</div>
+              <div class="font-mono text-[11px] font-semibold text-amber-900/90 dark:text-amber-200/90">AS 7, 10, 13, 16, 19, 20, 22, 28, 29</div>
+              <p class="text-slate-700 dark:text-slate-200">Skip the concept book — go straight to Q&amp;A (1 written/WN drill + cheat sheet).</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-950/50 group/s2 overflow-hidden">
+          <summary class="cursor-pointer select-none px-3 py-2 flex items-center justify-between gap-2 list-none">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">2. 6-Rule Autopilot Card (1 Jan Solo in Library)</div>
+              <div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Keypad alarms · 1 written sum max · 3-min stuck rule · buffer</div>
+            </div>
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform group-open/s2:rotate-180" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="px-3 pb-3 pt-2.5 border-t border-stone-200/70 dark:border-slate-800/80 space-y-2.5 text-[12.5px] leading-relaxed">
+            <ol class="space-y-2 text-slate-700 dark:text-slate-200">
+              <li class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">1</span><span><strong class="text-slate-900 dark:text-white">Keypad alarm = exam bell:</strong> Set your keypad alarm for every block cutoff (9:50, 11:15, 12:30, 1:15, 3:30, 5:00, 6:45, 8:45, 9:45). When it rings, turn the page — no exceptions.</span></li>
+              <li class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">2</span><span><strong class="text-slate-900 dark:text-white">1 written sum max per chapter:</strong> Write only the 1 master sum; every other important Q is rough WN-only (skip BS/FS face, verify the bold checkpoint, flip).</span></li>
+              <li class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">3</span><span><strong class="text-slate-900 dark:text-white">3-minute stuck rule:</strong> If an adjustment doesn't click in 3 mins, check the printed solution, pink-highlight + 1-liner in your notebook, and move on.</span></li>
+              <li class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">4</span><span><strong class="text-slate-900 dark:text-white">Emergency buffer (if you slip &gt;30m):</strong> Never cut Pink or Branch / AS 16 / AS 2 / Buy Back. Instead, switch Orange (AS 7, 10, 13, 28) to cheat-sheet + calculator eye-audit only — saves 1.5 hours cleanly.</span></li>
+              <li class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">5</span><span><strong class="text-slate-900 dark:text-white">Energy guards:</strong> Light lunch + 15-min keypad-alarm rest max (1:15–2:00 PM), 15-min outdoor walk at 5:00 PM, and zero YouTube all day.</span></li>
+              <li class="flex items-start gap-2"><span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">6</span><span><strong class="text-slate-900 dark:text-white">One check-in only:</strong> Open this chat once at 9:30–9:50 PM tomorrow night to clear any pink-highlighted doubts → lights out 10:00 PM.</span></li>
+            </ol>
+            <div class="rounded-lg border border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/55 dark:bg-emerald-950/25 px-3 py-2 text-[11.5px] font-semibold text-emerald-900 dark:text-emerald-200">
+              You've got the entire syllabus mapped to the exact page number — just execute one block at a time. 10:03 PM — lights out now, crush tomorrow!
+            </div>
+          </div>
+        </details>
+
+        <details class="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-950/50 group/s3 overflow-hidden">
+          <summary class="cursor-pointer select-none px-3 py-2 flex items-center justify-between gap-2 list-none">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">3. 1 Jan Battle Plan (Schedule Table)</div>
+              <div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">9:30 AM – 9:45 PM + 2 Jan morning checklist</div>
+            </div>
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform group-open/s3:rotate-180" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2.5 border-t border-stone-200/70 dark:border-slate-800/80">
+            <p class="text-[11.5px] text-slate-600 dark:text-slate-300">Clean 1 Jan Battle Plan so you wake up with zero decisions to make (take keypad / pinned offline PWA + tiffins to the library):</p>
+            <div class="overflow-x-auto rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+              <table class="w-full table-fixed min-w-[480px] border-collapse text-left text-[12px]">
+                <thead class="bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  <tr>
+                    <th class="w-[26%] px-2.5 py-2 text-[10.5px] font-extrabold uppercase tracking-wider border-b border-stone-200 dark:border-slate-700">Time (IST)</th>
+                    <th class="w-[34%] px-2.5 py-2 text-[10.5px] font-extrabold uppercase tracking-wider border-b border-stone-200 dark:border-slate-700">Block</th>
+                    <th class="px-2.5 py-2 text-[10.5px] font-extrabold uppercase tracking-wider border-b border-stone-200 dark:border-slate-700">Must-Do Only</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-200/80 dark:divide-slate-800">
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">9:30 – 9:50 AM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Close Reconstruction (20m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">WN-only Q. 12 &amp; Q. 21 (Share Surrender)</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">9:50 – 11:15 AM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Amalgamation (1h 25m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">Write Q. 19 (or Q. 42) + WN Q. 23, 33, 34</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">11:15 – 12:30 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Cash Flow — AS 3 (1h 15m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">Write Q. 27 + WN Q. 17, 28, 22</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">12:30 – 1:15 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Schedule III (45m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">Write Q. 14 + WN Q. 4/19, 21 → <strong>All 5 Pink DONE</strong></td>
+                  </tr>
+                  <tr class="align-top bg-stone-50/90 dark:bg-slate-800/40">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">1:15 – 2:00 PM</td>
+                    <td class="px-2.5 py-2 font-semibold text-slate-700 dark:text-slate-300">Lunch + 15m rest</td>
+                    <td class="px-2.5 py-2 text-slate-600 dark:text-slate-400">Keypad alarm</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">2:00 – 3:30 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Branch Accounts (1h 30m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">Write Q. 16 &amp; Q. 12 + WN Q. 26, 38, 41</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">3:30 – 5:00 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">AS 16 + AS 2 + Buy Back (1h 30m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">AS 16 Q. 22 (35m) · AS 2 Q. 19 (30m) · Buy Back Q. 16 (25m)</td>
+                  </tr>
+                  <tr class="align-top bg-stone-50/90 dark:bg-slate-800/40">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">5:00 – 5:15 PM</td>
+                    <td class="px-2.5 py-2 font-semibold text-slate-700 dark:text-slate-300">Walk outside reset</td>
+                    <td class="px-2.5 py-2 text-slate-600 dark:text-slate-400">Sunlight + water</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">5:15 – 6:45 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">AS 19, 20, 22, 29 (1h 30m)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">1 master/WN per AS → <strong>All Yellow DONE</strong></td>
+                  </tr>
+                  <tr class="align-top bg-stone-50/90 dark:bg-slate-800/40">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">6:45 – 7:30 PM</td>
+                    <td class="px-2.5 py-2 font-semibold text-slate-700 dark:text-slate-300">Dinner</td>
+                    <td class="px-2.5 py-2 text-slate-600 dark:text-slate-400">Zero phone</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">7:30 – 8:45 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Orange Tier (AS 7, 10, 13, 28)</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">Cheat sheet + 1 WN drill each</td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-2.5 py-2 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">8:45 – 9:45 PM</td>
+                    <td class="px-2.5 py-2 font-bold text-slate-900 dark:text-white">Green/Blue Skim + 8 New RTP Lines + Pink Mistakes</td>
+                    <td class="px-2.5 py-2 text-slate-700 dark:text-slate-200">Cheat sheets only → <strong>Lights out 10:00 PM</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="rounded-lg border border-indigo-200/80 dark:border-indigo-500/25 bg-indigo-50/60 dark:bg-indigo-950/30 px-3 py-2 text-[12px] text-indigo-950 dark:text-indigo-200">
+              <strong>2 Jan morning (9:30 AM – 1:00 PM):</strong> Only your 8 HTML cheat sheets + 8 RTP traps + pink highlights.
+            </div>
+          </div>
+        </details>
+
+        <details class="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-950/50 group/s4 overflow-hidden">
+          <summary class="cursor-pointer select-none px-3 py-2 flex items-center justify-between gap-2 list-none">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">4. Zero-Lecture Cheat Cards (6 Chapters)</div>
+              <div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">AS 7 · AS 19 · Branch · AS 13 · AS 15 · AS 11</div>
+            </div>
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform group-open/s4:rotate-180" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="px-3 pb-3 pt-2 border-t border-stone-200/70 dark:border-slate-800/80 space-y-2.5 text-[12px] leading-relaxed">
+            <p class="text-[11.5px] text-slate-600 dark:text-slate-300">Zero lectures needed tomorrow — pure plug-and-play core formulas and traps for all 6 chapters:</p>
+
+            <div class="rounded-xl border border-orange-200/80 dark:border-orange-500/20 bg-orange-50/55 dark:bg-orange-500/[0.06] p-3 space-y-1.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <div class="text-[11.5px] font-extrabold uppercase tracking-wide text-orange-800 dark:text-orange-300">AS 7 — Construction Contracts</div>
+                <span class="text-[10.5px] font-mono font-semibold text-orange-700/90 dark:text-orange-200/80">25m · 3 formulas</span>
+              </div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <li><strong class="text-slate-900 dark:text-white">% Completion:</strong> Cost incurred till date ÷ Total estimated cost (<span class="font-bold text-rose-700 dark:text-rose-400">Trap:</span> strip out unused site material — <strong>Q. 11</strong>; ignore 80% architect cert / 20% retention — <strong>Q. 20</strong>).</li>
+                <li><strong class="text-slate-900 dark:text-white">Current Year Revenue:</strong> (Total Contract Price × %) − Prior Years' Revenue.</li>
+                <li><strong class="text-slate-900 dark:text-white">Foreseeable Loss (Q. 6):</strong> Whenever Total Est. Cost &gt; Contract Price, book 100% of total expected loss immediately (Extra Provision = Total Expected Loss − Actual Loss booked).</li>
+              </ul>
+              <div class="rounded-md bg-white/80 dark:bg-slate-900/70 border border-orange-200/70 dark:border-orange-500/20 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-800 dark:text-slate-100">
+                Execution: Write <strong>Q. 6 (Pg 8.3)</strong> (15m) + WN-only <strong>Q. 11 (Pg 8.6)</strong> (10m). Done.
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-yellow-300/80 dark:border-yellow-400/20 bg-yellow-50/60 dark:bg-yellow-400/[0.05] p-3 space-y-1.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <div class="text-[11.5px] font-extrabold uppercase tracking-wide text-yellow-800 dark:text-yellow-300">AS 19 — Leases</div>
+                <span class="text-[10.5px] font-mono font-semibold text-yellow-700/90 dark:text-yellow-200/80">35m · 3 formulas</span>
+              </div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <li><strong class="text-slate-900 dark:text-white">Lessee (Q. 4):</strong> Book Asset &amp; Liability at lower of FV or PV(MLP) (MLP = Rentals + GRV by lessee; ignore lessor's RV).</li>
+                <li><strong class="text-slate-900 dark:text-white">Lessor (Q. 7):</strong> PV(MLP) = Cost − PV(URV) → Annual Rent = PV(MLP) ÷ PVAF → UFI = (Total MLP + URV) − Cost. (For IRR in <strong>Q. 10</strong>, try 10% &amp; 14% and interpolate.)</li>
+                <li><strong class="text-slate-900 dark:text-white">Sale &amp; Leaseback (Q. 12 &amp; Q. 17):</strong>
+                  <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+                    <li><strong>Finance Lease (Q. 17):</strong> Always defer (SP − WDV) and amortise over lease term in depn ratio.</li>
+                    <li><strong>Operating Lease (Q. 12):</strong> Profit/loss up to FV → immediate P&amp;L; excess (SP − FV) → defer; if FV &lt; WDV, book immediate loss (WDV − FV) + defer (SP − FV).</li>
+                  </ul>
+                </li>
+              </ul>
+              <div class="rounded-md bg-white/80 dark:bg-slate-900/70 border border-yellow-300/70 dark:border-yellow-400/20 px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-800 dark:text-slate-100">
+                Execution: Write <strong>Q. 7 (Pg 18.4)</strong> (20m) + WN-only <strong>Q. 10 &amp; Q. 12</strong> (15m). Done.
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-yellow-300/80 dark:border-yellow-400/20 bg-yellow-50/50 dark:bg-yellow-400/[0.04] p-3 space-y-1.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <div class="text-[11.5px] font-extrabold uppercase tracking-wide text-yellow-800 dark:text-yellow-300">Branch Accounts</div>
+                <span class="text-[10.5px] font-mono font-semibold text-yellow-700/90 dark:text-yellow-200/80">Beyond Debtors &amp; Final A/cs · 3 rules</span>
+              </div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <li><strong class="text-slate-900 dark:text-white">Stock &amp; Debtors (Write Q. 12, Pg 34.16):</strong> Just 4 T-accounts — Branch Stock (at IP) · Branch Adjustment (only loading + 100% Normal Loss + Loading of Abnormal Loss → GP) · Branch P&amp;L (GP − expenses − Cost of Abnormal Loss) · Branch Debtors.</li>
+                <li><strong class="text-slate-900 dark:text-white">Independent Branch (WN Q. 26, Pg 34.33):</strong> Transit items always go in the recipient's books (Cash in Transit → HO; Goods in Transit → Branch). Inter-branch (<strong>Q. 29</strong>): Dr. Receiver, Cr. Giver (branch sending BP acceptance is Credited).</li>
+                <li><strong class="text-slate-900 dark:text-white">Foreign Branch (WN Q. 38 &amp; Q. 41):</strong> <strong>IFO</strong> = PPE/Depn @ Historical, Monetary/Cl. Stock @ Closing, Inc/Exp @ Avg → Exch. Diff to P&amp;L. <strong>NIFO</strong> = ALL Assets &amp; Liab (incl. PPE &amp; Acc. Depn) @ Closing, Inc/Exp @ Avg → Exch. Diff to <strong>FCTR (BS)</strong>, not P&amp;L.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-orange-200/80 dark:border-orange-500/20 bg-orange-50/50 dark:bg-orange-500/[0.05] p-3 space-y-1.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <div class="text-[11.5px] font-extrabold uppercase tracking-wide text-orange-800 dark:text-orange-300">AS 13 — Investments</div>
+                <span class="text-[10.5px] font-mono font-semibold text-orange-700/90 dark:text-orange-200/80">1 Ledger: FV | Int/Div | Cost</span>
+              </div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <li><strong class="text-slate-900 dark:text-white">Fixed Income (Write Q. 31, Pg 13.26):</strong> Cum-int = includes accrued interest (subtract accrued int to get Cost). Ex-int = pure Cost (put accrued int separately in Int col). Brokerage is % of ex-int price (+ buy, − sell).</li>
+                <li><strong class="text-slate-900 dark:text-white">Equity Shares (Write Q. 26, Pg 13.21):</strong> Bonus = qty in FV col, ₹0 Cost. Pre-acq dividend (on newly bought shares) = credit Cost col; on opening shares = Div col (P&amp;L). Rights sold = direct to P&amp;L (Exception <strong>Q. 34</strong>: cum-right buy where MV drops below cost → reduce Cost first).</li>
+                <li><strong class="text-slate-900 dark:text-white">Reclassification (Q. 8):</strong> LT → Current = lower of Cost &amp; Carrying (ignore FV). Current → LT = lower of Cost &amp; FV on transfer date.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-emerald-200/80 dark:border-emerald-500/20 bg-emerald-50/55 dark:bg-emerald-500/[0.05] p-3 space-y-1.5">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <div class="text-[11.5px] font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-300">AS 15 — Employee Benefits</div>
+                <span class="text-[10.5px] font-mono font-semibold text-emerald-700/90 dark:text-emerald-200/80">Green/Blue · 10m skim</span>
+              </div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <li><strong class="text-slate-900 dark:text-white">PUC (WN Q. 1, Pg 14.1):</strong> Grow salary (× 1.10⁵) → Total DBO → divide by service years (₹6L/yr) → discount each year (4, 3, 2, 1, 0 yrs). Interest Cost = Op. DBO × Discount Rate.</li>
+                <li><strong class="text-slate-900 dark:text-white">Plan Assets (Q. 3, Q. 4):</strong> Actual Return = Cl − Op − Contrib + Benefits. Watch semi-annual compounding (<strong>Q. 3</strong>: 5% for 6m on net ₹30k).</li>
+                <li><strong class="text-slate-900 dark:text-white">Curtailment (Q. 6):</strong> Gain = % cut in DBO − % cut in Unamortised PSC. <strong class="text-slate-900 dark:text-white">Asset Ceiling (Q. 16):</strong> Lower of DB Asset &amp; PV of refunds. <strong class="text-slate-900 dark:text-white">Leave (Q. 17):</strong> Provide only for unused accumulating days carried forward.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-sky-200/80 dark:border-sky-500/20 bg-sky-50/55 dark:bg-sky-500/[0.06] p-3 space-y-2">
+              <div class="flex flex-wrap items-baseline justify-between gap-1">
+                <div class="text-[11.5px] font-extrabold uppercase tracking-wide text-sky-800 dark:text-sky-300">AS 11 — Complete 4-Block Summary</div>
+                <span class="text-[10.5px] font-mono font-semibold text-sky-700/90 dark:text-sky-200/80">Blue · 5m skim</span>
+              </div>
+              <ol class="space-y-2 text-slate-700 dark:text-slate-200">
+                <li>
+                  <div class="font-bold text-slate-900 dark:text-white">1. Foreign Currency Transactions (Q. 4, 7, 8)</div>
+                  <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+                    <li><strong>Initial:</strong> Record at Spot Rate on transaction date.</li>
+                    <li><strong>Year-end (BS date):</strong>
+                      <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+                        <li><strong>Monetary items</strong> (Debtors, Creditors, Loans, Cash/Bank) → restate at Closing Rate → Exchange diff to P&amp;L.</li>
+                        <li><strong>Non-monetary @ Historical Cost</strong> (PPE, Share Capital — <strong>Q. 7</strong>) → stays at Historical Rate (no restatement).</li>
+                        <li><strong>Non-monetary @ Fair Value / NRV</strong> (e.g., Inventory at NRV) → compare Cost × Purchase Rate vs. NRV × Closing Rate in INR (<strong>Branch Q. 43</strong>).</li>
+                      </ul>
+                    </li>
+                    <li><strong>Settlement:</strong> Diff vs. booking/last BS rate → P&amp;L (<strong>Q. 4</strong>).</li>
+                  </ul>
+                </li>
+                <li>
+                  <div class="font-bold text-slate-900 dark:text-white">2. Foreign Operations — IFO vs. NIFO (Branch Q. 38, 41 + Jan'27 RTP Q. 3)</div>
+                  <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+                    <li><strong>IFO</strong> (extension of HO): PPE/Depn @ Historical, Monetary @ Closing, Inc/Exp @ Avg → Exch. diff to P&amp;L.</li>
+                    <li><strong>NIFO</strong> (independent local ops): ALL Assets &amp; Liab (incl. PPE) @ Closing, Inc/Exp @ Avg → Exch. diff to <strong>FCTR (BS)</strong> until disposal.</li>
+                  </ul>
+                </li>
+                <li>
+                  <div class="font-bold text-slate-900 dark:text-white">3. Forward Exchange Contracts (Q. 13 vs. Q. 14 + Jan'27 RTP Q. 4)</div>
+                  <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+                    <li><strong>Hedging (Q. 13):</strong> Amortise (Forward Rate − Spot Rate) premium/discount over contract life; spot diff to P&amp;L.</li>
+                    <li><strong>Speculation/Trading (Q. 14):</strong> Ignore premium; Mark-to-Market at closing forward rate directly to P&amp;L.</li>
+                  </ul>
+                </li>
+                <li>
+                  <div class="font-bold text-slate-900 dark:text-white">4. Para 46A Option — LT Foreign Currency Monetary Items (Q. 10, 12 + Jan'27 RTP Q. 13)</div>
+                  <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+                    <li><strong>Irrevocable</strong> (can't selectively opt in later).</li>
+                    <li><strong>Depreciable asset loan:</strong> Capitalise FX diff (on <strong>both</strong> paid instalment &amp; closing loan — <strong>Q. 12</strong>) to PPE; depreciate prospectively.</li>
+                    <li><strong>Other LT loans:</strong> Park in FCMITDA and amortise over remaining loan life.</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+          </div>
+        </details>
+
+      </div>
+    </details>` : '';
   app.innerHTML = `<div class="space-y-4">
     ${switcherHtml}
     <div class="${CARD} p-3.5 space-y-2">
@@ -186,6 +463,7 @@ function renderBlock(app, key, subjectId, itemId) {
         <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
       </div>
     </div>
+    ${asGuideHtml}
     ${bodyHtml}
   </div>`;
   bindGo(app);
