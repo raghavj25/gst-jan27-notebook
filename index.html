@@ -205,6 +205,7 @@
   </header>
 
   <main id="app" class="max-w-2xl landscape:max-w-4xl lg:max-w-4xl mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] py-4 pb-16"></main>
+  <div id="exitToast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 translate-y-2 transition-all duration-200 whitespace-nowrap">Press Back 4 more times to exit</div>
 
   <script src="./content/quizzes.js"></script>
   <script src="./content/strategies.js"></script>
@@ -1402,17 +1403,61 @@
     applyTheme(localStorage.getItem(STORE_THEME) === 'dark');
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
-    // Routing (unified history stack for both top Back arrow and Android phone Back button)
-    if (window.history && window.history.replaceState && (!window.history.state || typeof window.history.state.caDepth !== 'number')) {
-      try {
-        window.history.replaceState({ caDepth: 0 }, '', window.location.href);
-      } catch {}
+    // Routing (unified history stack + 5-tap Back to exit guard at Home)
+    const EXIT_BACK_TAPS_REQUIRED = 5;
+    let exitBackCount = 0;
+    let lastExitBackAt = 0;
+    let exitToastTimer = null;
+    function showExitToast(remaining) {
+      const el = document.getElementById('exitToast');
+      if (!el) return;
+      el.textContent = remaining === 1
+        ? 'Press Back 1 more time to exit'
+        : `Press Back ${remaining} more times to exit`;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (exitToastTimer) clearTimeout(exitToastTimer);
+      exitToastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+    function hideExitToast() {
+      const el = document.getElementById('exitToast');
+      if (el) {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }
+      if (exitToastTimer) {
+        clearTimeout(exitToastTimer);
+        exitToastTimer = null;
+      }
+    }
+    function isHomeHash() {
+      const raw = (location.hash || '#/').replace(/^#\/?/, '');
+      return !raw;
+    }
+    if (window.history && window.history.replaceState && window.history.pushState) {
+      const st = window.history.state;
+      if (!st || typeof st.caDepth !== 'number') {
+        try {
+          if (isHomeHash()) {
+            window.history.replaceState({ caDepth: -1, caRoot: true }, '', window.location.href);
+            window.history.pushState({ caDepth: 0, caGuard: true }, '', '#/');
+          } else {
+            window.history.replaceState({ caDepth: 0 }, '', window.location.href);
+          }
+        } catch {}
+      }
     }
     function currentDepth() {
       const st = window.history && window.history.state;
       return st && typeof st.caDepth === 'number' ? st.caDepth : 0;
     }
     function go(hash, replace) {
+      hideExitToast();
+      exitBackCount = 0;
+      lastExitBackAt = 0;
       if (location.hash === hash) {
         render();
         return;
@@ -1420,9 +1465,9 @@
       if (window.history && window.history.pushState) {
         try {
           if (replace) {
-            window.history.replaceState({ caDepth: currentDepth() }, '', hash);
+            window.history.replaceState({ caDepth: Math.max(0, currentDepth()) }, '', hash);
           } else {
-            window.history.pushState({ caDepth: currentDepth() + 1 }, '', hash);
+            window.history.pushState({ caDepth: Math.max(0, currentDepth()) + 1 }, '', hash);
           }
           render();
           return;
@@ -1971,7 +2016,35 @@
       }));
     }
 
-    window.addEventListener('popstate', render);
+    window.addEventListener('popstate', (e) => {
+      const st = e.state;
+      if (st && st.caRoot && isHomeHash()) {
+        const now = Date.now();
+        if (lastExitBackAt && now - lastExitBackAt <= 2500) {
+          exitBackCount += 1;
+        } else {
+          exitBackCount = 1;
+        }
+        lastExitBackAt = now;
+        if (exitBackCount >= EXIT_BACK_TAPS_REQUIRED) {
+          hideExitToast();
+          exitBackCount = 0;
+          lastExitBackAt = 0;
+          window.history.back();
+          return;
+        }
+        try {
+          window.history.pushState({ caDepth: 0, caGuard: true }, '', '#/');
+        } catch {}
+        showExitToast(EXIT_BACK_TAPS_REQUIRED - exitBackCount);
+        render();
+        return;
+      }
+      exitBackCount = 0;
+      lastExitBackAt = 0;
+      hideExitToast();
+      render();
+    });
     window.addEventListener('hashchange', render);
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) render();
