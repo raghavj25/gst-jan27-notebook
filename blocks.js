@@ -229,56 +229,56 @@ const CHAPTER_TONES = {
   pink: {
     block: 'bg-[#ff73e6] hover:bg-[#ff5ae0] border-[#d946be] text-slate-950 dark:bg-fuchsia-500/[0.16] dark:hover:bg-fuchsia-500/[0.25] dark:border-fuchsia-400/45 dark:border-l-4 dark:border-l-[#ff73e6] dark:text-fuchsia-50',
     chkOff: 'border-slate-900/50 bg-white/55 dark:border-fuchsia-300/60 dark:bg-fuchsia-950/50',
-    pageBg: 'bg-fuchsia-100/55 dark:bg-fuchsia-950/35 border-fuchsia-300/75 dark:border-fuchsia-500/35',
-    groupBg: 'bg-fuchsia-200/65 dark:bg-fuchsia-900/45 border-fuchsia-300/70 dark:border-fuchsia-500/30',
+    pageBg: 'bg-fuchsia-100/55 dark:bg-slate-900/75 border-fuchsia-300/75 dark:border-fuchsia-400/18',
+    groupBg: 'bg-fuchsia-200/65 dark:bg-fuchsia-500/[0.11] border-fuchsia-300/70 dark:border-fuchsia-400/18',
     groupText: 'text-fuchsia-900 dark:text-fuchsia-200',
-    rowBg: 'bg-white/80 dark:bg-fuchsia-950/25',
-    rowBorder: 'border-fuchsia-200/75 dark:border-fuchsia-500/20'
+    rowBg: 'bg-white/80 dark:bg-slate-950/55',
+    rowBorder: 'border-fuchsia-200/75 dark:border-slate-800/80'
   },
   yellow: {
     block: 'bg-[#fff200] hover:bg-[#f2e500] border-[#cbbd00] text-slate-950 dark:bg-yellow-400/[0.14] dark:hover:bg-yellow-400/[0.23] dark:border-yellow-300/45 dark:border-l-4 dark:border-l-[#ffe600] dark:text-yellow-50',
     chkOff: 'border-slate-900/50 bg-white/60 dark:border-yellow-300/60 dark:bg-yellow-950/50',
-    pageBg: 'bg-yellow-100/55 dark:bg-yellow-950/30 border-yellow-300/80 dark:border-yellow-400/30',
-    groupBg: 'bg-yellow-200/65 dark:bg-yellow-900/40 border-yellow-300/75 dark:border-yellow-400/25',
+    pageBg: 'bg-yellow-100/55 dark:bg-slate-900/75 border-yellow-300/80 dark:border-yellow-400/18',
+    groupBg: 'bg-yellow-200/65 dark:bg-yellow-400/[0.10] border-yellow-300/75 dark:border-yellow-400/16',
     groupText: 'text-yellow-900 dark:text-yellow-200',
-    rowBg: 'bg-white/80 dark:bg-yellow-950/20',
-    rowBorder: 'border-yellow-200/80 dark:border-yellow-400/20'
+    rowBg: 'bg-white/80 dark:bg-slate-950/55',
+    rowBorder: 'border-yellow-200/80 dark:border-slate-800/80'
   },
   orange: {
     block: 'bg-[#ffc000] hover:bg-[#edb300] border-[#c49200] text-slate-950 dark:bg-orange-500/[0.16] dark:hover:bg-orange-500/[0.25] dark:border-orange-400/45 dark:border-l-4 dark:border-l-[#ff9d00] dark:text-orange-50',
     chkOff: 'border-slate-900/50 bg-white/60 dark:border-orange-300/60 dark:bg-orange-950/50',
-    pageBg: 'bg-orange-100/55 dark:bg-orange-950/30 border-orange-300/75 dark:border-orange-400/35',
-    groupBg: 'bg-orange-200/65 dark:bg-orange-900/40 border-orange-300/70 dark:border-orange-400/25',
+    pageBg: 'bg-orange-100/55 dark:bg-slate-900/75 border-orange-300/75 dark:border-orange-400/18',
+    groupBg: 'bg-orange-200/65 dark:bg-orange-500/[0.11] border-orange-300/70 dark:border-orange-400/18',
     groupText: 'text-orange-900 dark:text-orange-200',
-    rowBg: 'bg-white/80 dark:bg-orange-950/20',
-    rowBorder: 'border-orange-200/80 dark:border-orange-400/20'
+    rowBg: 'bg-white/80 dark:bg-slate-950/55',
+    rowBorder: 'border-orange-200/80 dark:border-slate-800/80'
   },
   lime: {
     block: 'bg-[#92d050] hover:bg-[#84c241] border-[#6da335] text-slate-950 dark:bg-lime-400/[0.14] dark:hover:bg-lime-400/[0.23] dark:border-lime-400/45 dark:border-l-4 dark:border-l-[#92d050] dark:text-lime-50',
     chkOff: 'border-slate-900/50 bg-white/60 dark:border-lime-300/60 dark:bg-lime-950/50',
-    pageBg: 'bg-lime-100/55 dark:bg-lime-950/30 border-lime-300/75 dark:border-lime-400/30',
-    groupBg: 'bg-lime-200/65 dark:bg-lime-900/40 border-lime-300/70 dark:border-lime-400/25',
+    pageBg: 'bg-lime-100/55 dark:bg-slate-900/75 border-lime-300/75 dark:border-lime-400/16',
+    groupBg: 'bg-lime-200/65 dark:bg-lime-400/[0.10] border-lime-300/70 dark:border-lime-400/16',
     groupText: 'text-lime-900 dark:text-lime-200',
-    rowBg: 'bg-white/80 dark:bg-lime-950/20',
-    rowBorder: 'border-lime-200/80 dark:border-lime-400/20'
+    rowBg: 'bg-white/80 dark:bg-slate-950/55',
+    rowBorder: 'border-lime-200/80 dark:border-slate-800/80'
   },
   green: {
     block: 'bg-[#00b050] hover:bg-[#009c47] border-[#00823b] text-slate-950 dark:bg-emerald-500/[0.16] dark:hover:bg-emerald-500/[0.25] dark:border-emerald-400/45 dark:border-l-4 dark:border-l-[#00d060] dark:text-emerald-50',
     chkOff: 'border-slate-900/50 bg-white/55 dark:border-emerald-300/60 dark:bg-emerald-950/50',
-    pageBg: 'bg-emerald-100/50 dark:bg-emerald-950/30 border-emerald-300/75 dark:border-emerald-400/30',
-    groupBg: 'bg-emerald-200/60 dark:bg-emerald-900/40 border-emerald-300/70 dark:border-emerald-400/25',
+    pageBg: 'bg-emerald-100/50 dark:bg-slate-900/75 border-emerald-300/75 dark:border-emerald-400/16',
+    groupBg: 'bg-emerald-200/60 dark:bg-emerald-500/[0.10] border-emerald-300/70 dark:border-emerald-400/16',
     groupText: 'text-emerald-900 dark:text-emerald-200',
-    rowBg: 'bg-white/80 dark:bg-emerald-950/20',
-    rowBorder: 'border-emerald-200/80 dark:border-emerald-400/20'
+    rowBg: 'bg-white/80 dark:bg-slate-950/55',
+    rowBorder: 'border-emerald-200/80 dark:border-slate-800/80'
   },
   blue: {
     block: 'bg-[#0070c0] hover:bg-[#0062a8] border-[#00528c] text-white dark:bg-sky-500/[0.18] dark:hover:bg-sky-500/[0.28] dark:border-sky-400/50 dark:border-l-4 dark:border-l-[#1e90ff] dark:text-sky-50',
     chkOff: 'border-white/75 bg-white/15 dark:border-sky-300/65 dark:bg-sky-950/50',
-    pageBg: 'bg-sky-100/55 dark:bg-sky-950/35 border-sky-300/75 dark:border-sky-400/35',
-    groupBg: 'bg-sky-200/65 dark:bg-sky-900/45 border-sky-300/70 dark:border-sky-400/25',
+    pageBg: 'bg-sky-100/55 dark:bg-slate-900/75 border-sky-300/75 dark:border-sky-400/18',
+    groupBg: 'bg-sky-200/65 dark:bg-sky-500/[0.11] border-sky-300/70 dark:border-sky-400/18',
     groupText: 'text-sky-900 dark:text-sky-200',
-    rowBg: 'bg-white/80 dark:bg-sky-950/25',
-    rowBorder: 'border-sky-200/80 dark:border-sky-400/20'
+    rowBg: 'bg-white/80 dark:bg-slate-950/55',
+    rowBorder: 'border-sky-200/80 dark:border-slate-800/80'
   }
 };
 
@@ -396,35 +396,26 @@ function renderStrategy(app, sub, initial) {
     setHeader(current.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
 
     if (!editing) {
-      const wholeKey = `strat:${current.id}:_done`;
-      const wholeDone = isChecked(wholeKey);
       const innerKeys = getStrategyCheckKeys(current);
       const checks = getChecks();
       const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
-      const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : (wholeDone ? 100 : 0);
-      const hasAnyChecks = wholeDone || innerDone > 0;
+      const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : 0;
+      const hasAnyChecks = innerDone > 0;
       const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
-      const trackerCardCls = hasTone && !wholeDone ? `${CARD} tone-surface` : CARD;
+      const trackerCardCls = hasTone ? `${CARD} tone-surface` : CARD;
 
       app.innerHTML = `<div class="space-y-3">
-        <div class="${trackerCardCls} p-3.5 space-y-2.5 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${checkBtnHtml('data-strat-check', wholeKey, wholeDone, wholeDone ? 'Mark strategy unread' : 'Mark entire strategy read', 'w-6 h-6 rounded-lg')}
-              <div class="min-w-0">
-                <div class="text-xs sm:text-[13px] font-extrabold ${wholeDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">
-                  ${wholeDone ? 'Marked as read' : 'Mark entire strategy read'}
-                </div>
-                ${innerKeys.length ? `<div class="${MUTED}">${innerDone} / ${innerKeys.length} items checked</div>` : `<div class="${MUTED}">One-time read tracker</div>`}
-              </div>
-            </div>
+        ${innerKeys.length ? `
+        <div class="${trackerCardCls} px-3.5 py-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="${MUTED} font-semibold tabular-nums">${innerDone} / ${innerKeys.length} items checked</div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${hasAnyChecks && !confirmingClearChecks ? '<button type="button" id="stratClearChecksBtn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400 transition">Clear ticks</button>' : ''}
+              ${hasAnyChecks && !confirmingClearChecks ? '<button type="button" id="stratClearChecksBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400 transition">Clear ticks</button>' : ''}
               ${hasAnyChecks && confirmingClearChecks ? '<span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">Clear?</span><button type="button" id="stratClearChecksYes" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 transition">Yes</button><button type="button" id="stratClearChecksNo" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-stone-200 dark:bg-slate-800 transition">No</button>' : ''}
             </div>
           </div>
-          ${innerKeys.length ? `<div class="h-1.5 w-full rounded-full ${hasTone ? 'tone-track ' : ''}bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>` : ''}
-        </div>
+          <div class="h-1.5 w-full rounded-full ${hasTone ? 'tone-track ' : ''}bg-stone-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>
+        </div>` : ''}
 
         ${(current.roadmap || current.sections || current.resourceOverview || current.plan || current.resources || current.examDay || typeof current.principle === 'string') ? `
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -442,12 +433,6 @@ function renderStrategy(app, sub, initial) {
         </div>` : ''}
         ${notice ? `<div class="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">${esc(notice)}</div>` : ''}
         ${strategyCard(current, checks)}
-        <div class="${trackerCardCls} p-3.5 flex items-center justify-between gap-3 ${wholeDone ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15' : ''}">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${checkBtnHtml('data-strat-check', wholeKey, wholeDone, wholeDone ? 'Mark strategy unread' : 'Mark entire strategy read', 'w-6 h-6 rounded-lg')}
-            <span class="text-xs sm:text-[13px] font-extrabold ${wholeDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'}">${wholeDone ? 'Done reading this strategy' : 'Finished reading? Mark this strategy done'}</span>
-          </div>
-        </div>
       </div>`;
 
       app.querySelectorAll('[data-strat-check]').forEach(btn => btn.addEventListener('click', () => {

@@ -1,8 +1,8 @@
-const CACHE_NAME = 'ca-inter-notebook-v27';
+const CACHE_NAME = 'ca-inter-notebook-v28';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './blocks.js?v=23',
+  './blocks.js?v=24',
   './sync.js?v=1',
   './firebase-applet-config.json',
   './content/quizzes.js',
