@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ca-inter-notebook-v41';
+const CACHE_NAME = 'ca-inter-notebook-v42';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -77,17 +77,23 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('/content/')
   );
 
-  // App shell, navigation, logic, and content: network-first, always resolving to a valid Response.
+  // App shell, navigation, logic, and content: network-first with fast timeout on navigations
+  // so Android standalone PWAs never hang on the white splash screen during slow wakes.
   if (isDynamicAppFile) {
     event.respondWith((async () => {
+      const timeoutMs = isNavigate ? 2500 : 6000;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const response = await fetch(event.request);
+        const response = await fetch(event.request, { signal: controller.signal });
+        clearTimeout(timer);
         if (response && response.ok && response.status === 200 && !response.redirected) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
         return response;
       } catch {
+        clearTimeout(timer);
         const cached = await caches.match(event.request);
         if (cached) return cached;
         if (isNavigate) {

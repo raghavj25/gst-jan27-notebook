@@ -7,7 +7,8 @@
   <meta name="description" content="4-subject clean read-along revision notebook matching your Voice Recorder note names." />
   <meta property="og:title" content="CA Inter Jan 2027 — Read-Along Notes" />
   <meta property="og:description" content="4-subject clean read-along revision notebook matching your Voice Recorder note names." />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CA Inter Notes" />
@@ -1402,17 +1403,23 @@
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
     // Routing
-    function go(hash) {
-      if (location.hash === hash) render();
-      else location.hash = hash;
+    function go(hash, replace) {
+      if (location.hash === hash) {
+        render();
+      } else if (replace && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', hash);
+        render();
+      } else {
+        location.hash = hash;
+      }
     }
     document.getElementById('backBtn').addEventListener('click', () => {
       const route = parseHash();
-      if (route.page === 'chapter') go(`#/${route.subjectId}`);
-      else if (route.page === 'subject' || route.page === 'starred') go('#/transcripts');
-      else if (route.page === 'block' && route.itemId) go(`#/${route.key}/${route.subjectId}`);
-      else if (route.page === 'block' && route.subjectId) go(`#/${route.key}`);
-      else go('#/');
+      if (route.page === 'chapter') go(`#/${route.subjectId}`, true);
+      else if (route.page === 'subject' || route.page === 'starred') go('#/transcripts', true);
+      else if (route.page === 'block' && route.itemId) go(`#/${route.key}/${route.subjectId}`, true);
+      else if (route.page === 'block' && route.subjectId) go(`#/${route.key}`, true);
+      else go('#/', true);
     });
     function setHeader(title, sub, showBack) {
       document.getElementById('headerTitle').textContent = title;
@@ -1942,6 +1949,9 @@
     }
 
     window.addEventListener('hashchange', render);
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) render();
+    });
     render();
 
     let swReg = null;
