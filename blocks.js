@@ -452,6 +452,10 @@ function renderBlock(app, key, subjectId, itemId) {
 
       </div>
     </details>` : '';
+  const presentationNoteHtml = isAcToned ? `
+    <div class="${CARD} px-3.5 py-2 text-[12px] leading-snug text-slate-700 dark:text-slate-200">
+      Even ICAI shows calc on BS face for simple additions &amp; <span class="font-mono font-semibold text-indigo-700 dark:text-indigo-300">(WN x)</span> ref (e.g. in Conso) — <span class="font-bold text-rose-700 dark:text-rose-300">don't do that in Sch III specific Qs.</span>
+    </div>` : '';
   app.innerHTML = `<div class="space-y-4">
     ${switcherHtml}
     <div class="${CARD} p-3.5 space-y-2">
@@ -463,7 +467,7 @@ function renderBlock(app, key, subjectId, itemId) {
         <div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
       </div>
     </div>
-    ${asGuideHtml}
+    ${isAcToned ? `<div class="space-y-2">${asGuideHtml}${presentationNoteHtml}</div>` : ''}
     ${bodyHtml}
   </div>`;
   bindGo(app);
@@ -579,7 +583,42 @@ const CHAPTER_TONES = {
 };
 
 const AC_STRAT_MODE_KEY = 'ca_inter_ac_strat_mode';
-const MY_ADJS_CHAPTERS = new Set(['ac-reconstruction-cheatsheet']);
+const MY_ADJS_CONFIG = {
+  'ac-reconstruction-cheatsheet': {
+    tabLabel: 'My Adjs',
+    heading: 'My Exam-Eve Adjustments',
+    subtitle: 'Your personal shortlist · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add adj',
+    addMoreLabel: '+ Add another adjustment',
+    formNewTitle: 'Add adjustment to watch before exam',
+    formEditTitle: 'Edit adjustment',
+    tagLabel: 'Adj # or short tag',
+    tagPlaceholder: 'e.g. 10 or Director loan',
+    notePlaceholder: 'Journal entry, trap, figure, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this adjustment.',
+    emptyTitle: 'No adjustments saved yet',
+    emptySub: 'Tap <strong>+ Add adj</strong> above to save tricky adjustments from your solved questions.'
+  },
+  'ac-amalgamation-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Gratuity Fund / WCR',
+    notePlaceholder: 'Rule, ledger impact, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  }
+};
+const MY_ADJS_CHAPTERS = new Set(Object.keys(MY_ADJS_CONFIG));
+function getMyAdjsConfig(id) {
+  return MY_ADJS_CONFIG[id] || MY_ADJS_CONFIG['ac-reconstruction-cheatsheet'];
+}
 const MY_ADJS_SEED = {
   'ac-reconstruction-cheatsheet': [
     {
@@ -587,6 +626,36 @@ const MY_ADJS_SEED = {
       qRef: 'Q. 26',
       adj: '10',
       note: ''
+    }
+  ],
+  'ac-amalgamation-cheatsheet': [
+    {
+      id: 'seed-q42-learnings',
+      qRef: 'Q. 42',
+      adj: '6 key learnings',
+      note: [
+        '1. Gratuity Fund / WCR: Transfer crystallised liability (₹35k) to Realisation A/c (Cr.) and excess provision/reserve (₹25k) to Equity Shareholders A/c (Cr.).',
+        '2. Equity Shareholders A/c sign rule: Credit = payable to owners (Cap + Reserves + Realisation Profit); Debit = discharge (Shares + Cash), closing to ₹0.',
+        '3. Retained & sale cash: All cash not taken over (₹60k op. cash + ₹55k asset sale) goes to Equity SH in addition to PC cash (₹1.80L + ₹60k + ₹55k = ₹2.95L).',
+        '4. Pref SH premium/discount: Transfer any excess paid over Pref Capital (₹1.35L) to Realisation A/c (Dr.) so only Equity SH\'s net gain/loss flows to Equity SH A/c.',
+        '5. Shares received in Selling Co.: Shares of Purchasing Co. are an Asset (Equity Shares in Foods Ltd. A/c, Dr.), never Share Capital — close it by crediting it to Equity SH A/c on distribution.',
+        '6. Residual owner rule: Settle Preference SH for their fixed agreed amount first in every account (Realisation, Cash, Shares); transfer 100% of every remaining balance to Equity SH A/c to close all ledgers to ₹0.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-q14-gw-cr-netting',
+      qRef: 'Q. 14',
+      adj: '2 key learnings',
+      note: [
+        '1. GW vs. Capital Reserve netting: When a new company amalgamates two previous companies, Goodwill and Capital Reserve arising from them are netted off.',
+        '2. Eq shares count not given: If the number of equity shares to be given is not mentioned, use Net Assets Method (NAM).'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-q23-pref-sh-default',
+      qRef: 'Q. 23',
+      adj: 'Pref SH payment not given',
+      note: 'If the amount paid to Preference SH is not given, assume par value. If there is a loss (shortfall), pay whatever is available to Preference SH first, and Equity SH get ₹0.'
     }
   ]
 };
@@ -807,6 +876,7 @@ function renderStrategy(app, sub, initial) {
     const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
     const isAcChapter = sub.id === 'accounts' && hasTone;
     const hasMyAdjs = isAcChapter && hasMyAdjsTabFor(current.id);
+    const myAdjsCfg = hasMyAdjs ? getMyAdjsConfig(current.id) : null;
     const rawMode = isAcChapter ? getAcStratMode() : 'cheatsheet';
     const activeTab = (rawMode === 'myadjs' && !hasMyAdjs) ? 'cheatsheet' : rawMode;
     const triageData = isAcChapter ? getTriageData(current.id) : null;
@@ -825,7 +895,7 @@ function renderStrategy(app, sub, initial) {
         <div class="grid ${hasMyAdjs ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl tone-surface bg-stone-100/80 dark:bg-slate-900/75 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Chapter view">
           <button type="button" data-ac-tab="cheatsheet" role="tab" aria-selected="${activeTab === 'cheatsheet' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'cheatsheet')}">Cheat Sheet</button>
           <button type="button" data-ac-tab="triage" role="tab" aria-selected="${activeTab === 'triage' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'triage')}">LDR Triage</button>
-          ${hasMyAdjs ? `<button type="button" data-ac-tab="myadjs" role="tab" aria-selected="${activeTab === 'myadjs' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'myadjs')}">My Adjs</button>` : ''}
+          ${hasMyAdjs ? `<button type="button" data-ac-tab="myadjs" role="tab" aria-selected="${activeTab === 'myadjs' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'myadjs')}">${esc(myAdjsCfg.tabLabel)}</button>` : ''}
         </div>` : '';
       const clearPrefix = activeTab === 'triage'
         ? `triage:${current.id}:`
@@ -843,7 +913,7 @@ function renderStrategy(app, sub, initial) {
       if (activeTab === 'triage' && triageData) {
         setHeader(triageData.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
       } else if (activeTab === 'myadjs') {
-        setHeader(`${current.title} — My Adjs`, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
+        setHeader(`${current.title} — ${myAdjsCfg.tabLabel}`, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
       }
 
       app.innerHTML = `<div class="space-y-3">
@@ -1657,10 +1727,11 @@ function triageCard(s, triage, checks) {
 }
 
 function myAdjsEditorForm(s, draft, triageQuestions, isNew) {
+  const cfg = getMyAdjsConfig(s.id);
   const rowBorder = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone].rowBorder : 'border-stone-200 dark:border-slate-700';
   const isCustom = !triageQuestions.length || draft.qMode === '__custom__';
   return `<form data-myadj-form class="rounded-xl border-2 border-indigo-400/70 dark:border-indigo-500/60 bg-white dark:bg-slate-900 p-3.5 space-y-3">
-    <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">${isNew ? 'Add adjustment to watch before exam' : 'Edit adjustment'}</div>
+    <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">${esc(isNew ? cfg.formNewTitle : cfg.formEditTitle)}</div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       <div class="space-y-1">
         <label for="myAdjQSelect" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Question (links to LDR Triage)</label>
@@ -1670,8 +1741,8 @@ function myAdjsEditorForm(s, draft, triageQuestions, isNew) {
         </select>
       </div>
       <div class="space-y-1">
-        <label for="myAdjNum" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Adj # or short tag</label>
-        <input id="myAdjNum" type="text" value="${esc(draft.adj || '')}" placeholder="e.g. 10 or Director loan" class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <label for="myAdjNum" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">${esc(cfg.tagLabel)}</label>
+        <input id="myAdjNum" type="text" value="${esc(draft.adj || '')}" placeholder="${esc(cfg.tagPlaceholder)}" class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       </div>
     </div>
     <div id="myAdjQCustomWrap" class="${isCustom ? '' : 'hidden'} space-y-1">
@@ -1680,7 +1751,7 @@ function myAdjsEditorForm(s, draft, triageQuestions, isNew) {
     </div>
     <div class="space-y-1">
       <label for="myAdjNote" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">What to check before exam (optional)</label>
-      <textarea id="myAdjNote" rows="3" placeholder="Journal entry, trap, figure, or mistake to avoid..." class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none overflow-hidden">${esc(draft.note || '')}</textarea>
+      <textarea id="myAdjNote" rows="3" placeholder="${esc(cfg.notePlaceholder)}" class="w-full rounded-lg border ${rowBorder} bg-stone-50 dark:bg-slate-950 px-2.5 py-2 text-[13px] leading-relaxed text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none overflow-hidden">${esc(draft.note || '')}</textarea>
     </div>
     <div class="flex items-center justify-end gap-2 pt-0.5">
       <button type="button" id="myAdjCancelBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800 transition">Cancel</button>
@@ -1690,6 +1761,7 @@ function myAdjsEditorForm(s, draft, triageQuestions, isNew) {
 }
 
 function myAdjsCard(s, checks, ui) {
+  const cfg = getMyAdjsConfig(s.id);
   const toneObj = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone] : null;
   const articleCls = toneObj
     ? `rounded-2xl border p-4 space-y-4 ${toneObj.pageBg}`
@@ -1727,8 +1799,8 @@ function myAdjsCard(s, checks, ui) {
               <span class="font-sans text-[10.5px] font-bold opacity-85">↗ Triage</span>
             </button>` : ''}
           ${item.note
-            ? `<p class="text-[13px] leading-relaxed whitespace-pre-line ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${esc(item.note)}</p>`
-            : `<p class="text-xs italic text-slate-400 dark:text-slate-500">Tap Edit to write what you want to remember for this adjustment.</p>`}
+            ? `<p class="text-[13px] leading-relaxed whitespace-pre-line ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${done ? esc(item.note) : esc(item.note).replace(/^(\d+\.\s+[^:\n]{1,55}:)/gm, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')}</p>`
+            : `<p class="text-xs italic text-slate-400 dark:text-slate-500">${esc(cfg.emptyNoteHint)}</p>`}
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1 pt-1 border-t border-stone-200/60 dark:border-slate-800/70">
@@ -1749,20 +1821,20 @@ function myAdjsCard(s, checks, ui) {
   return `<article class="${articleCls}">
     <div class="flex flex-wrap items-start justify-between gap-2.5">
       <div class="min-w-0">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">My Exam-Eve Adjustments</h3>
-        <p class="${MUTED} mt-0.5">Your personal shortlist · Linked to LDR Triage &amp; synced with your PIN</p>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${esc(cfg.heading)}</h3>
+        <p class="${MUTED} mt-0.5">${esc(cfg.subtitle)}</p>
       </div>
-      ${editingId === 'new' ? '' : `<button type="button" data-myadj-add class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">+ Add adj</button>`}
+      ${editingId === 'new' ? '' : `<button type="button" data-myadj-add class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">${esc(cfg.addLabel)}</button>`}
     </div>
     ${editingId === 'new' && draft ? myAdjsEditorForm(s, draft, triageQuestions, true) : ''}
     ${list.length
       ? `<div class="space-y-2.5">${listHtml}</div>`
       : (editingId === 'new' ? '' : `<div class="rounded-xl border border-dashed ${rowBorder} py-8 px-4 text-center space-y-2">
-          <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No adjustments saved yet</p>
-          <p class="${MUTED}">Tap <strong>+ Add adj</strong> above to save tricky adjustments from your solved questions.</p>
+          <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${esc(cfg.emptyTitle)}</p>
+          <p class="${MUTED}">${cfg.emptySub}</p>
         </div>`)}
     ${list.length && editingId !== 'new' ? `
-      <button type="button" data-myadj-add class="w-full py-2.5 rounded-xl border border-dashed ${rowBorder} text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 hover:bg-white/60 dark:hover:bg-slate-900/50 transition cursor-pointer">+ Add another adjustment</button>` : ''}
+      <button type="button" data-myadj-add class="w-full py-2.5 rounded-xl border border-dashed ${rowBorder} text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:border-indigo-400 hover:bg-white/60 dark:hover:bg-slate-900/50 transition cursor-pointer">${esc(cfg.addMoreLabel)}</button>` : ''}
   </article>`;
 }
 

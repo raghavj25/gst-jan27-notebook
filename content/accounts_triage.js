@@ -143,7 +143,7 @@ window.ACCOUNTS_TRIAGE = {
             "text": "Statutory Reserve maintained via negative AAR under Reserves & Surplus (Q. 14, 25)."
           },
           {
-            "text": "Goodwill vs. Capital Reserve netting across two transferors (Q. 13, 15, 19, 23)."
+            "text": "Goodwill vs. Capital Reserve netting across two transferors (Q. 13, 14, 15, 19, 23)."
           }
         ]
       }
