@@ -28,7 +28,7 @@ function checkBtnHtml(attr, val, checked, label, sizeCls = 'w-5 h-5 rounded-md')
   const tone = checked
     ? 'bg-emerald-500 border-emerald-500 text-white'
     : 'border-stone-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 text-transparent';
-  return `<button type="button" ${attr}="${esc(val)}" aria-label="${esc(label)}" aria-pressed="${checked ? 'true' : 'false'}" title="${esc(label)}" class="shrink-0 ${sizeCls} border-2 inline-flex items-center justify-center transition cursor-pointer ${tone}">${checked ? checkSvg() : ''}</button>`;
+  return `<button type="button" ${attr}="${esc(val)}" aria-label="${esc(label)}" aria-pressed="${checked ? 'true' : 'false'}" title="${esc(label)}" class="relative z-10 shrink-0 ${sizeCls} border-2 inline-flex items-center justify-center transition cursor-pointer ${tone}">${checked ? checkSvg() : ''}</button>`;
 }
 
 const cloneData = (v) => JSON.parse(JSON.stringify(v));
@@ -97,9 +97,9 @@ function checkableRow(hash, checkType, checkId, checked, title, sub, badge) {
   const tone = checked
     ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/25 dark:bg-emerald-950/15'
     : 'border-stone-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500';
-  return `<div class="rounded-2xl bg-white dark:bg-slate-900 border ${tone} p-3.5 sm:p-4 flex items-center gap-3 transition">
+  return `<div class="relative rounded-2xl bg-white dark:bg-slate-900 border ${tone} p-3.5 sm:p-4 flex items-center gap-3 active:scale-[0.995] transition">
     ${checkBtnHtml(checkType, checkId, checked, checked ? 'Mark unread' : 'Mark done', 'w-6 h-6 rounded-lg')}
-    <button type="button" data-go="${esc(hash)}" class="flex-1 min-w-0 text-left flex items-center justify-between gap-3 active:scale-[0.995] transition">
+    <button type="button" data-go="${esc(hash)}" class="flex-1 min-w-0 text-left flex items-center justify-between gap-3 cursor-pointer before:content-[''] before:absolute before:inset-0 before:rounded-2xl">
       <span class="min-w-0">${badge || ''}<span class="block text-[15px] sm:text-base font-extrabold leading-snug ${checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${title}</span><span class="block ${MUTED} mt-0.5">${sub}</span></span>
       <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
     </button>
@@ -613,6 +613,51 @@ const MY_ADJS_CONFIG = {
     emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
     emptyTitle: 'No learnings saved yet',
     emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-as3-cfs-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Interim dividend base',
+    notePlaceholder: 'Rule, ledger impact, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-schiii-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Related party loans',
+    notePlaceholder: 'Classification rule, presentation trap, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-as17-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. 10% Materiality Test',
+    notePlaceholder: 'Rule, threshold, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
   }
 };
 const MY_ADJS_CHAPTERS = new Set(Object.keys(MY_ADJS_CONFIG));
@@ -657,6 +702,231 @@ const MY_ADJS_SEED = {
       adj: 'Pref SH payment not given',
       note: 'If the amount paid to Preference SH is not given, assume par value. If there is a loss (shortfall), pay whatever is available to Preference SH first, and Equity SH get ₹0.'
     }
+  ],
+  'ac-as3-cfs-cheatsheet': [
+    {
+      id: 'seed-q27-interim-div',
+      qRef: 'Q. 27',
+      adj: '5 key learnings',
+      highlightLines: ['3.', '4.', '5.'],
+      note: [
+        '1. Interim dividend base: Assume interim dividend is calculated on the closing capital balance unless otherwise specified.',
+        '2. Short-term vs. Long-term: Refer to your notebook.',
+        '3. Working Capital exclusions: NEVER put Provision for Tax, Dividend Payable, or Cash/Bank in Working Capital changes — they have already got their effect.',
+        '4. Hidden adj — 9% interest on debentures & Adj (ii) IMP: Watch the hidden 9% debenture interest adjustment, and don\'t miss Adj (ii).',
+        '5. Pre-acq dividend (Investment A/c): Watch the pre-acquisition dividend adjustment inside the Investment A/c.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-cfs-general-rules',
+      qRef: 'General',
+      adj: '4 golden rules',
+      highlightLines: ['4.'],
+      note: [
+        '1. When Reserves change — ask "Did it come out of P&L?": General Reserve ↑ normally (e.g., Q. 10, Q. 28) came out of P&L (P&L Dr. / To GR) → ADD back in PBT (just like dividend).',
+        '2. Golden rule of Cash Flow Statement: Every Balance Sheet line gets used once and only once.',
+        '3. Pref Shares vs. Debentures: 10% Preference Shares = Appropriation (not mandatory). 9% Debentures = Mandatory charge (debt).',
+        '4. P&L Appropriation A/c format (IMP): Revise the format of the Profit & Loss Appropriation A/c carefully.'
+      ].join('\n\n')
+    }
+  ],
+  'ac-schiii-cheatsheet': [
+    {
+      id: 'seed-schiii-pnl-rules',
+      qRef: 'P&L',
+      adj: '6 key rules',
+      highlightLines: ['3.', '5.'],
+      note: [
+        '1. Loss on sale of investments: Even if it is a loss, show under Other income in brackets ( ).',
+        '2. Net closing stock (Change in inventories): Income → shown as negative ( ) in Expenses (and vice versa: net opening stock → positive expense).',
+        '3. Consumables: Shown under Other expenses.',
+        '4. Dealer aids (= free samples): Shown under Other expenses.',
+        '5. Dividend paid is NOT an expense: Never show under P&L expenses — it is an appropriation of profit.',
+        '6. Separate disclosure threshold: Disclose separately any item of income or expense exceeding 1% of revenue from operations OR ₹1,00,000, whichever is higher.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-schiii-bs-class',
+      qRef: 'BS',
+      adj: 'Classification & order (7 rules)',
+      note: [
+        '1. Order of items: Arranged in the order of increasing liquidity in general.',
+        '2. Loans from / to related parties: Long-term borrowings (from) / Long-term loans & advances (to).',
+        '3. Current maturities of long-term borrowings: Shown under Short-term borrowings.',
+        '4. PPE purchased on credit: Shown under Other long-term liabilities.',
+        '5. PPE purchased (held for sale): Shown under Other current assets.',
+        '6. Other current liabilities: Application money received due for refund, and unpaid matured loan.',
+        '7. Provisions related to assets: Deduct directly from the asset, NOT presented in liabilities.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-schiii-bs-notes',
+      qRef: 'Notes',
+      adj: 'Off-BS & Receivables (2 rules)',
+      note: [
+        '1. Contingent liabilities & commitments: NOT shown in the Balance Sheet — disclose in Notes to Accounts only.',
+        '2. Trade Receivables — Bills Receivable: Show Bills Receivable — Less: Bills dishonoured.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-schiii-cce-fd',
+      qRef: 'Note 18',
+      adj: 'Cash & Cash Equivalents & FD maturity',
+      table: {
+        headers: ['FD Maturity', 'CCE?', 'Where Shown'],
+        rows: [
+          ['< 3 months', 'Yes', 'Cash & Cash Equivalents (CCE)'],
+          ['3–12 months', 'No (✗)', 'Current Investments / Other Bank Bal'],
+          ['> 12 months', 'No (✗)', 'Non-Current Investments / Other Bank Bal (Non-Curr side)']
+        ]
+      },
+      note: [
+        '1. (a) Balance with Banks: With scheduled bank · With other than scheduled bank.',
+        '2. (b) Cheques · (c) Cash in hand.',
+        '3. (d) Earmarked Balances with Bank: e.g. unpaid dividend money kept in separate A/c.',
+        '4. (e) Bank deposits > 12 months maturity: Disclosed separately (e.g. FD 2 yrs).'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-schiii-ppe-format',
+      qRef: 'Format',
+      adj: 'PPE Reconciliation (Gross & Net)',
+      table: {
+        headers: ['Particulars', 'Building', 'Land', 'Total'],
+        boldRows: [0, 5],
+        rows: [
+          ['Gross Block', 'xx', 'xx', 'xx'],
+          ['(−) Acc. Depn', '', '', ''],
+          ['(+) Additions / Purchase', '', '', ''],
+          ['(−) Disposals', '', '', ''],
+          ['(+/−) Other Adj', '', '', ''],
+          ['Net Block', '', '', '']
+        ]
+      },
+      note: [
+        '1. (a) PPE Classification: Land, Buildings, Plant & Equipment, Furniture & Fixtures, Vehicles, Office Equipment, Others (specify nature).',
+        '2. (b) Reconciliation: Show a reconciliation of gross & net carrying amount for each class of PPE as above.',
+        '3. (c) Loose Tools: Depn rate given → PPE · No depn rate → Inventory (mostly).'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-schiii-tr-ageing',
+      qRef: 'Format',
+      adj: 'Trade Receivables Ageing',
+      table: {
+        minWidth: 'min-w-[660px]',
+        firstColWidth: 'w-[28%]',
+        groupHeader: {
+          label: 'Outstanding for following periods from due date of payment#',
+          span: 5
+        },
+        headers: ['Particulars', 'Less than 6 months', '6 months – 1 year', '1–2 years', '2–3 years', 'More than 3 years', 'Total'],
+        rows: [
+          ['(i) Undisputed Trade Receivables – considered good', '', '', '', '', '', ''],
+          ['(ii) Undisputed Trade Receivables – considered doubtful', '', '', '', '', '', ''],
+          ['(iii) Disputed Trade Receivables – considered good', '', '', '', '', '', ''],
+          ['(iv) Disputed Trade Receivables – considered doubtful', '', '', '', '', '', '']
+        ]
+      },
+      note: [
+        '1. Classification (i): (a) Secured, considered good · (b) Unsecured, considered good · (c) Doubtful.',
+        '2. Allowance (ii): Allowance for bad and doubtful debts shall be disclosed under the relevant heads separately.',
+        '3. Related parties / Directors (iii): Debts due by directors or other officers (severally or jointly with any other person), or by firms/private companies in which any director is a partner, director, or member, shall be separately stated.',
+        '4. (b) ICAI module format (solved eg): Outstanding for less than 6m · Outstanding for more than 6m · Less: Provision for Bad debts (xx).',
+        '# Where no due date of payment is specified, disclosure shall be given from the date of the transaction.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-schiii-tp-ageing',
+      qRef: 'Format',
+      adj: 'Trade Payables Ageing (MSME)',
+      table: {
+        minWidth: 'min-w-[600px]',
+        firstColWidth: 'w-[30%]',
+        groupHeader: {
+          label: 'Outstanding for following periods from due date of payment#',
+          span: 4
+        },
+        headers: ['Particulars', 'Less than 1 year', '1–2 years', '2–3 years', 'More than 3 years', 'Total'],
+        rows: [
+          ['(i) MSME', '', '', '', '', ''],
+          ['(ii) Others', '', '', '', '', ''],
+          ['(iii) Disputed dues – MSME', '', '', '', '', ''],
+          ['(iv) Disputed dues – Others', '', '', '', '', '']
+        ]
+      },
+      note: '# Where no due date of payment is specified, disclosure shall be given from the date of the transaction.'
+    }
+  ],
+  'ac-as17-cheatsheet': [
+    {
+      id: 'seed-as17-10pct-table',
+      qRef: 'Step 1',
+      adj: '10% Materiality Test',
+      table: {
+        headers: ['Test', 'Condition', 'Threshold'],
+        rows: [
+          [
+            'Revenue Test',
+            'Segment Revenue (External + Internal)',
+            '≥ 10% of total revenue of all segments'
+          ],
+          [
+            'Profit / Loss Test',
+            'Case 1: All segments have profits — Segment profit ≥ 10% of total profit of all segments.\nCase 2: Some segments have profits & some have losses:\n1. Add profits of all profitable segments\n2. Add losses of all loss-making segments\n3. Take the greater absolute value of the two\n4. Segment with |profit/loss| ≥ 10% of this value is reportable\nSlide example: A 50 + B 30 = 80 · C (10) + D (40) = 50 → Take 80 × 10% = 8 → All 4 reportable.',
+            '≥ 10% of total profit/loss (as per rule)'
+          ],
+          [
+            'Asset Test',
+            'Segment assets (exclude Deferred Tax Assets)',
+            '≥ 10% of total assets of all segments'
+          ]
+        ]
+      },
+      note: [
+        '1. OR Rule (Any 1 Test): The three 10% tests are OR conditions, not AND — if Segment A passes only one test (e.g. Revenue) and Segment B passes a different one (e.g. Assets), both A and B must still be reported.',
+        '2. Second condition — 75% External Revenue rule: Total external revenue (outward sales etc.) of reportable segments must be at least 75% of total enterprise external revenue; else add more segments until ≥ 75% is covered.',
+        '3. Key contrast: 10% Revenue test uses External + Inter-segment; 75% top-up uses External Revenue ONLY (and remember: exclude DTA from Segment Assets — Q. 10).',
+        '4. Continuity & Comparative rule (no chain): If a segment was reportable last year by meeting the threshold limits (not merely carried forward from the year before that — no chain), keep reporting it this year even if it misses the limits. Conversely, if a segment becomes reportable this year by meeting the limits, present its previous-year figures as comparatives.'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-as17-result-format',
+      qRef: 'Q. 17',
+      adj: 'Segment result format',
+      table: {
+        headers: ['Segments', 'A (₹)', 'B (₹)', 'C (₹)', 'Total (₹)'],
+        boldRows: [6, 13, 14],
+        rows: [
+          ['Directly attributed revenue', '', '', '', ''],
+          ['Enterprise revenue (allocated on given basis)', '', '', '', ''],
+          ['Revenue from transactions with other segments', '', '', '', ''],
+          ['   Transaction from B', '', '—', '', ''],
+          ['   Transaction from C', '', '', '—', ''],
+          ['   Transaction from A', '—', '', '', ''],
+          ['Total segment revenue as per AS 17 (A)', '', '', '', ''],
+          ['Operating expenses', '', '', '', ''],
+          ['Enterprise expenses (allocated on given basis)', '', '', '', ''],
+          ['Expenses on transactions with other segments', '', '', '', ''],
+          ['   Transaction from B', '', '—', '', ''],
+          ['   Transaction from C', '', '', '—', ''],
+          ['   Transaction from A', '—', '', '', ''],
+          ['Total segment expenses as per AS 17 (B)', '', '', '', ''],
+          ['Segment result (A − B)', '', '', '', '']
+        ]
+      },
+      note: ''
+    },
+    {
+      id: 'seed-as17-rev-exclusions',
+      qRef: 'Exclusions',
+      adj: 'Segment revenue excludes',
+      note: [
+        '1. Extraordinary items as defined under AS 5.',
+        '2. Interest or dividend income, unless the segment is mainly financial in nature.',
+        '3. Gains from investments or debt extinguishment, unless it\'s a financial segment.'
+      ].join('\n\n')
+    }
   ]
 };
 function normQKey(val) {
@@ -665,10 +935,23 @@ function normQKey(val) {
 function hasMyAdjsTabFor(id) {
   return MY_ADJS_CHAPTERS.has(id);
 }
+const APPROACH_SEED = {
+  'ac-schiii-cheatsheet': {
+    bannerTitle: 'Golden Rule · Effects',
+    bannerPrimary: 'Trial Balance (TB) has ONLY 1 effect.',
+    bannerSecondary: 'Adjustments (outside TB) have 2 effects.',
+    steps: [
+      'P&L balance in Trial Balance = Opening balance (last year\'s). Add current year\'s profit from your Statement of P&L to it (under Reserves & Surplus).'
+    ]
+  }
+};
+function hasApproachTabFor(id) {
+  return Object.prototype.hasOwnProperty.call(APPROACH_SEED, id);
+}
 function getAcStratMode() {
   try {
     const v = localStorage.getItem(AC_STRAT_MODE_KEY);
-    if (v === 'triage' || v === 'myadjs') return v;
+    if (v === 'triage' || v === 'myadjs' || v === 'approach') return v;
     return 'cheatsheet';
   } catch {
     return 'cheatsheet';
@@ -676,7 +959,7 @@ function getAcStratMode() {
 }
 function setAcStratMode(mode) {
   try {
-    const clean = (mode === 'triage' || mode === 'myadjs') ? mode : 'cheatsheet';
+    const clean = (mode === 'triage' || mode === 'myadjs' || mode === 'approach') ? mode : 'cheatsheet';
     localStorage.setItem(AC_STRAT_MODE_KEY, clean);
   } catch {}
 }
@@ -765,11 +1048,11 @@ function tintedStrategyRow(sub, s, mode = 'cheatsheet') {
   const chkCls = checked
     ? 'bg-emerald-600 border-emerald-700 text-white'
     : tone.chkOff;
-  return `<div class="rounded-xl border px-3 py-2.5 flex items-center gap-3 transition ${tone.block} ${checked ? 'opacity-70' : (!hasTriage ? 'opacity-45' : '')}">
+  return `<div class="relative rounded-xl border px-3 py-2.5 flex items-center gap-3 active:scale-[0.995] transition ${tone.block} ${checked ? 'opacity-70' : (!hasTriage ? 'opacity-45' : '')}">
     ${hasTriage
-      ? `<button type="button" data-row-check-strat="${esc(s.id)}" aria-label="${esc(checked ? 'Mark unread' : 'Mark done')}" aria-pressed="${checked ? 'true' : 'false'}" class="shrink-0 w-5 h-5 rounded-md border-2 inline-flex items-center justify-center transition cursor-pointer ${chkCls}">${checked ? checkSvg() : ''}</button>`
+      ? `<button type="button" data-row-check-strat="${esc(s.id)}" aria-label="${esc(checked ? 'Mark unread' : 'Mark done')}" aria-pressed="${checked ? 'true' : 'false'}" class="relative z-10 shrink-0 w-5 h-5 rounded-md border-2 inline-flex items-center justify-center transition cursor-pointer ${chkCls}">${checked ? checkSvg() : ''}</button>`
       : `<span class="shrink-0 w-5 h-5 rounded-md border border-dashed border-current opacity-35 inline-flex items-center justify-center"></span>`}
-    <button type="button" data-go="#/strategies/${esc(sub.id)}/${esc(s.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
+    <button type="button" data-go="#/strategies/${esc(sub.id)}/${esc(s.id)}" class="flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer before:content-[''] before:absolute before:inset-0 before:rounded-xl">
       <span class="text-[15px] font-bold tracking-tight leading-snug truncate ${checked ? 'line-through' : ''}">${esc(label)}</span>
       <span class="flex items-center gap-1.5 shrink-0">
         ${metaText ? `<span class="text-[11px] font-bold tabular-nums opacity-85">${esc(metaText)}</span>` : ''}
@@ -876,26 +1159,30 @@ function renderStrategy(app, sub, initial) {
     const hasTone = Boolean(current.tone && CHAPTER_TONES[current.tone]);
     const isAcChapter = sub.id === 'accounts' && hasTone;
     const hasMyAdjs = isAcChapter && hasMyAdjsTabFor(current.id);
+    const hasApproach = isAcChapter && hasApproachTabFor(current.id);
     const myAdjsCfg = hasMyAdjs ? getMyAdjsConfig(current.id) : null;
     const rawMode = isAcChapter ? getAcStratMode() : 'cheatsheet';
-    const activeTab = (rawMode === 'myadjs' && !hasMyAdjs) ? 'cheatsheet' : rawMode;
+    const activeTab = ((rawMode === 'myadjs' && !hasMyAdjs) || (rawMode === 'approach' && !hasApproach)) ? 'cheatsheet' : rawMode;
     const triageData = isAcChapter ? getTriageData(current.id) : null;
+    const tabCount = 2 + (hasMyAdjs ? 1 : 0) + (hasApproach ? 1 : 0);
+    const tabGridCls = tabCount === 4 ? 'grid-cols-4' : (tabCount === 3 ? 'grid-cols-3' : 'grid-cols-2');
 
     if (!editing) {
       const checks = getChecks();
       const innerKeys = activeTab === 'triage'
         ? getTriageCheckKeys(current.id)
-        : (activeTab === 'myadjs' ? getMyAdjsCheckKeys(current.id) : getStrategyCheckKeys(current));
+        : (activeTab === 'myadjs' ? getMyAdjsCheckKeys(current.id) : (activeTab === 'approach' ? [] : getStrategyCheckKeys(current)));
       const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
       const pct = innerKeys.length ? Math.round((innerDone / innerKeys.length) * 100) : 0;
       const hasAnyChecks = innerDone > 0;
       const trackerCardCls = hasTone ? `${CARD} tone-surface` : CARD;
-      const tabBtnCls = (on) => `px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer truncate ${on ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`;
+      const tabBtnCls = (on) => `${tabCount === 4 ? 'px-1.5 text-[11px] sm:text-xs sm:px-2.5' : 'px-2.5 text-xs'} py-1.5 rounded-lg font-extrabold transition cursor-pointer truncate ${on ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`;
       const tabSwitcherHtml = isAcChapter ? `
-        <div class="grid ${hasMyAdjs ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl tone-surface bg-stone-100/80 dark:bg-slate-900/75 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Chapter view">
+        <div class="grid ${tabGridCls} gap-1 p-1 rounded-xl tone-surface bg-stone-100/80 dark:bg-slate-900/75 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Chapter view">
           <button type="button" data-ac-tab="cheatsheet" role="tab" aria-selected="${activeTab === 'cheatsheet' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'cheatsheet')}">Cheat Sheet</button>
           <button type="button" data-ac-tab="triage" role="tab" aria-selected="${activeTab === 'triage' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'triage')}">LDR Triage</button>
           ${hasMyAdjs ? `<button type="button" data-ac-tab="myadjs" role="tab" aria-selected="${activeTab === 'myadjs' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'myadjs')}">${esc(myAdjsCfg.tabLabel)}</button>` : ''}
+          ${hasApproach ? `<button type="button" data-ac-tab="approach" role="tab" aria-selected="${activeTab === 'approach' ? 'true' : 'false'}" class="${tabBtnCls(activeTab === 'approach')}">Approach</button>` : ''}
         </div>` : '';
       const clearPrefix = activeTab === 'triage'
         ? `triage:${current.id}:`
@@ -908,12 +1195,16 @@ function renderStrategy(app, sub, initial) {
               confirmDelId: myAdjConfirmDelId,
               draft: myAdjDraft
             })
-          : strategyCard(current, checks));
+          : (activeTab === 'approach'
+            ? approachCard(current)
+            : strategyCard(current, checks)));
 
       if (activeTab === 'triage' && triageData) {
         setHeader(triageData.title, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
       } else if (activeTab === 'myadjs') {
         setHeader(`${current.title} — ${myAdjsCfg.tabLabel}`, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
+      } else if (activeTab === 'approach') {
+        setHeader(`${current.title} — Approach`, `${sub.name}${current.chapter ? ` · ${current.chapter}` : ''}`, true);
       }
 
       app.innerHTML = `<div class="space-y-3">
@@ -1760,6 +2051,25 @@ function myAdjsEditorForm(s, draft, triageQuestions, isNew) {
   </form>`;
 }
 
+function approachCard(s) {
+  const data = APPROACH_SEED[s.id];
+  if (!data) return emptyCard('No approach notes yet', 'Send steps to add here.');
+  const toneObj = s.tone && CHAPTER_TONES[s.tone];
+  const cardCls = toneObj ? `${CARD} tone-surface` : CARD;
+  return `<div class="space-y-3">
+    <div class="rounded-2xl border-2 border-amber-400 dark:border-amber-400/60 border-l-[6px] border-l-amber-500 dark:border-l-amber-400 bg-amber-100/95 dark:bg-amber-400/15 px-4 py-3.5 shadow-sm space-y-1">
+      <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-300">${esc(data.bannerTitle)}</div>
+      <div class="text-[15px] sm:text-base font-extrabold leading-snug text-amber-950 dark:text-amber-50">${esc(data.bannerPrimary)}</div>
+      <div class="text-[15px] sm:text-base font-extrabold leading-snug text-amber-950 dark:text-amber-50">${esc(data.bannerSecondary)}</div>
+    </div>
+    ${data.steps && data.steps.length ? `<div class="${cardCls} p-4 space-y-2.5">${data.steps.map((st, idx) => `
+      <div class="flex items-start gap-2.5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">
+        <span class="shrink-0 w-5 h-5 mt-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10.5px] font-extrabold inline-flex items-center justify-center">${idx + 1}</span>
+        <span class="whitespace-pre-line">${esc(st)}</span>
+      </div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
 function myAdjsCard(s, checks, ui) {
   const cfg = getMyAdjsConfig(s.id);
   const toneObj = s.tone && CHAPTER_TONES[s.tone] ? CHAPTER_TONES[s.tone] : null;
@@ -1798,9 +2108,65 @@ function myAdjsCard(s, checks, ui) {
               <span>${esc(linked.q)}${linked.ref ? ` · ${esc(linked.ref)}` : ''}</span>
               <span class="font-sans text-[10.5px] font-bold opacity-85">↗ Triage</span>
             </button>` : ''}
-          ${item.note
-            ? `<p class="text-[13px] leading-relaxed whitespace-pre-line ${done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${done ? esc(item.note) : esc(item.note).replace(/^(\d+\.\s+[^:\n]{1,55}:)/gm, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')}</p>`
-            : `<p class="text-xs italic text-slate-400 dark:text-slate-500">${esc(cfg.emptyNoteHint)}</p>`}
+          ${item.table && Array.isArray(item.table.headers) && Array.isArray(item.table.rows) ? (() => {
+            const colCount = item.table.headers.length;
+            const gh = item.table.groupHeader;
+            const isWideFmt = colCount >= 4;
+            const boldSet = new Set(Array.isArray(item.table.boldRows) ? item.table.boldRows : []);
+            const minWCls = item.table.minWidth || 'min-w-[460px]';
+            const firstW = item.table.firstColWidth || (isWideFmt ? 'w-[44%]' : 'w-[22%]');
+            const thCls = (hi) => isWideFmt
+              ? (hi === 0 ? firstW : 'text-center')
+              : (hi === 0 ? firstW : (hi === 2 ? 'w-[24%]' : ''));
+            const cellBdr = gh ? 'border-r border-stone-200/90 dark:border-slate-700/80 last:border-r-0' : '';
+            const theadHtml = gh
+              ? `<tr>
+                  <th rowspan="2" class="${firstW} px-2.5 py-2 text-[10.5px] font-extrabold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600 align-bottom ${cellBdr}">${esc(item.table.headers[0])}</th>
+                  <th colspan="${gh.span}" class="px-2.5 py-1.5 text-[10.5px] font-extrabold tracking-wide text-center border-b border-slate-400/70 dark:border-slate-600 ${cellBdr}">${esc(gh.label)}</th>
+                  <th rowspan="2" class="w-[11%] px-2 py-2 text-[10.5px] font-extrabold uppercase tracking-wider text-center border-b-2 border-slate-900 dark:border-slate-600 align-bottom">${esc(item.table.headers[colCount - 1])}</th>
+                </tr>
+                <tr>
+                  ${item.table.headers.slice(1, 1 + gh.span).map(h => `<th class="px-2 py-1.5 text-[10px] font-bold text-center border-b-2 border-slate-900 dark:border-slate-600 align-top leading-tight ${cellBdr}">${esc(h)}</th>`).join('')}
+                </tr>`
+              : `<tr>
+                  ${item.table.headers.map((h, hi) => `<th class="${thCls(hi)} px-2.5 py-2 text-[10.5px] font-extrabold uppercase tracking-wider border-b-2 border-slate-900 dark:border-slate-600">${esc(h)}</th>`).join('')}
+                </tr>`;
+            return `
+            <div class="overflow-x-auto rounded-lg border ${toneObj ? 'tone-table-wrap ' : ''}border-stone-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/80 ${done ? 'opacity-50' : ''}">
+              <table class="w-full table-fixed ${minWCls} border-collapse text-left text-[12px]">
+                <thead class="${toneObj ? 'tone-thead ' : ''}bg-stone-100/95 dark:bg-slate-800 text-slate-900 dark:text-white">
+                  ${theadHtml}
+                </thead>
+                <tbody class="divide-y divide-stone-200/80 dark:divide-slate-800">
+                  ${item.table.rows.map((cells, rIdx) => {
+                    const isBoldRow = boldSet.has(rIdx);
+                    return `
+                    <tr class="align-top ${isBoldRow ? 'bg-stone-100/75 dark:bg-slate-800/60 font-bold' : ''}">
+                      ${cells.map((c, ci) => `<td class="px-2.5 py-2 whitespace-pre-line leading-relaxed ${cellBdr} ${isWideFmt && ci > 0 ? 'text-center text-slate-400 dark:text-slate-500' : ''} ${(ci === 0 || isBoldRow) ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200'}">${esc(c)}</td>`).join('')}
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`;
+          })() : ''}
+          ${(() => {
+            if (!item.note) return item.table ? '' : `<p class="text-xs italic text-slate-400 dark:text-slate-500">${esc(cfg.emptyNoteHint)}</p>`;
+            if (done) return `<p class="text-[13px] leading-relaxed whitespace-pre-line line-through text-slate-400 dark:text-slate-500">${esc(item.note)}</p>`;
+            const hlPrefixes = Array.isArray(item.highlightLines) ? item.highlightLines.filter(Boolean) : [];
+            const fmtLead = (txt, strongCls) => esc(txt).replace(/^(\d+\.\s+[^:\n]{1,90}:)/gm, `<strong class="font-bold ${strongCls}">$1</strong>`);
+            if (!hlPrefixes.length) {
+              return `<p class="text-[13px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-200">${fmtLead(item.note, 'text-slate-900 dark:text-white')}</p>`;
+            }
+            const blocks = String(item.note).split(/\n\n+/).map(blk => {
+              const trimmed = blk.trim();
+              const isHl = hlPrefixes.some(p => trimmed.startsWith(p));
+              if (isHl) {
+                return `<div class="rounded-lg border border-amber-300 dark:border-amber-400/50 border-l-4 border-l-amber-500 dark:border-l-amber-400 bg-amber-100/90 dark:bg-amber-400/15 px-2.5 py-2 text-slate-950 dark:text-amber-50 font-semibold whitespace-pre-line">${fmtLead(blk, 'text-amber-950 dark:text-amber-200')}</div>`;
+              }
+              return `<p class="whitespace-pre-line text-slate-700 dark:text-slate-200">${fmtLead(blk, 'text-slate-900 dark:text-white')}</p>`;
+            }).join('');
+            return `<div class="space-y-2 text-[13px] leading-relaxed">${blocks}</div>`;
+          })()}
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1 pt-1 border-t border-stone-200/60 dark:border-slate-800/70">
