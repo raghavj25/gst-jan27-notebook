@@ -658,6 +658,21 @@ const MY_ADJS_CONFIG = {
     emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
     emptyTitle: 'No learnings saved yet',
     emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-as16-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Specific vs. General borrowings',
+    notePlaceholder: 'Rule, formula, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
   }
 };
 const MY_ADJS_CHAPTERS = new Set(Object.keys(MY_ADJS_CONFIG));
@@ -926,6 +941,40 @@ const MY_ADJS_SEED = {
         '2. Interest or dividend income, unless the segment is mainly financial in nature.',
         '3. Gains from investments or debt extinguishment, unless it\'s a financial segment.'
       ].join('\n\n')
+    }
+  ],
+  'ac-as16-cheatsheet': [
+    {
+      id: 'seed-as16-borrowings-order',
+      qRef: 'Rules',
+      adj: '2 key learnings',
+      note: [
+        '1. Specific before general: First specific borrowings are used, and only then general borrowings.',
+        '2. Single journal entry (Cost + Interest): Asset A/c Dr. → To Cash/Bank A/c (for Cost + Interest).'
+      ].join('\n\n')
+    },
+    {
+      id: 'seed-as16-qa-allocation-format',
+      qRef: 'Format',
+      adj: 'Interest allocation (Qualifying Asset vs. P&L)',
+      table: {
+        minWidth: 'min-w-[580px]',
+        firstColWidth: 'w-[26%]',
+        headers: [
+          'Particulars',
+          'Qualifying Asset',
+          'Interest to be capitalized (₹)',
+          'Interest to be charged to P&L A/c (₹)',
+          'Working'
+        ],
+        boldRows: [2],
+        rows: [
+          ['', 'Yes / No', '', '', '[Total Int × (Fund / Total)]'],
+          ['', '', '', '', ''],
+          ['Total', '', '', '', '']
+        ]
+      },
+      note: ''
     }
   ]
 };

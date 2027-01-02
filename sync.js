@@ -292,6 +292,55 @@ function stripUndefined(val) {
   return out;
 }
 
+// Firestore forbids direct nested arrays (e.g. table.rows = [['a', 'b'], ...]).
+// Wrap any inner array inside a map marker on write and unwrap transparently on read.
+function encodeFirestoreValue(val, inArray = false) {
+  if (val === undefined) return null;
+  if (val === null || typeof val !== 'object') return val;
+  if (Array.isArray(val)) {
+    const mapped = val.map((item) => encodeFirestoreValue(item, true));
+    return inArray ? { __fsNestedArr: true, items: mapped } : mapped;
+  }
+  const out = {};
+  for (const k of Object.keys(val)) {
+    if (val[k] !== undefined) out[k] = encodeFirestoreValue(val[k], false);
+  }
+  return out;
+}
+
+function decodeFirestoreValue(val) {
+  if (val === null || typeof val !== 'object') return val;
+  if (Array.isArray(val)) return val.map(decodeFirestoreValue);
+  if (
+    val.__fsNestedArr === true &&
+    Array.isArray(val.items) &&
+    Object.keys(val).length === 2
+  ) {
+    return val.items.map(decodeFirestoreValue);
+  }
+  const out = {};
+  for (const k of Object.keys(val)) {
+    out[k] = decodeFirestoreValue(val[k]);
+  }
+  return out;
+}
+
+function normalizeRemoteSnapshot(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    completed: sanitizeBoolMap(src.completed, 500),
+    starred: sanitizeBoolMap(src.starred, 500),
+    checks: sanitizeBoolMap(src.checks, 2000),
+    quizScores: sanitizeMap(decodeFirestoreValue(src.quizScores || {}), 100),
+    hitlist: sanitizeHitlistMap(src.hitlist),
+    quizDrafts: sanitizeMap(decodeFirestoreValue(src.quizDrafts || {}), 50),
+    strategyEdits: sanitizeMap(decodeFirestoreValue(src.strategyEdits || {}), 50),
+    viewMode: src.viewMode === 'short' ? 'short' : 'full',
+    theme: src.theme === 'dark' ? 'dark' : 'light',
+    clientUpdatedAt: src.clientUpdatedAt || 0
+  };
+}
+
 function readLocalSnapshot() {
   const hitlist = {};
   const quizDrafts = {};
@@ -702,20 +751,21 @@ async function pushLocalToCloud(force) {
     if (target.mode === 'google') {
       await ensureUserAnchor(target.user);
     }
+    const encodedSnap = encodeFirestoreValue(snap, false);
     const existing = await getDoc(target.ref);
     if (!existing.exists()) {
       const payload = target.mode === 'pin'
         ? {
             syncKey: target.roomId,
             ownerId: currentUser.uid,
-            ...snap,
+            ...encodedSnap,
             clientUpdatedAt,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
           }
         : {
             ownerId: currentUser.uid,
-            ...snap,
+            ...encodedSnap,
             clientUpdatedAt,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
@@ -723,7 +773,7 @@ async function pushLocalToCloud(force) {
       await setDoc(target.ref, payload);
     } else {
       await updateDoc(target.ref, {
-        ...snap,
+        ...encodedSnap,
         clientUpdatedAt,
         updatedAt: serverTimestamp()
       });
@@ -796,7 +846,7 @@ async function startActiveSync() {
     if (!remoteSnap.exists()) {
       await pushLocalToCloud(true);
     } else {
-      const remoteData = remoteSnap.data();
+      const remoteData = normalizeRemoteSnapshot(remoteSnap.data());
       if (firstForDevice && hasAnyLocalData(local)) {
         const merged = mergeFirstSignIn(local, remoteData);
         applySnapshotToLocal(merged);
@@ -831,9 +881,10 @@ async function startActiveSync() {
     (snapshot) => {
       if (!hasCompletedInitialSync || !snapshot.exists()) return;
       if (snapshot.metadata.hasPendingWrites) return;
-      const data = snapshot.data();
-      if (data.clientUpdatedAt && data.clientUpdatedAt === lastLocalClientTs) return;
+      const raw = snapshot.data();
+      if (raw.clientUpdatedAt && raw.clientUpdatedAt === lastLocalClientTs) return;
       if (isDirty()) return; // Protect unsent offline local changes until pushed.
+      const data = normalizeRemoteSnapshot(raw);
       const incomingHash = payloadHash(data);
       if (incomingHash === lastSyncedHash) return;
       applySnapshotToLocal(data);
