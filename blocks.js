@@ -154,26 +154,33 @@ function renderBlock(app, key, subjectId, itemId) {
     return;
   }
   const isAcToned = key === 'strategies' && sub.id === 'accounts' && items.length > 0 && items.every(i => Boolean(i.tone && CHAPTER_TONES[i.tone]));
-  const acMode = isAcToned ? (getAcStratMode() === 'triage' ? 'triage' : 'cheatsheet') : 'cheatsheet';
+  const rawAcMode = isAcToned ? getAcStratMode() : 'cheatsheet';
+  const acMode = isAcToned ? ((rawAcMode === 'triage' || rawAcMode === 'myadjs') ? rawAcMode : 'cheatsheet') : 'cheatsheet';
   const triageMap = window.ACCOUNTS_TRIAGE || {};
-  const trackableItems = acMode === 'triage' ? items.filter(i => Boolean(triageMap[i.id])) : items;
+  const visibleItems = (isAcToned && acMode === 'myadjs') ? items.filter(i => hasMyAdjsTabFor(i.id)) : items;
+  const trackableItems = acMode === 'triage'
+    ? items.filter(i => Boolean(triageMap[i.id]))
+    : (acMode === 'myadjs' ? visibleItems : items);
   const doneCount = acMode === 'triage'
     ? trackableItems.filter(i => isTriageDone(i.id)).length
-    : items.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length;
+    : (acMode === 'myadjs'
+      ? trackableItems.filter(i => isChecked(`myadj:${i.id}:_done`)).length
+      : items.filter(i => key === 'quiz' ? isQuizDone(i) : isStrategyDone(i)).length);
   const totalCount = trackableItems.length;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
   const allToned = key === 'strategies' && items.length > 0 && items.every(i => Boolean(i.tone && CHAPTER_TONES[i.tone]));
   const chapters = [...new Set(items.map(i => i.chapter || 'Whole subject'))];
   const bodyHtml = allToned
-    ? `<div class="space-y-1.5">${items.map(i => tintedStrategyRow(sub, i, acMode)).join('')}</div>`
+    ? `<div class="space-y-1.5">${visibleItems.map(i => tintedStrategyRow(sub, i, acMode)).join('')}</div>`
     : `<div class="space-y-5">${chapters.map(ch => `<section class="space-y-2.5">
       <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ch)}</h2>
       ${items.filter(i => (i.chapter || 'Whole subject') === ch).map(i => key === 'quiz' ? quizRow(sub, i) : strategyRow(sub, i)).join('')}
     </section>`).join('')}</div>`;
   const switcherHtml = isAcToned ? `
-    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-slate-800/90 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Accounts strategy view">
-      <button type="button" data-ac-mode="cheatsheet" role="tab" aria-selected="${acMode === 'cheatsheet' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${acMode === 'cheatsheet' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">Cheat Sheets</button>
-      <button type="button" data-ac-mode="triage" role="tab" aria-selected="${acMode === 'triage' ? 'true' : 'false'}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${acMode === 'triage' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">LDR Triage</button>
+    <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-slate-800/90 border border-stone-200/80 dark:border-slate-700/70" role="tablist" aria-label="Accounts strategy view">
+      <button type="button" data-ac-mode="cheatsheet" role="tab" aria-selected="${acMode === 'cheatsheet' ? 'true' : 'false'}" class="px-2 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer truncate ${acMode === 'cheatsheet' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">Cheat Sheets</button>
+      <button type="button" data-ac-mode="triage" role="tab" aria-selected="${acMode === 'triage' ? 'true' : 'false'}" class="px-2 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer truncate ${acMode === 'triage' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">LDR Triage</button>
+      <button type="button" data-ac-mode="myadjs" role="tab" aria-selected="${acMode === 'myadjs' ? 'true' : 'false'}" class="px-2 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer truncate ${acMode === 'myadjs' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">My Learnings</button>
     </div>` : '';
   const asGuideHtml = isAcToned ? `
     <details class="${CARD} group/outer overflow-hidden">
@@ -452,15 +459,21 @@ function renderBlock(app, key, subjectId, itemId) {
 
       </div>
     </details>` : '';
+  const autoListHtml = isAcToned ? `
+    <div class="${CARD} px-3.5 py-2 text-[12px] leading-snug flex items-center justify-between gap-2">
+      <span class="font-extrabold text-slate-900 dark:text-white">Autopilot</span>
+      <span class="font-mono font-bold text-indigo-700 dark:text-indigo-300">AS 10 · AS 11 · AS 13 · Branch</span>
+    </div>` : '';
   const presentationNoteHtml = isAcToned ? `
     <div class="${CARD} px-3.5 py-2 text-[12px] leading-snug text-slate-700 dark:text-slate-200">
       Even ICAI shows calc on BS face for simple additions &amp; <span class="font-mono font-semibold text-indigo-700 dark:text-indigo-300">(WN x)</span> ref (e.g. in Conso) — <span class="font-bold text-rose-700 dark:text-rose-300">don't do that in Sch III specific Qs.</span>
     </div>` : '';
   app.innerHTML = `<div class="space-y-4">
     ${switcherHtml}
+    ${autoListHtml}
     <div class="${CARD} p-3.5 space-y-2">
       <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
-        <span class="text-slate-900 dark:text-white">${doneCount} / ${totalCount} ${key === 'quiz' ? 'done' : (acMode === 'triage' ? 'triaged' : 'read')}</span>
+        <span class="text-slate-900 dark:text-white">${doneCount} / ${totalCount} ${key === 'quiz' ? 'done' : (acMode === 'triage' ? 'triaged' : (acMode === 'myadjs' ? 'reviewed' : 'read'))}</span>
         <span class="${MUTED}">${pct}%</span>
       </div>
       <div class="h-1.5 w-full rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
@@ -478,7 +491,7 @@ function renderBlock(app, key, subjectId, itemId) {
   app.querySelectorAll('[data-row-check-strat]').forEach(btn => btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const id = btn.dataset.rowCheckStrat;
-    toggleCheck(acMode === 'triage' ? `triage:${id}:_done` : `strat:${id}:_done`);
+    toggleCheck(acMode === 'triage' ? `triage:${id}:_done` : (acMode === 'myadjs' ? `myadj:${id}:_done` : `strat:${id}:_done`));
     renderBlock(app, key, subjectId, null);
   }));
   app.querySelectorAll('[data-row-check-quiz]').forEach(btn => btn.addEventListener('click', (e) => {
@@ -670,6 +683,51 @@ const MY_ADJS_CONFIG = {
     tagLabel: 'Heading / topic tag',
     tagPlaceholder: 'e.g. Specific vs. General borrowings',
     notePlaceholder: 'Rule, formula, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-as19-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Finance Lease conditions',
+    notePlaceholder: 'Rule, threshold, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-as10-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Demolition & Salvage',
+    notePlaceholder: 'Rule, trap, or mistake to avoid...',
+    emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
+    emptyTitle: 'No learnings saved yet',
+    emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
+  },
+  'ac-as13-cheatsheet': {
+    tabLabel: 'My Learnings',
+    heading: 'My Learnings',
+    subtitle: 'Your personal key takeaways · Linked to LDR Triage & synced with your PIN',
+    addLabel: '+ Add learning',
+    addMoreLabel: '+ Add another learning',
+    formNewTitle: 'Add learning to remember before exam',
+    formEditTitle: 'Edit learning',
+    tagLabel: 'Heading / topic tag',
+    tagPlaceholder: 'e.g. Reclassification or Rights',
+    notePlaceholder: 'Rule, column impact, or mistake to avoid...',
     emptyNoteHint: 'Tap Edit to write what you want to remember for this learning.',
     emptyTitle: 'No learnings saved yet',
     emptySub: 'Tap <strong>+ Add learning</strong> above to save key takeaways from your solved questions.'
@@ -976,6 +1034,47 @@ const MY_ADJS_SEED = {
       },
       note: ''
     }
+  ],
+  'ac-as19-cheatsheet': [
+    {
+      id: 'seed-as19-finance-lease-test',
+      qRef: 'Rule',
+      adj: 'Finance Lease classification',
+      note: '1. Major term OR PV of MLP vs. FMV: Even if ownership does NOT transfer, it is a Finance Lease if the lease covers the major part of the asset\'s economic life (major term) OR PV of MLP is substantially all / major part of Fair Value (FMV).'
+    }
+  ],
+  'ac-as10-cheatsheet': [
+    {
+      id: 'seed-as10-8lines',
+      qRef: 'AS 10',
+      adj: 'Every Exam-Relevant Point in 8 Lines',
+      note: [
+        '1. Initial Cost: Purchase Price − Trade Disc − Recoverable GST/IGST + Non-refundable Duties + Directly Attributable Costs + PV of Dismantling Cost.',
+        '2. Always Exclude (P&L): General admin overheads, inauguration, staff training, temporary relocation costs (Jan\'27 RTP Q. 12), pre-operating losses, internal profit on self-construction (Q. 12), deferred payment interest.',
+        '3. Demolition & Salvage (Q. 11 + Jan\'27 RTP Q. 12): Add demolition cost, deduct net salvage (Trap: strip 5% GST from salvage × 100/105 first!).',
+        '4. Exchange of Assets (Q. 7): With commercial substance → Fair Value of asset given up (gain/loss to P&L); Lacking commercial substance → Book Value given up ± cash (nil gain/loss).',
+        '5. Component Replacement (Q. 18, Q. 24): Depreciate significant components separately; derecognise old component\'s BV on replacement (if unknown, discount replacement cost back & deduct past depn — Q. 24).',
+        '6. Depn Start Date (Q. 37): Starts when asset is ready for intended use, NOT when production actually begins.',
+        '7. Revaluation Rules (Jan\'27 RTP Q. 2): Upward after prior downward → credit P&L first (up to prior loss), excess to Revaluation Reserve; downward → debit Revaluation Reserve first, excess to P&L.',
+        '8. Disposal of Revalued PPE (Q. 17): Book disposal gain/loss in P&L; transfer remaining Revaluation Surplus directly to Retained Earnings (never offset against P&L loss).'
+      ].join('\n\n')
+    }
+  ],
+  'ac-as13-cheatsheet': [
+    {
+      id: 'seed-as13-7lines',
+      qRef: 'AS 13',
+      adj: 'Every Exam-Relevant Point in 7 Lines',
+      note: [
+        '1. Valuation: Current = lower of Cost & Fair Value (individual/category-wise, never global); Long-Term = Cost (write down to P&L only for other-than-temporary decline — no 5-yr deferral, Q. 14).',
+        '2. Investment Property (Sep\'26 RTP Q. 3): Accounted as a Long-Term Investment at Cost under AS 13 (never revalue to MV).',
+        '3. Reclassification (Q. 8 + Sep\'26 RTP Q. 14): Current → LT = lower of Cost & FV on transfer date · LT → Current = lower of Cost & Carrying Amount (ignore Fair Value!).',
+        '4. Fixed Income (FV | Int | Cost): Cum-int = deduct accrued interest to get Cost; Ex-int = pure Cost. Brokerage/stamp duty apply on ex-int price (+ buy, − sell). On conversion (Q. 31), credit accrued int to Int col & transfer Avg Cost to Equity A/c.',
+        '5. Equity (FV | Div | Cost): Bonus = qty in FV col, ₹0 Cost. Pre-acq dividend (prior-FY div on newly bought shares) = credit Cost col; on opening shares = Div col (P&L).',
+        '6. Rights Issue (Q. 26, 34): Subscribed = debit Cost col; Rights sold = credit P&L directly (Exception Q. 34: if bought cum-right & MV drops below cost, reduce Cost first, balance to P&L).',
+        '7. Cost Formula on Sale: Weighted Average by default (use FIFO only when specified — Q. 15, 19).'
+      ].join('\n\n')
+    }
   ]
 };
 function normQKey(val) {
@@ -1084,16 +1183,17 @@ function isTriageDone(id) {
 function tintedStrategyRow(sub, s, mode = 'cheatsheet') {
   const tone = CHAPTER_TONES[s.tone];
   const isTriage = mode === 'triage';
+  const isMyAdjs = mode === 'myadjs';
   const triageData = isTriage ? getTriageData(s.id) : null;
   const hasTriage = !isTriage || Boolean(triageData);
-  const checked = isTriage ? isTriageDone(s.id) : isStrategyDone(s);
-  const innerKeys = isTriage ? getTriageCheckKeys(s.id) : getStrategyCheckKeys(s);
+  const checked = isTriage ? isTriageDone(s.id) : (isMyAdjs ? isChecked(`myadj:${s.id}:_done`) : isStrategyDone(s));
+  const innerKeys = isTriage ? getTriageCheckKeys(s.id) : (isMyAdjs ? getMyAdjsCheckKeys(s.id) : getStrategyCheckKeys(s));
   const checks = getChecks();
   const innerDone = innerKeys.filter(k => Boolean(checks[k])).length;
   const label = s.label || s.chapter || s.title;
   const metaText = isTriage
     ? (triageData ? (innerKeys.length ? `${innerDone}/${innerKeys.length}` : 'View') : '—')
-    : (innerKeys.length ? `${innerDone}/${innerKeys.length}` : '');
+    : (innerKeys.length ? `${innerDone}/${innerKeys.length}` : (isMyAdjs ? 'View' : ''));
   const chkCls = checked
     ? 'bg-emerald-600 border-emerald-700 text-white'
     : tone.chkOff;
